@@ -21,7 +21,8 @@
     "packages/harness",
     "packages/adapters",
     "packages/cli",
-    "packages/observability"
+    "packages/observability",
+    "packages/rag"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",
