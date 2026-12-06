@@ -4,6 +4,7 @@
     "composite": true,
     "rootDir": "./src",
     "outDir": "./dist",
+    "allowJs": true,
     "paths": {
       "@cadence-os/mcp-core": ["../core/dist/index.d.ts"],
       "@cadence-os/mcp-server": ["../server/dist/index.d.ts"]
