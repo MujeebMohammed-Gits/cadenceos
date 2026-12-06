@@ -1097,3 +1097,108 @@ export const HitlGuardSchema = z.object({
 });
 
 export type HitlGuard = z.infer<typeof HitlGuardSchema>;
+
+// ============================================================================
+// Module 15 schemas — Delivery Knowledge RAG & Institutional Memory
+// ============================================================================
+
+export const KnowledgeBaseIngestorInputSchema = z.object({
+  documents: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      content: z.string().min(1),
+      metadata: z
+        .object({
+          sector: SectorSchema.optional(),
+          client: z.string().optional(),
+          projectId: z.string().optional(),
+          artifactType: z.string().optional(),
+          confidentiality: z.string().optional(),
+        })
+        .default({}),
+    })
+  ),
+  workspaceId: WorkspaceIdSchema,
+});
+export type KnowledgeBaseIngestorInput = z.infer<
+  typeof KnowledgeBaseIngestorInputSchema
+>;
+
+export const KnowledgeBaseIngestorOutputSchema = z.object({
+  indexedCount: z.number().int().nonnegative(),
+  docIds: z.array(z.string()),
+  chunksIndexed: z.number().int().nonnegative(),
+  citationsMap: z.record(
+    z.string(),
+    z.array(z.object({ section: z.string(), page: z.number().int().nonnegative() })),
+  ),
+});
+export type KnowledgeBaseIngestorOutput = z.infer<
+  typeof KnowledgeBaseIngestorOutputSchema
+>;
+
+export const PrecedentAndClauseRetrieverInputSchema = z.object({
+  query: z.string().min(1),
+  sector: SectorSchema.optional(),
+  artifactType: z.string().optional(),
+  confidentiality: z.string().optional(),
+  topK: z.number().int().positive().default(5),
+});
+export type PrecedentAndClauseRetrieverInput = z.infer<
+  typeof PrecedentAndClauseRetrieverInputSchema
+>;
+
+export const PrecedentResultSchema = z.object({
+  docId: z.string(),
+  section: z.string(),
+  page: z.number().int().nonnegative(),
+  snippet: z.string(),
+  confidence: z.number().min(0).max(1),
+  citation: z.object({
+    docId: z.string(),
+    section: z.string(),
+    page: z.number().int().nonnegative(),
+  }),
+});
+export type PrecedentResult = z.infer<typeof PrecedentResultSchema>;
+
+export const ClauseResultSchema = z.object({
+  clauseId: z.string(),
+  text: z.string(),
+  sourceDoc: z.string(),
+  reuseCount: z.number().int().nonnegative().default(0),
+});
+export type ClauseResult = z.infer<typeof ClauseResultSchema>;
+
+export const PrecedentAndClauseRetrieverOutputSchema = z.object({
+  precedents: z.array(PrecedentResultSchema),
+  clauses: z.array(ClauseResultSchema),
+});
+export type PrecedentAndClauseRetrieverOutput = z.infer<
+  typeof PrecedentAndClauseRetrieverOutputSchema
+>;
+
+export const ProjectMemoryManagerInputSchema = z.object({
+  decision: z.object({
+    title: z.string().min(1),
+    rationale: z.string().min(1),
+    stakeholders: z.array(z.string()),
+    sprint: z.string().optional(),
+    projectId: z.string(),
+  }),
+  workspaceId: WorkspaceIdSchema,
+});
+export type ProjectMemoryManagerInput = z.infer<
+  typeof ProjectMemoryManagerInputSchema
+>;
+
+export const ProjectMemoryManagerOutputSchema = z.object({
+  memoryId: z.string(),
+  stored: z.boolean(),
+  retrievableQuery: z.string(),
+  crossSprintLinks: z.array(z.string()),
+});
+export type ProjectMemoryManagerOutput = z.infer<
+  typeof ProjectMemoryManagerOutputSchema
+>;

@@ -1,0 +1,79 @@
+// @cadence-os/mcp-rag — Module 15: precedent_and_clause_retriever tool
+//
+// Read-only hybrid retrieval with metadata filters. Returns precedents with
+// doc_id/section/page citations plus a clauses placeholder (clause store is
+// a cloud-mode concern; local mode returns empty clauses).
+import { z } from "zod";
+import {
+  PrecedentAndClauseRetrieverInputSchema,
+  type PrecedentAndClauseRetrieverInput,
+  PrecedentAndClauseRetrieverOutputSchema,
+  type PrecedentAndClauseRetrieverOutput,
+} from "@cadence-os/mcp-core";
+import type { HybridRetriever, RetrievedResult } from "../index";
+
+export interface PrecedentAndClauseRetrieverDeps {
+  retriever: HybridRetriever;
+}
+
+export async function precedentAndClauseRetrieverHandler(
+  input: unknown,
+  deps: PrecedentAndClauseRetrieverDeps,
+): Promise<{
+  ok: boolean;
+  data?: PrecedentAndClauseRetrieverOutput;
+  error?: { code: string; message: string };
+  meta: { tool: string; version: string; traceId: string; dryRun: boolean; tokensUsed: number };
+}> {
+  const tool = "precedent_and_clause_retriever";
+  const meta = {
+    tool,
+    version: "0.1.0",
+    traceId: crypto.randomUUID(),
+    dryRun: true,
+    tokensUsed: 0,
+  };
+
+  try {
+    const parsed = PrecedentAndClauseRetrieverInputSchema.parse(input);
+    const { retriever } = deps;
+
+    const results = await retriever.retrieve(parsed.query, {
+      topK: parsed.topK,
+      filter: {
+        sector: parsed.sector,
+        artifactType: parsed.artifactType,
+        confidentiality: parsed.confidentiality,
+      },
+    });
+
+    const precedents: PrecedentAndClauseRetrieverOutput["precedents"] = results.map(
+      (r): PrecedentAndClauseRetrieverOutput["precedents"][number] => ({
+        docId: r.docId,
+        section: r.section,
+        page: r.page,
+        snippet: r.snippet,
+        confidence: r.confidence,
+        citation: r.citation,
+      }),
+    );
+
+    // Clause store is an Enterprise Cloud concern; local mode returns empty.
+    const clauses: PrecedentAndClauseRetrieverOutput["clauses"] = [];
+
+    return {
+      ok: true,
+      data: { precedents, clauses },
+      meta,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: {
+        code: "retrieval-error",
+        message: err instanceof Error ? err.message : String(err),
+      },
+      meta,
+    };
+  }
+}

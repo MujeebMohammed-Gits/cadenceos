@@ -26,3 +26,9 @@ export type {
   RetrieveOptions,
 } from "./episodic-memory/store";
 export { EpisodicMemoryStore } from "./episodic-memory/store";
+export type { KnowledgeBaseIngestorDeps } from "./tools/knowledge-base-ingestor";
+export type { PrecedentAndClauseRetrieverDeps } from "./tools/precedent-and-clause-retriever";
+export type { ProjectMemoryManagerDeps } from "./tools/project-memory-manager";
+export { knowledgeBaseIngestorHandler } from "./tools/knowledge-base-ingestor";
+export { precedentAndClauseRetrieverHandler } from "./tools/precedent-and-clause-retriever";
+export { projectMemoryManagerHandler } from "./tools/project-memory-manager";
