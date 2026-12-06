@@ -1,0 +1,21 @@
+{
+  "name": "@cadence-os/mcp-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "cadenceos": "./src/bin.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "init": "node src/init-wizard.js"
+  },
+  "dependencies": {
+    "@cadence-os/mcp-core": "*",
+    "@cadence-os/mcp-server": "*"
+  },
+  "devDependencies": {}
+}

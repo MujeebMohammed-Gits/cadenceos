@@ -1,0 +1,37 @@
+{
+  "name": "@cadence-os/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CadenceOS — AI End-to-End Agile, Product, Program & Service Delivery Management MCP Server & Skill Suite",
+  "type": "module",
+  "bin": {
+    "cadenceos": "packages/cli/src/bin.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "init": "node packages/cli/src/init-wizard.js"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/server",
+    "packages/harness",
+    "packages/adapters",
+    "packages/cli",
+    "packages/observability"
+  ],
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.0.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "npm@12.0.2"
+}

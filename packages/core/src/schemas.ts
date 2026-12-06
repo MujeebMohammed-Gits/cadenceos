@@ -1,0 +1,1099 @@
+// @cadence-os/mcp-core — Zod schemas shared across all skill modules & tools
+import { z } from "zod";
+
+// ============================================================================
+// Base / envelope schemas
+// ============================================================================
+
+export const TraceMetaSchema = z.object({
+  tool: z.string(),
+  version: z.string().default("0.1.0"),
+  traceId: z.string().uuid().optional(),
+  dryRun: z.boolean().default(false),
+  tokensUsed: z.number().int().nonnegative().default(0),
+});
+
+export type TraceMeta = z.infer<typeof TraceMetaSchema>;
+
+export const ToolResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
+  z.object({
+    ok: z.boolean(),
+    data: dataSchema.optional(),
+    error: z
+      .object({
+        code: z.string(),
+        message: z.string(),
+      })
+      .optional(),
+    meta: TraceMetaSchema,
+  });
+
+export type ToolResponse<T> = z.infer<ReturnType<typeof ToolResponseSchema>>;
+
+// ============================================================================
+// Sector / Methodology / Compliance (DeliveryProfile)
+// ============================================================================
+
+export const SectorSchema = z.enum([
+  "public_gds",
+  "private_enterprise",
+  "global_consulting",
+  "custom",
+]);
+export type Sector = z.infer<typeof SectorSchema>;
+
+export const MethodologySchema = z.enum([
+  "scrum",
+  "kanban",
+  "xp",
+  "crystal",
+  "safe",
+  "less",
+  "prince2",
+  "msp",
+  "agilepm",
+  "itil4",
+]);
+export type Methodology = z.infer<typeof MethodologySchema>;
+
+export const ComplianceFrameworkSchema = z.enum([
+  "gds_14_point",
+  "iso_27001",
+  "iso_9001",
+  "soc2_type_ii",
+  "wcag_2_2_aa",
+]);
+export type ComplianceFramework = z.infer<typeof ComplianceFrameworkSchema>;
+
+export const DeliveryProfileSchema = z.object({
+  workspaceId: z.string().uuid(),
+  sector: SectorSchema,
+  methodologies: z.array(MethodologySchema).default(["scrum"]),
+  complianceFrameworks: z.array(ComplianceFrameworkSchema).default([]),
+  terminologyOverrides: z.record(z.string(), z.string()).default({}),
+  customRules: z.record(z.string(), z.unknown()).default({}),
+});
+
+export type DeliveryProfile = z.infer<typeof DeliveryProfileSchema>;
+
+// ============================================================================
+// Common domain types
+// ============================================================================
+
+export const WorkspaceIdSchema = z.string().uuid();
+export type WorkspaceId = z.infer<typeof WorkspaceIdSchema>;
+
+export const ActorSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  role: z.enum(["viewer", "editor", "admin", "owner"]),
+});
+export type Actor = z.infer<typeof ActorSchema>;
+
+// ============================================================================
+// Module 1 schemas — Commercial, Bidding & Pre-Sales
+// ============================================================================
+
+export const RfpTenderDeconstructorInputSchema = z.object({
+  rfpText: z.string().min(1),
+  docId: z.string().uuid().optional(),
+  sector: SectorSchema.optional(),
+  pageRanges: z
+    .array(z.tuple([z.number().int().nonnegative(), z.number().int().positive()]))
+    .optional(),
+});
+
+export type RfpTenderDeconstructorInput = z.infer<
+  typeof RfpTenderDeconstructorInputSchema
+>;
+
+export const RequirementSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  mandatory: z.boolean(),
+  weight: z.number().min(0).max(1).optional(),
+});
+
+export type Requirement = z.infer<typeof RequirementSchema>;
+
+export const SectionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  startPage: z.number().int().nonnegative().optional(),
+  endPage: z.number().int().nonnegative().optional(),
+  summary: z.string(),
+  requirements: z.array(RequirementSchema),
+});
+
+export type Section = z.infer<typeof SectionSchema>;
+
+export const DeadlineSchema = z.object({
+  label: z.string(),
+  date: z.string().datetime().optional(),
+  type: z.enum(["submission", "clarification", "award", "other"]),
+});
+
+export type Deadline = z.infer<typeof DeadlineSchema>;
+
+export const RfpTenderDeconstructorOutputSchema = z.object({
+  sections: z.array(SectionSchema),
+  mandatoryCriteria: z.array(z.string()),
+  evaluationCriteria: z.array(z.string()),
+  deadlines: z.array(DeadlineSchema),
+  estimatedEffortHours: z.number().nonnegative(),
+  confidence: z.number().min(0).max(1),
+  citations: z.array(
+    z.object({
+      docId: z.string(),
+      section: z.string(),
+      page: z.number().int().nonnegative(),
+    })
+  ),
+});
+
+export type RfpTenderDeconstructorOutput = z.infer<
+  typeof RfpTenderDeconstructorOutputSchema
+>;
+
+export const ComplianceBidMatrixInputSchema = z.object({
+  deconstruction: RfpTenderDeconstructorOutputSchema,
+  noGoCriteria: z.array(z.string()),
+  capabilityProfile: z.record(z.string(), z.unknown()),
+});
+
+export type ComplianceBidMatrixInput = z.infer<
+  typeof ComplianceBidMatrixInputSchema
+>;
+
+export const MatrixRowSchema = z.object({
+  criterion: z.string(),
+  met: z.boolean(),
+  gap: z.string().optional(),
+  evidence: z.string().optional(),
+  weight: z.number().min(0).max(1),
+});
+
+export type MatrixRow = z.infer<typeof MatrixRowSchema>;
+
+export const ComplianceBidMatrixOutputSchema = z.object({
+  matrix: z.array(MatrixRowSchema),
+  score: z.number().min(0).max(100),
+  goNoGoRecommendation: z.enum(["GO", "NO-GO", "CONDITIONAL"]),
+  rationale: z.string(),
+});
+
+export type ComplianceBidMatrixOutput = z.infer<
+  typeof ComplianceBidMatrixOutputSchema
+>;
+
+export const WbsEffortEstimatorInputSchema = z.object({
+  scopeItems: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      parentId: z.string().optional(),
+      complexity: z.enum(["trivial", "small", "medium", "large", "xl"]),
+    })
+  ),
+  methodology: MethodologySchema,
+  teamProfile: z.record(z.string(), z.unknown()),
+  confidenceFactors: z.array(z.string()).optional(),
+});
+
+export type WbsEffortEstimatorInput = z.infer<
+  typeof WbsEffortEstimatorInputSchema
+>;
+
+export const WbsNodeSchema = z.object({
+  id: z.string(),
+  parentId: z.string().optional(),
+  name: z.string(),
+  effortOptimistic: z.number().nonnegative(),
+  effortMostLikely: z.number().nonnegative(),
+  effortPessimistic: z.number().nonnegative(),
+  pertEffort: z.number().nonnegative(),
+  confidenceRange: z.tuple([
+    z.number().nonnegative(),
+    z.number().nonnegative(),
+  ]),
+});
+
+export type WbsNode = z.infer<typeof WbsNodeSchema>;
+
+export const WbsEffortEstimatorOutputSchema = z.object({
+  wbs: z.array(WbsNodeSchema),
+  totalEffortHours: z.number().nonnegative(),
+  criticalPath: z.array(z.string()),
+});
+
+export type WbsEffortEstimatorOutput = z.infer<
+  typeof WbsEffortEstimatorOutputSchema
+>;
+
+export const SowContractGeneratorInputSchema = z.object({
+  wbs: WbsEffortEstimatorOutputSchema,
+  ratecard: z.record(z.string(), z.number()),
+  client: z.string(),
+  parties: z.array(z.string()),
+  terms: z.string(),
+  governingLaw: z.string(),
+});
+
+export type SowContractGeneratorInput = z.infer<
+  typeof SowContractGeneratorInputSchema
+>;
+
+export const SowContractGeneratorOutputSchema = z.object({
+  sowMarkdown: z.string(),
+  docxPath: z.string().optional(),
+  clauses: z.array(z.string()),
+  changeControlProcedure: z.string(),
+  acceptanceCriteria: z.array(z.string()),
+});
+
+export type SowContractGeneratorOutput = z.infer<
+  typeof SowContractGeneratorOutputSchema
+>;
+
+export const ChangeRequestImpactAnalyzerInputSchema = z.object({
+  changeDescription: z.string().min(1),
+  currentPlan: z.record(z.string(), z.unknown()),
+  baseline: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type ChangeRequestImpactAnalyzerInput = z.infer<
+  typeof ChangeRequestImpactAnalyzerInputSchema
+>;
+
+export const ChangeRequestImpactAnalyzerOutputSchema = z.object({
+  impactOnEffortHours: z.number(),
+  impactOnScheduleDays: z.number(),
+  impactOnCost: z.number(),
+  riskLevel: z.enum(["LOW", "MEDIUM", "HIGH"]),
+  recommendation: z.enum(["ACCEPT", "REJECT", "ESCALATE"]),
+});
+
+export type ChangeRequestImpactAnalyzerOutput = z.infer<
+  typeof ChangeRequestImpactAnalyzerOutputSchema
+>;
+
+// ============================================================================
+// Module 2 schemas — Governance, Public Sector, Compliance
+// ============================================================================
+
+export const ProjectTeamCharterGeneratorInputSchema = z.object({
+  project: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    description: z.string(),
+    sponsor: z.string(),
+  }),
+  stakeholders: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      role: z.string(),
+      influence: z.number().min(1).max(5),
+      interest: z.number().min(1).max(5),
+    })
+  ),
+  methodology: MethodologySchema,
+  sector: SectorSchema,
+  teamTopologyPreference: z.string().optional(),
+});
+
+export type ProjectTeamCharterGeneratorInput = z.infer<
+  typeof ProjectTeamCharterGeneratorInputSchema
+>;
+
+export const RaciEntrySchema = z.object({
+  activity: z.string(),
+  roles: z.record(z.string(), z.enum(["R", "A", "C", "I"])),
+});
+
+export type RaciEntry = z.infer<typeof RaciEntrySchema>;
+
+export const ProjectTeamCharterGeneratorOutputSchema = z.object({
+  charter: z.string(),
+  pid: z.string().optional(),
+  raci: z.array(RaciEntrySchema),
+  teamTopology: z.string(),
+  workingAgreements: z.array(z.string()),
+});
+
+export type ProjectTeamCharterGeneratorOutput = z.infer<
+  typeof ProjectTeamCharterGeneratorOutputSchema
+>;
+
+export const GovernanceComplianceAuditorInputSchema = z.object({
+  artifacts: z.array(
+    z.object({
+      id: z.string().uuid(),
+      type: z.string(),
+      content: z.string(),
+      url: z.string().url().optional(),
+    })
+  ),
+  framework: ComplianceFrameworkSchema,
+  gate: z
+    .enum(["alpha", "beta", "live", "stage_boundary", "tranche"])
+    .optional(),
+});
+
+export type GovernanceComplianceAuditorInput = z.infer<
+  typeof GovernanceComplianceAuditorInputSchema
+>;
+
+export const AuditResultSchema = z.object({
+  controlId: z.string(),
+  control: z.string(),
+  status: z.enum(["PASS", "FAIL", "PARTIAL", "NOT_APPLICABLE"]),
+  evidence: z.string(),
+  gap: z.string().optional(),
+  remediation: z.string().optional(),
+});
+
+export type AuditResult = z.infer<typeof AuditResultSchema>;
+
+export const GovernanceComplianceAuditorOutputSchema = z.object({
+  results: z.array(AuditResultSchema),
+  overallScore: z.number().min(0).max(100),
+  gateRecommendation: z.enum(["PASS", "FAIL", "CONDITIONAL_PASS"]),
+});
+
+export type GovernanceComplianceAuditorOutput = z.infer<
+  typeof GovernanceComplianceAuditorOutputSchema
+>;
+
+export const RaidDecisionLogManagerInputSchema = z.object({
+  raidEntries: z
+    .array(
+      z.object({
+        type: z.enum(["risk", "assumption", "issue", "dependency"]),
+        title: z.string(),
+        description: z.string(),
+        owner: z.string(),
+        impact: z.number().min(1).max(5),
+        probability: z.number().min(1).max(5),
+        status: z.enum(["open", "mitigating", "closed"]),
+      })
+    )
+    .optional(),
+  adrIds: z.array(z.string()).optional(),
+});
+
+export type RaidDecisionLogManagerInput = z.infer<
+  typeof RaidDecisionLogManagerInputSchema
+>;
+
+export const RaidDecisionLogManagerOutputSchema = z.object({
+  raidLog: z.string(),
+  decisions: z.array(
+    z.object({
+      id: z.string().uuid(),
+      decision: z.string(),
+      rationale: z.string(),
+      alternatives: z.array(z.string()),
+      stakeholders: z.array(z.string()),
+      date: z.string().datetime(),
+    })
+  ),
+  openRisks: z.array(
+    z.object({
+      id: z.string().uuid(),
+      risk: z.string(),
+      score: z.number(),
+      mitigation: z.string(),
+    })
+  ),
+  overdueActions: z.array(z.string()),
+});
+
+export type RaidDecisionLogManagerOutput = z.infer<
+  typeof RaidDecisionLogManagerOutputSchema
+>;
+
+export const StakeholderCommsPlannerInputSchema = z.object({
+  stakeholders: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      role: z.string().optional(),
+      influence: z.number().min(1).max(5),
+      interest: z.number().min(1).max(5),
+    })
+  ),
+  projectPhases: z.array(z.string()),
+  commsCadence: z.record(z.string(), z.string()),
+});
+
+export type StakeholderCommsPlannerInput = z.infer<
+  typeof StakeholderCommsPlannerInputSchema
+>;
+
+export const StakeholderCommsPlannerOutputSchema = z.object({
+  commsPlan: z.array(
+    z.object({
+      stakeholderId: z.string().uuid(),
+      channel: z.string(),
+      frequency: z.string(),
+      owner: z.string(),
+      template: z.string(),
+      nextDue: z.string().datetime().optional(),
+    })
+  ),
+  raciOverlap: z.array(z.string()),
+});
+
+export type StakeholderCommsPlannerOutput = z.infer<
+  typeof StakeholderCommsPlannerOutputSchema
+>;
+
+// ============================================================================
+// Module 3 schemas — Financials, Costs, Margin & Funding
+// ============================================================================
+
+export const RatecardResourceCostModelerInputSchema = z.object({
+  roles: z.array(
+    z.object({
+      role: z.string(),
+      rate: z.number().nonnegative(),
+      allocationPct: z.number().min(0).max(100),
+    })
+  ),
+  onshoreOffshoreMix: z.number().min(0).max(1),
+  marginTargetPct: z.number().min(0).max(100),
+  overheadPct: z.number().min(0).max(100),
+});
+
+export type RatecardResourceCostModelerInput = z.infer<
+  typeof RatecardResourceCostModelerInputSchema
+>;
+
+export const RatecardResourceCostModelerOutputSchema = z.object({
+  blendedRate: z.number().nonnegative(),
+  costModel: z.array(
+    z.object({
+      role: z.string(),
+      monthlyCost: z.number().nonnegative(),
+    })
+  ),
+  monthlyBurn: z.number().nonnegative(),
+  quote: z.object({
+    revenue: z.number().nonnegative(),
+    cost: z.number().nonnegative(),
+    grossMarginPct: z.number(),
+  }),
+});
+
+export type RatecardResourceCostModelerOutput = z.infer<
+  typeof RatecardResourceCostModelerOutputSchema
+>;
+
+export const BudgetEvmControllerInputSchema = z.object({
+  pv: z.number(),
+  ev: z.number(),
+  ac: z.number(),
+  bac: z.number(),
+  periodLabel: z.string(),
+});
+
+export type BudgetEvmControllerInput = z.infer<
+  typeof BudgetEvmControllerInputSchema
+>;
+
+export const BudgetEvmControllerOutputSchema = z.object({
+  cv: z.number().nullable(),
+  sv: z.number(),
+  cpi: z.number().nullable(),
+  spi: z.number(),
+  eac: z.number().nullable(),
+  etc: z.number().nullable(),
+  vac: z.number().nullable(),
+  tcpi: z.number().nullable(),
+  status: z.enum(["ON_TRACK", "AT_RISK", "OFF_TRACK"]),
+});
+
+export type BudgetEvmControllerOutput = z.infer<
+  typeof BudgetEvmControllerOutputSchema
+>;
+
+export const FundingMilestoneBillingPlannerInputSchema = z.object({
+  totalBudget: z.number().nonnegative(),
+  tranches: z.array(
+    z.object({
+      name: z.string(),
+      pct: z.number().min(0).max(100),
+      gateCriteria: z.array(z.string()),
+    })
+  ),
+  milestones: z.array(
+    z.object({
+      name: z.string(),
+      date: z.string().datetime(),
+      deliverable: z.string(),
+    })
+  ),
+  capexOpexSplit: z.tuple([z.number(), z.number()]),
+});
+
+export type FundingMilestoneBillingPlannerInput = z.infer<
+  typeof FundingMilestoneBillingPlannerInputSchema
+>;
+
+export const FundingMilestoneBillingPlannerOutputSchema = z.object({
+  fundingPlan: z.array(
+    z.object({
+      tranche: z.string(),
+      amount: z.number().nonnegative(),
+      gateCriteria: z.array(z.string()),
+      status: z.enum(["planned", "released", "withheld"]),
+    })
+  ),
+  invoiceSchedule: z.array(
+    z.object({
+      milestone: z.string(),
+      amount: z.number().nonnegative(),
+      dueDate: z.string().datetime(),
+      type: z.enum(["CapEx", "OpEx"]),
+    })
+  ),
+});
+
+export type FundingMilestoneBillingPlannerOutput = z.infer<
+  typeof FundingMilestoneBillingPlannerOutputSchema
+>;
+
+export const CostOfDelayRoiCalculatorInputSchema = z.object({
+  valuePerPeriod: z.number(),
+  delayPeriods: z.number().int().nonnegative(),
+  investment: z.number().nonnegative(),
+  cashflows: z.array(
+    z.object({
+      period: z.number().int().nonnegative(),
+      amount: z.number(),
+    })
+  ),
+  discountRate: z.number(),
+});
+
+export type CostOfDelayRoiCalculatorInput = z.infer<
+  typeof CostOfDelayRoiCalculatorInputSchema
+>;
+
+export const CostOfDelayRoiCalculatorOutputSchema = z.object({
+  wsjf: z.number(),
+  cd3: z.number(),
+  npv: z.number(),
+  paybackPeriod: z.number().nullable(),
+  roiPct: z.number(),
+});
+
+export type CostOfDelayRoiCalculatorOutput = z.infer<
+  typeof CostOfDelayRoiCalculatorOutputSchema
+>;
+
+// ============================================================================
+// Module 4 schemas — Product Strategy, Roadmaps, Master Planner
+// ============================================================================
+
+export const ProductRoadmapBuilderInputSchema = z.object({
+  objectives: z.array(
+    z.object({
+      id: z.string().uuid(),
+      outcome: z.string(),
+      successMetric: z.string(),
+    })
+  ),
+  initiatives: z.array(
+    z.object({
+      id: z.string().uuid(),
+      objectiveId: z.string().uuid().optional(),
+      effort: z.number().nonnegative(),
+      value: z.number().nonnegative(),
+    })
+  ),
+  timeframe: z.enum(["quarterly", "half", "year"]),
+});
+
+export type ProductRoadmapBuilderInput = z.infer<
+  typeof ProductRoadmapBuilderInputSchema
+>;
+
+export const ProductRoadmapBuilderOutputSchema = z.object({
+  roadmap: z.array(
+    z.object({
+      horizon: z.enum(["Now", "Next", "Later"]),
+      items: z.array(
+        z.object({
+          id: z.string().uuid(),
+          initiativeId: z.string().uuid(),
+          outcome: z.string(),
+          targetDate: z.string().datetime().optional(),
+        })
+      ),
+      metrics: z.array(z.string()),
+    })
+  ),
+});
+
+export type ProductRoadmapBuilderOutput = z.infer<
+  typeof ProductRoadmapBuilderOutputSchema
+>;
+
+export const TeamArtRoadmapPlannerInputSchema = z.object({
+  squads: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      capacity: z.number().nonnegative(),
+    })
+  ),
+  dependencies: z.array(
+    z.object({
+      from: z.string().uuid(),
+      to: z.string().uuid(),
+      type: z.string(),
+    })
+  ),
+  piCadenceWeeks: z.number().int().positive(),
+});
+
+export type TeamArtRoadmapPlannerInput = z.infer<
+  typeof TeamArtRoadmapPlannerInputSchema
+>;
+
+export const TeamArtRoadmapPlannerOutputSchema = z.object({
+  programBoard: z.array(
+    z.object({
+      squadId: z.string().uuid(),
+      piObjectives: z.array(z.string()),
+      dependenciesOnOtherSquads: z.array(z.string()),
+    })
+  ),
+  crossTeamDependencies: z.array(z.string()),
+  syncCadence: z.string(),
+});
+
+export type TeamArtRoadmapPlannerOutput = z.infer<
+  typeof TeamArtRoadmapPlannerOutputSchema
+>;
+
+export const MasterProjectPlannerInputSchema = z.object({
+  tasks: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      durationDays: z.number().int().positive(),
+      dependencies: z.array(z.string()),
+      resources: z.array(z.string()),
+    })
+  ),
+  baseline: z.record(z.string(), z.number()).optional(),
+  resourceConstraints: z.record(z.string(), z.number()),
+});
+
+export type MasterProjectPlannerInput = z.infer<
+  typeof MasterProjectPlannerInputSchema
+>;
+
+export const MasterProjectPlannerOutputSchema = z.object({
+  criticalPath: z.array(z.string()),
+  totalFloat: z.record(z.string(), z.number()),
+  resourceLeveledSchedule: z.array(
+    z.object({
+      task: z.string(),
+      start: z.string().datetime(),
+      end: z.string().datetime(),
+      resource: z.string(),
+    })
+  ),
+  baselineVariance: z.array(
+    z.object({
+      task: z.string(),
+      baselineDays: z.number(),
+      actualDays: z.number(),
+      variance: z.number(),
+    })
+  ),
+  compressionOptions: z.array(
+    z.object({
+      option: z.string(),
+      daysSaved: z.number(),
+      costIncrease: z.number(),
+    })
+  ),
+});
+
+export type MasterProjectPlannerOutput = z.infer<
+  typeof MasterProjectPlannerOutputSchema
+>;
+
+// ============================================================================
+// Module 5 schemas — VSM & Lean Flow
+// ============================================================================
+
+export const ValueStreamMapperInputSchema = z.object({
+  processSteps: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      processTimeHours: z.number().nonnegative(),
+      waitTimeHours: z.number().nonnegative(),
+      cAndAPercent: z.number().min(0).max(100),
+    })
+  ),
+});
+
+export type ValueStreamMapperInput = z.infer<
+  typeof ValueStreamMapperInputSchema
+>;
+
+export const ValueStreamMapperOutputSchema = z.object({
+  totalLeadTimeHours: z.number().nonnegative(),
+  totalProcessTimeHours: z.number().nonnegative(),
+  pctCAndA: z.number().min(0).max(100),
+  flowEfficiencyPct: z.number().min(0).max(100),
+  valueAddedRatio: z.number().min(0).max(100),
+  steps: z.array(
+    z.object({
+      id: z.string(),
+      leadTimeSharePct: z.number().min(0).max(100),
+    })
+  ),
+});
+
+export type ValueStreamMapperOutput = z.infer<
+  typeof ValueStreamMapperOutputSchema
+>;
+
+export const BottleneckWasteAnalyzerInputSchema = z.object({
+  queueLengths: z.record(z.string(), z.number().nonnegative()),
+  cycleTimes: z.record(z.string(), z.number().nonnegative()),
+  wip: z.number().nonnegative(),
+});
+
+export type BottleneckWasteAnalyzerInput = z.infer<
+  typeof BottleneckWasteAnalyzerInputSchema
+>;
+
+export const BottleneckWasteAnalyzerOutputSchema = z.object({
+  bottleneckStepId: z.string().nullable(),
+  wasteTypes: z.array(
+    z.enum(["WAITING", "REWORK", "OVERPRODUCTION", "HANDOFF"])
+  ),
+  littleLawValidation: z.object({
+    l: z.number(),
+    lambda: z.number(),
+    w: z.number(),
+    consistent: z.boolean(),
+  }),
+});
+
+export type BottleneckWasteAnalyzerOutput = z.infer<
+  typeof BottleneckWasteAnalyzerOutputSchema
+>;
+
+export const FlowEfficiencyOptimizerInputSchema = z.object({
+  currentVsm: ValueStreamMapperOutputSchema,
+  wipLimits: z.record(z.string(), z.number().nonnegative()).optional(),
+});
+
+export type FlowEfficiencyOptimizerInput = z.infer<
+  typeof FlowEfficiencyOptimizerInputSchema
+>;
+
+export const FlowEfficiencyOptimizerOutputSchema = z.object({
+  optimizedWipLimits: z.record(z.string(), z.number().nonnegative()),
+  expectedFlowEfficiencyPct: z.number().min(0).max(100),
+  experiments: z.array(
+    z.object({
+      hypothesis: z.string(),
+      change: z.string(),
+      successMetric: z.string(),
+    })
+  ),
+});
+
+export type FlowEfficiencyOptimizerOutput = z.infer<
+  typeof FlowEfficiencyOptimizerOutputSchema
+>;
+
+// ============================================================================
+// Module 6 schemas — Backlog Engineering & Product Discovery
+// ============================================================================
+
+export const EpicStoryDecomposerInputSchema = z.object({
+  initiative: z.string().min(1),
+  methodology: MethodologySchema,
+  userPersonas: z.array(
+    z.object({
+      name: z.string(),
+      goal: z.string(),
+      pain: z.string(),
+    })
+  ),
+  sizeCap: z.number().int().positive().optional(),
+});
+
+export type EpicStoryDecomposerInput = z.infer<
+  typeof EpicStoryDecomposerInputSchema
+>;
+
+export const EpicStoryDecomposerOutputSchema = z.object({
+  epics: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      objective: z.string(),
+    })
+  ),
+  features: z.array(
+    z.object({
+      id: z.string().uuid(),
+      epicId: z.string().uuid(),
+      name: z.string(),
+    })
+  ),
+  stories: z.array(
+    z.object({
+      id: z.string().uuid(),
+      featureId: z.string().uuid(),
+      title: z.string(),
+      description: z.string(),
+      sizePoints: z.number().int().positive(),
+      moscoW: z.enum(["M", "S", "C", "W"]),
+      persona: z.string(),
+    })
+  ),
+  subtasks: z.array(
+    z.object({
+      id: z.string().uuid(),
+      storyId: z.string().uuid(),
+      name: z.string(),
+    })
+  ),
+});
+
+export type EpicStoryDecomposerOutput = z.infer<
+  typeof EpicStoryDecomposerOutputSchema
+>;
+
+export const AcceptanceCriteriaBddWriterInputSchema = z.object({
+  story: z.object({
+    id: z.string().uuid(),
+    title: z.string(),
+    description: z.string(),
+  }),
+  nfrs: z.array(
+    z.object({
+      type: z.enum([
+        "performance",
+        "security",
+        "accessibility",
+        "scalability",
+      ]),
+      requirement: z.string(),
+    })
+  ),
+});
+
+export type AcceptanceCriteriaBddWriterInput = z.infer<
+  typeof AcceptanceCriteriaBddWriterInputSchema
+>;
+
+export const AcceptanceCriteriaBddWriterOutputSchema = z.object({
+  gherkin: z.array(
+    z.object({
+      scenario: z.string(),
+      given: z.string(),
+      when: z.string(),
+      then: z.string(),
+    })
+  ),
+  nfrTestabilityScore: z.number().min(0).max(100),
+  automatable: z.boolean(),
+});
+
+export type AcceptanceCriteriaBddWriterOutput = z.infer<
+  typeof AcceptanceCriteriaBddWriterOutputSchema
+>;
+
+export const BacklogHygieneReadinessAuditorInputSchema = z.object({
+  backlogItems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string(),
+      description: z.string(),
+      size: z.number().int().positive(),
+      ac: z.boolean(),
+      priority: z.number().int().positive(),
+      estimate: z.number().nonnegative(),
+      owner: z.string(),
+    })
+  ),
+  dorChecklist: z.array(z.string()),
+});
+
+export type BacklogHygieneReadinessAuditorInput = z.infer<
+  typeof BacklogHygieneReadinessAuditorInputSchema
+>;
+
+export const BacklogHygieneReadinessAuditorOutputSchema = z.object({
+  dorResults: z.array(
+    z.object({
+      itemId: z.string().uuid(),
+      ready: z.boolean(),
+      missing: z.array(z.string()),
+    })
+  ),
+  readinessPct: z.number().min(0).max(100),
+  recommendations: z.array(z.string()),
+});
+
+export type BacklogHygieneReadinessAuditorOutput = z.infer<
+  typeof BacklogHygieneReadinessAuditorOutputSchema
+>;
+
+// ============================================================================
+// Module 7 schemas — Sprint / PI Planning & Estimation
+// ============================================================================
+
+export const TeamCapacityRosterCalculatorInputSchema = z.object({
+  teamMembers: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string(),
+      role: z.string(),
+      focusFactorPct: z.number().min(0).max(100),
+    })
+  ),
+  pto: z.array(
+    z.object({
+      memberId: z.string().uuid(),
+      days: z.number().int().nonnegative(),
+    })
+  ),
+  holidays: z.array(z.string().datetime()),
+  baUTaxPct: z.number().min(0).max(100),
+  rampUpPct: z.number().min(0).max(100),
+  sprintLengthDays: z.number().int().positive(),
+});
+
+export type TeamCapacityRosterCalculatorInput = z.infer<
+  typeof TeamCapacityRosterCalculatorInputSchema
+>;
+
+export const TeamCapacityRosterCalculatorOutputSchema = z.object({
+  grossCapacityHours: z.number().nonnegative(),
+  effectiveCapacityHours: z.number().nonnegative(),
+  roster: z.array(
+    z.object({
+      memberId: z.string().uuid(),
+      availableDays: z.number().nonnegative(),
+      capacityHours: z.number().nonnegative(),
+    })
+  ),
+});
+
+export type TeamCapacityRosterCalculatorOutput = z.infer<
+  typeof TeamCapacityRosterCalculatorOutputSchema
+>;
+
+export const VelocityPredictabilityAnalyzerInputSchema = z.object({
+  historicalVelocities: z.array(z.number().nonnegative()),
+});
+
+export type VelocityPredictabilityAnalyzerInput = z.infer<
+  typeof VelocityPredictabilityAnalyzerInputSchema
+>;
+
+export const VelocityPredictabilityAnalyzerOutputSchema = z.object({
+  averageVelocity: z.number().nonnegative(),
+  stdDev: z.number().nonnegative(),
+  predictabilityPct: z.number().min(0).max(100),
+  forecastRange: z.tuple([z.number().nonnegative(), z.number().nonnegative()]),
+});
+
+export type VelocityPredictabilityAnalyzerOutput = z.infer<
+  typeof VelocityPredictabilityAnalyzerOutputSchema
+>;
+
+export const StoryPointComplexityCalibratorInputSchema = z.object({
+  stories: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string(),
+      description: z.string(),
+    })
+  ),
+  referenceStoryId: z.string().uuid(),
+  referencePoints: z.number().int().positive(),
+});
+
+export type StoryPointComplexityCalibratorInput = z.infer<
+  typeof StoryPointComplexityCalibratorInputSchema
+>;
+
+export const StoryPointComplexityCalibratorOutputSchema = z.object({
+  calibrated: z.array(
+    z.object({
+      id: z.string().uuid(),
+      points: z.enum(["1", "2", "3", "5", "8", "13", "21"]),
+      rationale: z.string(),
+    })
+  ),
+  outliers: z.array(z.string()),
+});
+
+export type StoryPointComplexityCalibratorOutput = z.infer<
+  typeof StoryPointComplexityCalibratorOutputSchema
+>;
+
+export const SprintPiPlanSynthesizerInputSchema = z.object({
+  backlog: z.array(
+    z.object({
+      id: z.string().uuid(),
+      sizePoints: z.number().int().positive(),
+      priority: z.number().int().positive(),
+      ready: z.boolean(),
+    })
+  ),
+  capacityHours: z.number().nonnegative(),
+  sprintGoal: z.string().optional(),
+  piObjectives: z.array(z.string()).optional(),
+});
+
+export type SprintPiPlanSynthesizerInput = z.infer<
+  typeof SprintPiPlanSynthesizerInputSchema
+>;
+
+export const SprintPiPlanSynthesizerOutputSchema = z.object({
+  sprintGoal: z.string(),
+  committedStories: z.array(
+    z.object({
+      id: z.string().uuid(),
+      sizePoints: z.number().int().positive(),
+    })
+  ),
+  committedPoints: z.number().nonnegative(),
+  capacityUtilizationPct: z.number().min(0).max(100),
+  carryOver: z.array(z.string()),
+  piObjectivesMapping: z.record(z.string(), z.array(z.string())),
+});
+
+export type SprintPiPlanSynthesizerOutput = z.infer<
+  typeof SprintPiPlanSynthesizerOutputSchema
+>;
+
+// ============================================================================
+// HITL / write-mutation guard schema (shared across adapters)
+// ============================================================================
+
+export const HitlGuardSchema = z.object({
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+
+export type HitlGuard = z.infer<typeof HitlGuardSchema>;
