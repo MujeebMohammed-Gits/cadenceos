@@ -18,3 +18,10 @@ export type {
   IngestOutput,
 } from "./ingestion/pipeline";
 export { ingestKnowledgeBase } from "./ingestion/pipeline";
+export type {
+  DecisionMemory,
+  StoreDecisionInput,
+  StoreDecisionOutput,
+  RetrieveOptions,
+} from "./episodic-memory/store";
+export { EpisodicMemoryStore } from "./episodic-memory/store";
