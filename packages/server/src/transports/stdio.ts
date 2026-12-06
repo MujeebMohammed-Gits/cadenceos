@@ -2,7 +2,27 @@
 import { McpServer } from "@modelcontextprotocol/sdk";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio";
 import { z } from "zod";
-import { ToolResponseSchema, TraceMetaSchema } from "@cadence-os/mcp-core";
+import {
+  ToolResponseSchema,
+  TraceMetaSchema,
+  type HitlGuard,
+  KnowledgeBaseIngestorInputSchema,
+  PrecedentAndClauseRetrieverInputSchema,
+  ProjectMemoryManagerInputSchema,
+} from "@cadence-os/mcp-core";
+import {
+  JsonVectorStore,
+  HashEmbedder,
+  HybridRetriever,
+  EpisodicMemoryStore,
+  knowledgeBaseIngestorHandler,
+  type KnowledgeBaseIngestorDeps,
+  precedentAndClauseRetrieverHandler,
+  type PrecedentAndClauseRetrieverDeps,
+  projectMemoryManagerHandler,
+  type ProjectMemoryManagerDeps,
+} from "@cadence-os/mcp-rag";
+import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
   const server = new McpServer({
@@ -94,6 +114,78 @@ export async function createStdioServer() {
             ),
           },
         ],
+      };
+    }
+  );
+
+  // Shared stores for Module 15 RAG tools (CLI mode: zero-dependency local).
+  const ragStore = new JsonVectorStore();
+  const ragEmbedder = new HashEmbedder();
+  const ragRetriever = new HybridRetriever(ragStore, ragEmbedder);
+  const ragMemory = new EpisodicMemoryStore();
+  const auditLogger = new AuditLogger();
+  const CLI_ACTOR = "cli-local";
+
+  const ragIngestorDeps: KnowledgeBaseIngestorDeps = {
+    store: ragStore,
+    embedder: ragEmbedder,
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+  const ragRetrieverDeps: PrecedentAndClauseRetrieverDeps = {
+    retriever: ragRetriever,
+  };
+  const ragMemoryDeps: ProjectMemoryManagerDeps = {
+    memoryStore: ragMemory,
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
+  // Module 15: knowledge_base_ingestor
+  server.tool(
+    "knowledge_base_ingestor",
+    "Ingests delivery knowledge documents into the RAG index with citation preservation (HITL dry_run).",
+    KnowledgeBaseIngestorInputSchema.shape,
+    async (input) => {
+      const result = await knowledgeBaseIngestorHandler(
+        input,
+        { dryRun: true },
+        ragIngestorDeps,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      };
+    }
+  );
+
+  // Module 15: precedent_and_clause_retriever (read-only)
+  server.tool(
+    "precedent_and_clause_retriever",
+    "Retrieves precedents and clauses via hybrid BM25+vector search with citations.",
+    PrecedentAndClauseRetrieverInputSchema.shape,
+    async (input) => {
+      const result = await precedentAndClauseRetrieverHandler(input, {
+        retriever: ragRetriever,
+      });
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      };
+    }
+  );
+
+  // Module 15: project_memory_manager
+  server.tool(
+    "project_memory_manager",
+    "Stores cross-sprint project memory decisions with recency-weighted retrieval (HITL dry_run).",
+    ProjectMemoryManagerInputSchema.shape,
+    async (input) => {
+      const result = await projectMemoryManagerHandler(
+        input,
+        { dryRun: true },
+        ragMemoryDeps,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
     }
   );

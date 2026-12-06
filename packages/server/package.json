@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@cadence-os/mcp-core": "*",
+    "@cadence-os/mcp-rag": "*",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },

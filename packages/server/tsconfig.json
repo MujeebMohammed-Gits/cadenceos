@@ -5,7 +5,8 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "paths": {
-      "@cadence-os/mcp-core": ["../core/dist/index.d.ts"]
+      "@cadence-os/mcp-core": ["../core/dist/index.d.ts"],
+      "@cadence-os/mcp-rag": ["../rag/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*"],
