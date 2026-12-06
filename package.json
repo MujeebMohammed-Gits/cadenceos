@@ -22,7 +22,8 @@
     "packages/adapters",
     "packages/cli",
     "packages/observability",
-    "packages/rag"
+    "packages/rag",
+    "packages/exporters"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",

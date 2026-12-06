@@ -1202,3 +1202,94 @@ export const ProjectMemoryManagerOutputSchema = z.object({
 export type ProjectMemoryManagerOutput = z.infer<
   typeof ProjectMemoryManagerOutputSchema
 >;
+
+// ============================================================================
+// Module 14 schemas — Visual Workflow, Whiteboard & Diagram Engine
+// ============================================================================
+
+export const DiagramTypeSchema = z.enum([
+  "roadmap",
+  "vsm",
+  "wbs",
+  "safe-pi",
+  "workflow",
+]);
+export type DiagramType = z.infer<typeof DiagramTypeSchema>;
+
+export const DiagramFormatSchema = z.enum([
+  "miro",
+  "mural",
+  "lucidchart",
+  "drawio",
+  "vsdx",
+  "mermaid",
+  "plantuml",
+]);
+export type DiagramFormat = z.infer<typeof DiagramFormatSchema>;
+
+export const DiagramValidationSchema = z.object({
+  valid: z.boolean(),
+  errors: z.array(z.string()).default([]),
+});
+export type DiagramValidation = z.infer<typeof DiagramValidationSchema>;
+
+export const DiagramAndWhiteboardGeneratorInputSchema = z.object({
+  diagramType: DiagramTypeSchema,
+  sourceData: z.record(z.string(), z.unknown()),
+  format: DiagramFormatSchema,
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+export type DiagramAndWhiteboardGeneratorInput = z.infer<
+  typeof DiagramAndWhiteboardGeneratorInputSchema
+>;
+
+export const DiagramAndWhiteboardGeneratorOutputSchema = z.object({
+  artifactType: z.string(),
+  content: z.string(),
+  bytes: z.instanceof(Uint8Array).optional(),
+  fileName: z.string(),
+  validation: DiagramValidationSchema,
+});
+export type DiagramAndWhiteboardGeneratorOutput = z.infer<
+  typeof DiagramAndWhiteboardGeneratorOutputSchema
+>;
+
+// ============================================================================
+// Module 16 schemas — Document Export Engine
+// ============================================================================
+
+export const ExportFormatSchema = z.enum([
+  "docx",
+  "xlsx",
+  "pdf",
+  "markdown",
+  "json",
+  "csv",
+]);
+export type ExportFormat = z.infer<typeof ExportFormatSchema>;
+
+export const DocumentExporterInputSchema = z.object({
+  format: ExportFormatSchema,
+  content: z.record(z.string(), z.unknown()),
+  fileName: z.string().optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+export type DocumentExporterInput = z.infer<
+  typeof DocumentExporterInputSchema
+>;
+
+export const DocumentExporterOutputSchema = z.object({
+  filePath: z.string(),
+  bytes: z.instanceof(Uint8Array).optional(),
+  size: z.number().int().nonnegative(),
+  format: ExportFormatSchema,
+});
+export type DocumentExporterOutput = z.infer<
+  typeof DocumentExporterOutputSchema
+>;

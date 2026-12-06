@@ -9,6 +9,8 @@ import {
   KnowledgeBaseIngestorInputSchema,
   PrecedentAndClauseRetrieverInputSchema,
   ProjectMemoryManagerInputSchema,
+  DiagramAndWhiteboardGeneratorInputSchema,
+  DocumentExporterInputSchema,
 } from "@cadence-os/mcp-core";
 import {
   JsonVectorStore,
@@ -22,6 +24,13 @@ import {
   projectMemoryManagerHandler,
   type ProjectMemoryManagerDeps,
 } from "@cadence-os/mcp-rag";
+import {
+  generateDiagram,
+  type DiagramAndWhiteboardGeneratorDeps,
+  type DiagramAndWhiteboardGeneratorInput,
+  documentExporterHandler,
+  type DocumentExporterDeps,
+} from "@cadence-os/mcp-exporters";
 import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
@@ -141,6 +150,13 @@ export async function createStdioServer() {
     actorId: CLI_ACTOR,
   };
 
+  // Module 14 & 16 deps (CLI mode: zero-dependency local exporters).
+  const diagramDeps: DiagramAndWhiteboardGeneratorDeps = {};
+  const docExporterDeps: DocumentExporterDeps = {
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
   // Module 15: knowledge_base_ingestor
   server.tool(
     "knowledge_base_ingestor",
@@ -184,6 +200,32 @@ export async function createStdioServer() {
         { dryRun: true },
         ragMemoryDeps,
       );
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      };
+    }
+  );
+
+  // Module 14: diagram_and_whiteboard_generator (read-only)
+  server.tool(
+    "diagram_and_whiteboard_generator",
+    "Transforms roadmaps, VSM, WBS, SAFe PI boards and workflows into Miro / Mural / Lucidchart / Draw.io / Mermaid / PlantUML artifacts.",
+    DiagramAndWhiteboardGeneratorInputSchema.shape,
+    async (input) => {
+      const result = await generateDiagram(input as DiagramAndWhiteboardGeneratorInput);
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      };
+    }
+  );
+
+  // Module 16: document_exporter (HITL dry_run + audit logging for local file writes)
+  server.tool(
+    "document_exporter",
+    "Exports delivery documents (.docx, .xlsx, .pdf, markdown, json, csv) with HITL dry_run and audit logging.",
+    DocumentExporterInputSchema.shape,
+    async (input) => {
+      const result = await documentExporterHandler(input, { dryRun: true }, docExporterDeps);
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
