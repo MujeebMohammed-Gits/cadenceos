@@ -10,3 +10,11 @@ export type {
 export { JsonVectorStore } from "./store/json-vector-store";
 export type { RetrievedResult } from "./retrieval/hybrid";
 export { HybridRetriever } from "./retrieval/hybrid";
+export type { Chunk } from "./ingestion/chunker";
+export { chunkWithOverlap } from "./ingestion/chunker";
+export type {
+  IngestDocument,
+  IngestOptions,
+  IngestOutput,
+} from "./ingestion/pipeline";
+export { ingestKnowledgeBase } from "./ingestion/pipeline";
