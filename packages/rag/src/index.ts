@@ -8,3 +8,5 @@ export type {
   VectorStore,
 } from "./store/vector-store";
 export { JsonVectorStore } from "./store/json-vector-store";
+export type { RetrievedResult } from "./retrieval/hybrid";
+export { HybridRetriever } from "./retrieval/hybrid";
