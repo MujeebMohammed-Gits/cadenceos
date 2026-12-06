@@ -8,6 +8,7 @@ export type {
   VectorStore,
 } from "./store/vector-store";
 export { JsonVectorStore } from "./store/json-vector-store";
+export { PgVectorStore, StoreUnavailableError } from "./store/pg-vector-store";
 export type { RetrievedResult } from "./retrieval/hybrid";
 export { HybridRetriever } from "./retrieval/hybrid";
 export type { Chunk } from "./ingestion/chunker";
