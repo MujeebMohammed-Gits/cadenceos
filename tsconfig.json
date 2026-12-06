@@ -13,6 +13,7 @@
     { "path": "./packages/observability" },
     { "path": "./packages/rag" },
     { "path": "./packages/exporters" },
-    { "path": "./packages/skills-commercial" }
+    { "path": "./packages/skills-commercial" },
+    { "path": "./packages/skills-roadmaps-vsm" }
   ]
 }

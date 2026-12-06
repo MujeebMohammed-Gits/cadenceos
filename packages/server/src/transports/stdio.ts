@@ -24,6 +24,12 @@ import {
   BudgetEvmControllerInputSchema,
   FundingMilestoneBillingPlannerInputSchema,
   CostOfDelayRoiCalculatorInputSchema,
+  ProductRoadmapBuilderInputSchema,
+  TeamArtRoadmapPlannerInputSchema,
+  MasterProjectPlannerInputSchema,
+  ValueStreamMapperInputSchema,
+  BottleneckWasteAnalyzerInputSchema,
+  FlowEfficiencyOptimizerInputSchema,
 } from "@cadence-os/mcp-core";
 import {
   JsonVectorStore,
@@ -60,6 +66,15 @@ import {
   costOfDelayRoiCalculatorHandler,
   type SkillsCommercialDeps,
 } from "@cadence-os/mcp-skills-commercial";
+import {
+  productRoadmapBuilderHandler,
+  teamArtRoadmapPlannerHandler,
+  masterProjectPlannerHandler,
+  valueStreamMapperHandler,
+  bottleneckAndWasteAnalyzerHandler,
+  flowEfficiencyOptimizerHandler,
+  type SkillsRoadmapsVsmDeps,
+} from "@cadence-os/mcp-skills-roadmaps-vsm";
 import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
@@ -200,6 +215,11 @@ export async function createStdioServer() {
   };
 
   const skillsCommercialDeps: SkillsCommercialDeps = {
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
+  const roadmapsVsmDeps: SkillsRoadmapsVsmDeps = {
     auditLogger,
     actorId: CLI_ACTOR,
   };
@@ -398,6 +418,64 @@ export async function createStdioServer() {
     CostOfDelayRoiCalculatorInputSchema.shape,
     async (input) => {
       const result = await costOfDelayRoiCalculatorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 4: Product Strategy, Roadmaps & Master Project Planner
+  server.tool(
+    "product_roadmap_builder",
+    "Outcome-based Now/Next/Later roadmaps aligned to strategic themes & OKRs (HITL dry_run).",
+    ProductRoadmapBuilderInputSchema.shape,
+    async (input) => {
+      const result = await productRoadmapBuilderHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "team_and_art_roadmap_planner",
+    "Multi-squad / SAFe ART Program Board swimlanes with cross-team dependencies and capacity bottleneck detection (HITL dry_run).",
+    TeamArtRoadmapPlannerInputSchema.shape,
+    async (input) => {
+      const result = await teamArtRoadmapPlannerHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "master_project_planner",
+    "Deterministic CPM forward/backward pass (ES/EF/LS/LF, floats, critical path), cycle detection, baseline variance, and crashing/fast-tracking compression (HITL dry_run).",
+    MasterProjectPlannerInputSchema.shape,
+    async (input) => {
+      const result = await masterProjectPlannerHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 5: Value Stream Management & Lean Flow
+  server.tool(
+    "value_stream_mapper",
+    "Idea-to-production value stream map: total process/lead time, rolled %C&A, and flow efficiency PT/LT (HITL dry_run).",
+    ValueStreamMapperInputSchema.shape,
+    async (input) => {
+      const result = await valueStreamMapperHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "bottleneck_and_waste_analyzer",
+    "Little's Law constraint analysis with queue/rework waste classification and recommended WIP limits (HITL dry_run).",
+    BottleneckWasteAnalyzerInputSchema.shape,
+    async (input) => {
+      const result = await bottleneckAndWasteAnalyzerHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "flow_efficiency_optimizer",
+    "Simulates queue reduction, rework elimination, and batch-size improvements to forecast lead-time savings (HITL dry_run).",
+    FlowEfficiencyOptimizerInputSchema.shape,
+    async (input) => {
+      const result = await flowEfficiencyOptimizerHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );

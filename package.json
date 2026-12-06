@@ -24,7 +24,8 @@
     "packages/observability",
     "packages/rag",
     "packages/exporters",
-    "packages/skills-commercial"
+    "packages/skills-commercial",
+    "packages/skills-roadmaps-vsm"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",

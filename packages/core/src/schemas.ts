@@ -701,6 +701,18 @@ export type MasterProjectPlannerInput = z.infer<
 export const MasterProjectPlannerOutputSchema = z.object({
   criticalPath: z.array(z.string()),
   totalFloat: z.record(z.string(), z.number()),
+  taskSchedule: z.array(
+    z.object({
+      taskId: z.string(),
+      es: z.number().int().nonnegative(),
+      ef: z.number().int().nonnegative(),
+      ls: z.number().int().nonnegative(),
+      lf: z.number().int().nonnegative(),
+      totalFloat: z.number().int().nonnegative(),
+      freeFloat: z.number().int().nonnegative(),
+      isCritical: z.boolean(),
+    })
+  ),
   resourceLeveledSchedule: z.array(
     z.object({
       task: z.string(),
@@ -789,6 +801,7 @@ export const BottleneckWasteAnalyzerOutputSchema = z.object({
     w: z.number(),
     consistent: z.boolean(),
   }),
+  recommendedWipLimits: z.record(z.string(), z.number().int().nonnegative()),
 });
 
 export type BottleneckWasteAnalyzerOutput = z.infer<
