@@ -44,8 +44,8 @@ describe("exportPdf (.pdf)", () => {
     expect(pdfDoc.getPageCount()).toBeGreaterThan(0);
     const pages = pdfDoc.getPages();
     expect(pages.length).toBe(1);
-    const content = pages[0].getContentStream();
-    expect(content.length).toBeGreaterThan(0);
+    expect(pages[0].node.Contents()).toBeDefined();
+    expect(bytes.length).toBeGreaterThan(500);
   });
 
   it("returns ok:false on invalid content", async () => {

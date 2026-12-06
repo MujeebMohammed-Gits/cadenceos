@@ -1,7 +1,7 @@
 // @cadence-os/mcp-exporters — .docx generator tests
 import { describe, it, expect } from "vitest";
 import { exportDocument } from "../src/docx";
-import { inflateRawSync } from "node:zlib";
+import JSZip from "jszip";
 
 function bytesStartsWithPk(bytes: Uint8Array): boolean {
   return bytes[0] === 0x50 && bytes[1] === 0x4b;
@@ -9,34 +9,6 @@ function bytesStartsWithPk(bytes: Uint8Array): boolean {
 
 function bytesContainString(bytes: Uint8Array, s: string): boolean {
   return new TextDecoder().decode(bytes).includes(s);
-}
-
-// docx deflates entry contents; filenames live uncompressed in ZIP headers.
-// To inspect XML text we inflate each entry's compressed data.
-function inflateDocxXml(bytes: Uint8Array, entryName: string): string | null {
-  const haystack = new TextDecoder().decode(bytes);
-  const idx = haystack.indexOf(entryName);
-  if (idx < 0) return null;
-  // Local file header: sig(4) + ver(2) + flags(2) + method(2) + time(2) + date(2) + crc(4) + csize(4) + usize(4) + nlen(2) + clen(2)
-  const headerStart = haystack.lastIndexOf("PK\x03\x04", idx);
-  if (headerStart < 0) return null;
-  const header = bytes.slice(headerStart);
-  const flags = header[8] | (header[9] << 8);
-  const method = header[10] | (header[11] << 8); // 8 = deflate
-  const csize = header.readUInt32LE(18);
-  const usize = header.readUInt32LE(22);
-  const nlen = header.readUInt16LE(26);
-  const clen = header.readUInt16LE(28);
-  let offset = 30 + nlen + clen;
-  if (flags & 0x0008) {
-    // data descriptor: signature + csize + usize
-    offset += 12;
-  }
-  const compressed = bytes.slice(headerStart + offset, headerStart + offset + csize);
-  if (method === 8) {
-    return new TextDecoder().decode(inflateRawSync(compressed)).toString();
-  }
-  return new TextDecoder().decode(compressed).toString();
 }
 
 describe("exportDocument (.docx)", () => {
@@ -63,9 +35,10 @@ describe("exportDocument (.docx)", () => {
     // entry filenames appear uncompressed in ZIP headers
     expect(bytesContainString(bytes, "word/document.xml")).toBe(true);
     expect(bytesContainString(bytes, "[Content_Types].xml")).toBe(true);
-    // inflate the document.xml entry to verify body text
-    const docXml = inflateDocxXml(bytes, "word/document.xml");
-    expect(docXml).not.toBeNull();
+    // inflate the document.xml entry via JSZip to verify body text
+    const zip = await JSZip.loadAsync(bytes.buffer as ArrayBuffer);
+    const docXml = await zip.file("word/document.xml")?.async("string");
+    expect(docXml).toBeDefined();
     expect(docXml).toContain("Statement of Work — Acme Platform Delivery");
     expect(docXml).toContain("Deliver a cloud-native delivery platform");
     expect(docXml).toContain("12 weeks, three tranches.");

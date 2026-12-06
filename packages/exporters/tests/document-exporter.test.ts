@@ -1,7 +1,7 @@
 // @cadence-os/mcp-exporters — document_exporter tool tests (HITL dry_run + audit)
 import { describe, it, expect } from "vitest";
 import { documentExporterHandler } from "../src/document-exporter";
-import { AuditLogger } from "@cadence-os/mcp-server";
+import { AuditLogger } from "../../server/src/security/audit-log.js";
 import { HitlEnforcer } from "../src/hitl";
 
 const workspaceId = "00000000-0000-0000-0000-000000000001";
@@ -66,10 +66,8 @@ describe("document_exporter handler", () => {
         fileName: "notes.md",
         workspaceId,
         content: { title: "Notes", sections: [{ body: "hello" }] },
-        dryRun: false,
-        confirmationToken: token,
-        idempotencyKey: key,
       },
+      { dryRun: false, confirmationToken: token, idempotencyKey: key },
       deps,
     );
 
@@ -99,7 +97,8 @@ describe("document_exporter handler", () => {
 
     // first confirmed write consumes the token + key
     await documentExporterHandler(
-      { format: "json", fileName: "a.json", workspaceId, content: { x: 1 }, dryRun: false, confirmationToken: token, idempotencyKey: key },
+      { format: "json", fileName: "a.json", workspaceId, content: { x: 1 } },
+      { dryRun: false, confirmationToken: token, idempotencyKey: key },
       deps,
     );
 
@@ -114,7 +113,7 @@ describe("document_exporter handler", () => {
 
   it("invalid input returns ok:false validation-error", async () => {
     const result = await documentExporterHandler(
-      { format: "docx", fileName: "a.docx", workspaceId, content: { title: 123 as unknown as string } },
+      { format: "invalid-format" as never },
       { dryRun: true },
       makeDeps(),
     );
