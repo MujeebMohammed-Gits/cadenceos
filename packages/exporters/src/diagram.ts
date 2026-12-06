@@ -77,7 +77,7 @@ function extractEdges(source: Record<string, unknown>): Array<{ from: string; to
   return DEFAULT_EDGES;
 }
 
-function layout(nodes: Array<{ id: string; label: string; status?: string }>): Map<string, { x: number; y: number }> {
+function layout(nodes: Array<{ id: string; label: string; status: string }>): Map<string, { x: number; y: number }> {
   const positions = new Map<string, { x: number; y: number }>();
   let x = 40;
   let y = 40;
@@ -104,7 +104,7 @@ function statusColor(status: string): string {
 // ---------------------------------------------------------------- mermaid
 function generateMermaid(
   diagramType: string,
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -127,7 +127,7 @@ function generateMermaid(
 // --------------------------------------------------------------- plantuml
 function generatePlantuml(
   diagramType: string,
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -150,7 +150,7 @@ function generatePlantuml(
 
 // ------------------------------------------------------------------ drawio
 function generateDrawio(
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -207,7 +207,7 @@ function generateDrawio(
 
 // ------------------------------------------------------------------- vsdx
 function generateVsdx(
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -262,7 +262,7 @@ function generateVsdx(
 
 // -------------------------------------------------------------------- miro
 function generateMiro(
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -302,7 +302,7 @@ function generateMiro(
 
 // --------------------------------------------------------------- mural
 function generateMural(
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];
@@ -333,7 +333,7 @@ function generateMural(
 
 // ---------------------------------------------------------------- lucidchart
 function generateLucidchart(
-  nodes: Array<{ id: string; label: string; status?: string }>,
+  nodes: Array<{ id: string; label: string; status: string }>,
   edges: Array<{ from: string; to: string }>,
 ): { content: string; validation: { valid: boolean; errors: string[] } } {
   const errors: string[] = [];

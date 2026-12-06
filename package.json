@@ -23,7 +23,8 @@
     "packages/cli",
     "packages/observability",
     "packages/rag",
-    "packages/exporters"
+    "packages/exporters",
+    "packages/skills-commercial"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",

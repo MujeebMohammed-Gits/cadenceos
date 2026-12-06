@@ -12,6 +12,7 @@
     { "path": "./packages/cli" },
     { "path": "./packages/observability" },
     { "path": "./packages/rag" },
-    { "path": "./packages/exporters" }
+    { "path": "./packages/exporters" },
+    { "path": "./packages/skills-commercial" }
   ]
 }

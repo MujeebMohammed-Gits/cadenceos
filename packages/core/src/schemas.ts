@@ -237,6 +237,7 @@ export const SowContractGeneratorInputSchema = z.object({
   parties: z.array(z.string()),
   terms: z.string(),
   governingLaw: z.string(),
+  sector: SectorSchema.optional(),
 });
 
 export type SowContractGeneratorInput = z.infer<

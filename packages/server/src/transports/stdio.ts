@@ -11,6 +11,19 @@ import {
   ProjectMemoryManagerInputSchema,
   DiagramAndWhiteboardGeneratorInputSchema,
   DocumentExporterInputSchema,
+  RfpTenderDeconstructorInputSchema,
+  ComplianceBidMatrixInputSchema,
+  WbsEffortEstimatorInputSchema,
+  SowContractGeneratorInputSchema,
+  ChangeRequestImpactAnalyzerInputSchema,
+  ProjectTeamCharterGeneratorInputSchema,
+  GovernanceComplianceAuditorInputSchema,
+  RaidDecisionLogManagerInputSchema,
+  StakeholderCommsPlannerInputSchema,
+  RatecardResourceCostModelerInputSchema,
+  BudgetEvmControllerInputSchema,
+  FundingMilestoneBillingPlannerInputSchema,
+  CostOfDelayRoiCalculatorInputSchema,
 } from "@cadence-os/mcp-core";
 import {
   JsonVectorStore,
@@ -31,6 +44,22 @@ import {
   documentExporterHandler,
   type DocumentExporterDeps,
 } from "@cadence-os/mcp-exporters";
+import {
+  rfpTenderDeconstructorHandler,
+  complianceBidMatrixHandler,
+  wbsEffortEstimatorHandler,
+  sowContractGeneratorHandler,
+  changeRequestImpactAnalyzerHandler,
+  projectTeamCharterHandler,
+  governanceComplianceAuditorHandler,
+  raidDecisionLogManagerHandler,
+  stakeholderCommsPlannerHandler,
+  ratecardResourceCostModelerHandler,
+  budgetEvmControllerHandler,
+  fundingMilestoneBillingPlannerHandler,
+  costOfDelayRoiCalculatorHandler,
+  type SkillsCommercialDeps,
+} from "@cadence-os/mcp-skills-commercial";
 import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
@@ -112,6 +141,19 @@ export async function createStdioServer() {
                     "project_memory_manager",
                     "artifact_quality_and_compliance_evaluator",
                     "hallucination_and_citation_verifier",
+                    "rfp_tender_deconstructor",
+                    "compliance_and_bid_matrix_builder",
+                    "wbs_and_effort_estimator",
+                    "sow_and_contract_generator",
+                    "change_request_impact_analyzer",
+                    "project_and_team_charter_generator",
+                    "governance_and_compliance_auditor",
+                    "raid_and_decision_log_manager",
+                    "stakeholder_and_comms_planner",
+                    "ratecard_and_resource_cost_modeler",
+                    "budget_and_evm_controller",
+                    "funding_and_milestone_billing_planner",
+                    "cost_of_delay_and_roi_calculator",
                   ],
                   hitlDefault: "dry_run=true",
                   features: ["delivery-profile", "hitl-guard", "audit-log", "tenant-isolation"],
@@ -153,6 +195,11 @@ export async function createStdioServer() {
   // Module 14 & 16 deps (CLI mode: zero-dependency local exporters).
   const diagramDeps: DiagramAndWhiteboardGeneratorDeps = {};
   const docExporterDeps: DocumentExporterDeps = {
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
+  const skillsCommercialDeps: SkillsCommercialDeps = {
     auditLogger,
     actorId: CLI_ACTOR,
   };
@@ -229,6 +276,129 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    }
+  );
+
+  // Module 1: Commercial, Bidding & Pre-Sales
+  server.tool(
+    "rfp_tender_deconstructor",
+    "Extracts mandatory/desirable requirements, evaluation criteria, deadlines and compliance risk flags from RFP text (HITL dry_run).",
+    RfpTenderDeconstructorInputSchema.shape,
+    async (input) => {
+      const result = await rfpTenderDeconstructorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "compliance_and_bid_matrix_builder",
+    "Maps RFP requirements to Full / Partial / Non-Compliant against a capability profile with GO / NO-GO / CONDITIONAL recommendation (HITL dry_run).",
+    ComplianceBidMatrixInputSchema.shape,
+    async (input) => {
+      const result = await complianceBidMatrixHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "wbs_and_effort_estimator",
+    "Bottom-up WBS with three-point PERT effort, standard deviation and P50/P85/P95 confidence intervals (HITL dry_run).",
+    WbsEffortEstimatorInputSchema.shape,
+    async (input) => {
+      const result = await wbsEffortEstimatorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "sow_and_contract_generator",
+    "Sector-tailored SOW / Call-Off Contract markdown with deliverables, milestones, acceptance criteria and change control (HITL dry_run).",
+    SowContractGeneratorInputSchema.shape,
+    async (input) => {
+      const result = await sowContractGeneratorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "change_request_impact_analyzer",
+    "Evaluates scope changes against SOW baselines for schedule shift, critical path impact and commercial variation cost (HITL dry_run).",
+    ChangeRequestImpactAnalyzerInputSchema.shape,
+    async (input) => {
+      const result = await changeRequestImpactAnalyzerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 2: Governance, Public Sector, Compliance
+  server.tool(
+    "project_and_team_charter_generator",
+    "Project & Team Charter, PRINCE2 PID, RACI/DACI matrix, team topology, working agreements and escalation matrix (HITL dry_run).",
+    ProjectTeamCharterGeneratorInputSchema.shape,
+    async (input) => {
+      const result = await projectTeamCharterHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "governance_and_compliance_auditor",
+    "Deterministic rule-pack audit for GDS 14-point, PRINCE2, MSP, ISO 27001/9001, SOC 2 Type II and WCAG 2.2 AA (HITL dry_run).",
+    GovernanceComplianceAuditorInputSchema.shape,
+    async (input) => {
+      const result = await governanceComplianceAuditorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "raid_and_decision_log_manager",
+    "RAID log with probability × impact scoring, mitigation playbooks and ADR list (HITL dry_run).",
+    RaidDecisionLogManagerInputSchema.shape,
+    async (input) => {
+      const result = await raidDecisionLogManagerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "stakeholder_and_comms_planner",
+    "Power/Interest matrix and communication cadence plan with RACI overlap flags (HITL dry_run).",
+    StakeholderCommsPlannerInputSchema.shape,
+    async (input) => {
+      const result = await stakeholderCommsPlannerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 3: Financials, Project Costs, Margin & Funding
+  server.tool(
+    "ratecard_and_resource_cost_modeler",
+    "Blended rate, role cost model, monthly burn and gross-margin quote (HITL dry_run).",
+    RatecardResourceCostModelerInputSchema.shape,
+    async (input) => {
+      const result = await ratecardResourceCostModelerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "budget_and_evm_controller",
+    "Full Earned Value Management (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) with variance-threshold status (HITL dry_run).",
+    BudgetEvmControllerInputSchema.shape,
+    async (input) => {
+      const result = await budgetEvmControllerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "funding_and_milestone_billing_planner",
+    "CapEx/OpEx funding tranches and milestone invoicing schedule with spend controls (HITL dry_run).",
+    FundingMilestoneBillingPlannerInputSchema.shape,
+    async (input) => {
+      const result = await fundingMilestoneBillingPlannerHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "cost_of_delay_and_roi_calculator",
+    "WSJF, CD3, NPV, payback period and ROI% cost-of-delay calculator (HITL dry_run).",
+    CostOfDelayRoiCalculatorInputSchema.shape,
+    async (input) => {
+      const result = await costOfDelayRoiCalculatorHandler(input, { dryRun: true }, skillsCommercialDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
 

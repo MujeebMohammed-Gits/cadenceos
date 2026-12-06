@@ -18,6 +18,7 @@
     "@cadence-os/mcp-core": "*",
     "@cadence-os/mcp-rag": "*",
     "@cadence-os/mcp-exporters": "*",
+    "@cadence-os/mcp-skills-commercial": "*",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },

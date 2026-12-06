@@ -7,7 +7,8 @@
     "paths": {
       "@cadence-os/mcp-core": ["../core/dist/index.d.ts"],
       "@cadence-os/mcp-rag": ["../rag/dist/index.d.ts"],
-      "@cadence-os/mcp-exporters": ["../exporters/dist/index.d.ts"]
+      "@cadence-os/mcp-exporters": ["../exporters/dist/index.d.ts"],
+      "@cadence-os/mcp-skills-commercial": ["../skills-commercial/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*"],
