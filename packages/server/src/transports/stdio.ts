@@ -135,6 +135,7 @@ import {
   type SkillsEvalsDeps,
 } from "@cadence-os/mcp-skills-evals";
 import { AuditLogger } from "../security/audit-log.js";
+import { registerTool } from "../lib/register-tool.js";
 
 export async function createStdioServer() {
   const server = new McpServer({
@@ -143,7 +144,7 @@ export async function createStdioServer() {
   });
 
   // Register a base "capabilities" tool so hosts can discover server metadata
-  server.tool(
+  registerTool(server,
     "cadenceos_capabilities",
     "Returns CadenceOS server capabilities, transport mode, and supported modules.",
     {},
@@ -299,7 +300,7 @@ export async function createStdioServer() {
   };
 
   // Module 15: knowledge_base_ingestor
-  server.tool(
+  registerTool(server,
     "knowledge_base_ingestor",
     "Ingests delivery knowledge documents into the RAG index with citation preservation (HITL dry_run).",
     KnowledgeBaseIngestorInputSchema.shape,
@@ -316,7 +317,7 @@ export async function createStdioServer() {
   );
 
   // Module 15: precedent_and_clause_retriever (read-only)
-  server.tool(
+  registerTool(server,
     "precedent_and_clause_retriever",
     "Retrieves precedents and clauses via hybrid BM25+vector search with citations.",
     PrecedentAndClauseRetrieverInputSchema.shape,
@@ -331,7 +332,7 @@ export async function createStdioServer() {
   );
 
   // Module 15: project_memory_manager
-  server.tool(
+  registerTool(server,
     "project_memory_manager",
     "Stores cross-sprint project memory decisions with recency-weighted retrieval (HITL dry_run).",
     ProjectMemoryManagerInputSchema.shape,
@@ -348,7 +349,7 @@ export async function createStdioServer() {
   );
 
   // Module 14: diagram_and_whiteboard_generator (read-only)
-  server.tool(
+  registerTool(server,
     "diagram_and_whiteboard_generator",
     "Transforms roadmaps, VSM, WBS, SAFe PI boards and workflows into Miro / Mural / Lucidchart / Draw.io / Mermaid / PlantUML artifacts.",
     DiagramAndWhiteboardGeneratorInputSchema.shape,
@@ -361,7 +362,7 @@ export async function createStdioServer() {
   );
 
   // Module 16: document_exporter (HITL dry_run + audit logging for local file writes)
-  server.tool(
+  registerTool(server,
     "document_exporter",
     "Exports delivery documents (.docx, .xlsx, .pdf, markdown, json, csv) with HITL dry_run and audit logging.",
     DocumentExporterInputSchema.shape,
@@ -374,7 +375,7 @@ export async function createStdioServer() {
   );
 
   // Module 1: Commercial, Bidding & Pre-Sales
-  server.tool(
+  registerTool(server,
     "rfp_tender_deconstructor",
     "Extracts mandatory/desirable requirements, evaluation criteria, deadlines and compliance risk flags from RFP text (HITL dry_run).",
     RfpTenderDeconstructorInputSchema.shape,
@@ -383,7 +384,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "compliance_and_bid_matrix_builder",
     "Maps RFP requirements to Full / Partial / Non-Compliant against a capability profile with GO / NO-GO / CONDITIONAL recommendation (HITL dry_run).",
     ComplianceBidMatrixInputSchema.shape,
@@ -392,7 +393,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "wbs_and_effort_estimator",
     "Bottom-up WBS with three-point PERT effort, standard deviation and P50/P85/P95 confidence intervals (HITL dry_run).",
     WbsEffortEstimatorInputSchema.shape,
@@ -401,7 +402,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "sow_and_contract_generator",
     "Sector-tailored SOW / Call-Off Contract markdown with deliverables, milestones, acceptance criteria and change control (HITL dry_run).",
     SowContractGeneratorInputSchema.shape,
@@ -410,7 +411,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "change_request_impact_analyzer",
     "Evaluates scope changes against SOW baselines for schedule shift, critical path impact and commercial variation cost (HITL dry_run).",
     ChangeRequestImpactAnalyzerInputSchema.shape,
@@ -421,7 +422,7 @@ export async function createStdioServer() {
   );
 
   // Module 2: Governance, Public Sector, Compliance
-  server.tool(
+  registerTool(server,
     "project_and_team_charter_generator",
     "Project & Team Charter, PRINCE2 PID, RACI/DACI matrix, team topology, working agreements and escalation matrix (HITL dry_run).",
     ProjectTeamCharterGeneratorInputSchema.shape,
@@ -430,7 +431,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "governance_and_compliance_auditor",
     "Deterministic rule-pack audit for GDS 14-point, PRINCE2, MSP, ISO 27001/9001, SOC 2 Type II and WCAG 2.2 AA (HITL dry_run).",
     GovernanceComplianceAuditorInputSchema.shape,
@@ -439,7 +440,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "raid_and_decision_log_manager",
     "RAID log with probability × impact scoring, mitigation playbooks and ADR list (HITL dry_run).",
     RaidDecisionLogManagerInputSchema.shape,
@@ -448,7 +449,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "stakeholder_and_comms_planner",
     "Power/Interest matrix and communication cadence plan with RACI overlap flags (HITL dry_run).",
     StakeholderCommsPlannerInputSchema.shape,
@@ -459,7 +460,7 @@ export async function createStdioServer() {
   );
 
   // Module 3: Financials, Project Costs, Margin & Funding
-  server.tool(
+  registerTool(server,
     "ratecard_and_resource_cost_modeler",
     "Blended rate, role cost model, monthly burn and gross-margin quote (HITL dry_run).",
     RatecardResourceCostModelerInputSchema.shape,
@@ -468,7 +469,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "budget_and_evm_controller",
     "Full Earned Value Management (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) with variance-threshold status (HITL dry_run).",
     BudgetEvmControllerInputSchema.shape,
@@ -477,7 +478,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "funding_and_milestone_billing_planner",
     "CapEx/OpEx funding tranches and milestone invoicing schedule with spend controls (HITL dry_run).",
     FundingMilestoneBillingPlannerInputSchema.shape,
@@ -486,7 +487,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "cost_of_delay_and_roi_calculator",
     "WSJF, CD3, NPV, payback period and ROI% cost-of-delay calculator (HITL dry_run).",
     CostOfDelayRoiCalculatorInputSchema.shape,
@@ -497,7 +498,7 @@ export async function createStdioServer() {
   );
 
   // Module 4: Product Strategy, Roadmaps & Master Project Planner
-  server.tool(
+  registerTool(server,
     "product_roadmap_builder",
     "Outcome-based Now/Next/Later roadmaps aligned to strategic themes & OKRs (HITL dry_run).",
     ProductRoadmapBuilderInputSchema.shape,
@@ -506,7 +507,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "team_and_art_roadmap_planner",
     "Multi-squad / SAFe ART Program Board swimlanes with cross-team dependencies and capacity bottleneck detection (HITL dry_run).",
     TeamArtRoadmapPlannerInputSchema.shape,
@@ -515,7 +516,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "master_project_planner",
     "Deterministic CPM forward/backward pass (ES/EF/LS/LF, floats, critical path), cycle detection, baseline variance, and crashing/fast-tracking compression (HITL dry_run).",
     MasterProjectPlannerInputSchema.shape,
@@ -526,7 +527,7 @@ export async function createStdioServer() {
   );
 
   // Module 5: Value Stream Management & Lean Flow
-  server.tool(
+  registerTool(server,
     "value_stream_mapper",
     "Idea-to-production value stream map: total process/lead time, rolled %C&A, and flow efficiency PT/LT (HITL dry_run).",
     ValueStreamMapperInputSchema.shape,
@@ -535,7 +536,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "bottleneck_and_waste_analyzer",
     "Little's Law constraint analysis with queue/rework waste classification and recommended WIP limits (HITL dry_run).",
     BottleneckWasteAnalyzerInputSchema.shape,
@@ -544,7 +545,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "flow_efficiency_optimizer",
     "Simulates queue reduction, rework elimination, and batch-size improvements to forecast lead-time savings (HITL dry_run).",
     FlowEfficiencyOptimizerInputSchema.shape,
@@ -555,7 +556,7 @@ export async function createStdioServer() {
   );
 
   // Module 6: Backlog Engineering & Product Discovery
-  server.tool(
+  registerTool(server,
     "epic_and_story_decomposer",
     "Breaks Initiatives/PRDs/SOW deliverables into Epics -> Features -> Vertical-Sliced User Stories -> Subtasks (MoSCoW / XP) (HITL dry_run).",
     EpicStoryDecomposerInputSchema.shape,
@@ -564,7 +565,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "acceptance_criteria_and_bdd_writer",
     "Generates strict Gherkin Given/When/Then scenarios, negative/edge cases, and NFRs for security, performance, and WCAG 2.2 (HITL dry_run).",
     AcceptanceCriteriaBddWriterInputSchema.shape,
@@ -573,7 +574,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "backlog_hygiene_and_readiness_auditor",
     "Enforces Definition of Ready, flags stale items, missing estimates, orphan tasks, and duplicates (HITL dry_run).",
     BacklogHygieneReadinessAuditorInputSchema.shape,
@@ -584,7 +585,7 @@ export async function createStdioServer() {
   );
 
   // Module 7: Sprint / PI Planning & Estimation
-  server.tool(
+  registerTool(server,
     "team_capacity_and_roster_calculator",
     "Computes net sprint/PI capacity factoring PTO, bank holidays, focus factor, BAU tax, and onboarding ramp-up (HITL dry_run).",
     TeamCapacityRosterCalculatorInputSchema.shape,
@@ -593,7 +594,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "velocity_and_predictability_analyzer",
     "Rolling 3–6 sprint velocity, standard deviation, commitment-to-completion reliability %, and forecast range (HITL dry_run).",
     VelocityPredictabilityAnalyzerInputSchema.shape,
@@ -602,7 +603,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "story_point_and_complexity_calibrator",
     "Anchors candidate stories against historical reference baselines to flag estimation drift (HITL dry_run).",
     StoryPointComplexityCalibratorInputSchema.shape,
@@ -611,7 +612,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "sprint_and_pi_plan_synthesizer",
     "Drafts outcome-driven Sprint Goals and SAFe PI Objectives aligned to milestone plans and net capacity (HITL dry_run).",
     SprintPiPlanSynthesizerInputSchema.shape,
@@ -622,7 +623,7 @@ export async function createStdioServer() {
   );
 
   // Module 8: Agile Execution & Daily Flow Operations
-  server.tool(
+  registerTool(server,
     "daily_standup_and_async_check_in_synthesizer",
     "Correlates Git PRs, CI/CD build runs, and tracker ticket transitions into blocker-first standup updates (HITL dry_run).",
     DailyStandupAndAsyncCheckInSynthesizerInputSchema.shape,
@@ -631,7 +632,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "aging_wip_and_blocker_detector",
     "Flags items exceeding cycle-time SLA thresholds and unacknowledged blockers (HITL dry_run).",
     AgingWipAndBlockerDetectorInputSchema.shape,
@@ -640,7 +641,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "scope_creep_and_churn_guard",
     "Tracks mid-sprint scope additions, removals, and point re-estimates against sprint commitment baselines (HITL dry_run).",
     ScopeCreepAndChurnGuardInputSchema.shape,
@@ -649,7 +650,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "pr_to_workitem_traceability_auditor",
     "Verifies commits/PRs link to valid work items and approved Epic/SOW scope (HITL dry_run).",
     PrToWorkitemTraceabilityAuditorInputSchema.shape,
@@ -660,7 +661,7 @@ export async function createStdioServer() {
   );
 
   // Module 9: Quality, Security, Compliance & Release Readiness
-  server.tool(
+  registerTool(server,
     "dod_and_gate_compliance_verifier",
     "Verifies Definition of Done: automated tests, peer review approvals, SAST/DAST scans, SOC2/ISO27001/GDS evidence, documentation (HITL dry_run).",
     DodAndGateComplianceVerifierInputSchema.shape,
@@ -669,7 +670,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "release_notes_and_changelog_generator",
     "Synthesizes merged PRs and completed tickets into technical changelogs, ops notes, and customer/citizen-facing release notes (HITL dry_run).",
     ReleaseNotesAndChangelogGeneratorInputSchema.shape,
@@ -678,7 +679,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "deployment_risk_and_readiness_scorer",
     "Scores release risk by diff size, critical module churn, test coverage delta, and rollback readiness (HITL dry_run).",
     DeploymentRiskAndReadinessScorerInputSchema.shape,
@@ -689,7 +690,7 @@ export async function createStdioServer() {
   );
 
   // Module 10: ITIL 4 & ServiceOps Bridge
-  server.tool(
+  registerTool(server,
     "change_enablement_and_cab_assessor",
     "Classifies ITIL 4 Standard/Normal/Emergency changes, evaluates CAB readiness, blast radius, and backout plans (HITL dry_run).",
     ChangeEnablementAndCabAssessorInputSchema.shape,
@@ -698,7 +699,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "incident_and_problem_flow_correlator",
     "Correlates production incidents/problems back to backlog technical debt items, root-cause trends, and DORA MTTR/CFR impact (HITL dry_run).",
     IncidentAndProblemFlowCorrelatorInputSchema.shape,
@@ -709,7 +710,7 @@ export async function createStdioServer() {
   );
 
   // Module 11: Metrics, Monte Carlo Forecasting & DORA
-  server.tool(
+  registerTool(server,
     "flow_metrics_engine",
     "Computes Cycle Time / Lead Time percentiles (P50/P85/P95), Throughput, WIP count, Flow Efficiency, and Aging WIP (HITL dry_run).",
     FlowMetricsEngineInputSchema.shape,
@@ -718,7 +719,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "monte_carlo_delivery_forecaster",
     "Runs seeded 10,000-trial throughput simulations for completion-date and throughput forecasting with cold-start fallback (HITL dry_run).",
     MonteCarloDeliveryForecasterInputSchema.shape,
@@ -727,7 +728,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "dora_and_devops_metrics_aggregator",
     "Computes Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR and DORA Elite/High/Medium/Low tier (HITL dry_run).",
     DoraAndDevopsMetricsAggregatorInputSchema.shape,
@@ -738,7 +739,7 @@ export async function createStdioServer() {
   );
 
   // Module 12: Executive Delivery Reporting & Portfolio Governance
-  server.tool(
+  registerTool(server,
     "executive_steering_report_generator",
     "Compiles Weekly/Monthly/Board/Client Delivery Reports with RAG status, PRINCE2 Highlight Report, milestone burnup, EVM health, Top RAIDs and Decisions Needed (HITL dry_run).",
     ExecutiveSteeringReportGeneratorInputSchema.shape,
@@ -747,7 +748,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "qbr_and_portfolio_rollup_synthesizer",
     "Aggregates multi-squad KPIs, OKR progress, dependency risks and budget burn into QBR / Portfolio rollups (HITL dry_run).",
     QbrAndPortfolioRollupSynthesizerInputSchema.shape,
@@ -758,7 +759,7 @@ export async function createStdioServer() {
   );
 
   // Module 13: Retrospectives & Continuous Improvement
-  server.tool(
+  registerTool(server,
     "retro_evidence_and_sentiment_gatherer",
     "Synthesizes objective sprint evidence into structured prompts for 4Ls, Sailboat, Starfish and Mad/Sad/Glad retrospectives (HITL dry_run).",
     RetroEvidenceAndSentimentGathererInputSchema.shape,
@@ -767,7 +768,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "retro_action_accountability_tracker",
     "Tracks retrospective improvement commitments across sprints and measures subsequent flow/DORA improvement (HITL dry_run).",
     RetroActionAccountabilityTrackerInputSchema.shape,
@@ -778,7 +779,7 @@ export async function createStdioServer() {
   );
 
   // Module 16: Agent Evaluation, Guardrails & Self-Audit
-  server.tool(
+  registerTool(server,
     "artifact_quality_and_compliance_evaluator",
     "Grades generated SOWs, stories, charters, and steering reports against sector rubrics, GDS 14-point / ISO / SOC2 standards, and completeness checklists (HITL dry_run).",
     ArtifactQualityAndComplianceEvaluatorInputSchema.shape,
@@ -787,7 +788,7 @@ export async function createStdioServer() {
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );
-  server.tool(
+  registerTool(server,
     "hallucination_and_citation_verifier",
     "Cross-checks financial figures, ticket IDs, dates, and RAG source citations against source tool outputs to flag unsupported claims (HITL dry_run).",
     HallucinationAndCitationVerifierInputSchema.shape,

@@ -8,7 +8,7 @@
     "cadenceos": "packages/cli/src/bin.js"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b packages/core && tsc -b packages/rag && tsc -b packages/exporters && tsc -b packages/skills-commercial && tsc -b packages/skills-roadmaps-vsm && tsc -b packages/skills-agile-delivery && tsc -b packages/skills-metrics-reporting && tsc -b packages/skills-evals && tsc -b packages/server && tsc -b packages/harness && tsc -b packages/adapters && tsc -b packages/observability && tsc -b packages/cli",
     "test": "vitest run",
     "test:watch": "vitest",
     "eval": "vitest run --config vitest.eval.mjs",

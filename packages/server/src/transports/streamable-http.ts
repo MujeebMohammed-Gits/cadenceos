@@ -13,6 +13,7 @@ import {
   type SkillsEvalsDeps,
 } from "@cadence-os/mcp-skills-evals";
 import { AuditLogger } from "../security/audit-log.js";
+import { registerTool } from "../lib/register-tool.js";
 
 export function createStreamableHttpServer() {
   const server = new McpServer({
@@ -20,7 +21,7 @@ export function createStreamableHttpServer() {
     version: "0.1.0",
   });
 
-  server.tool(
+  registerTool(server,
     "cadenceos_capabilities",
     "Returns CadenceOS server capabilities, transport mode, and supported modules.",
     {},
@@ -70,7 +71,7 @@ export function createStreamableHttpServer() {
   };
 
   // Module 16: artifact_quality_and_compliance_evaluator (HITL dry_run + audit logging)
-  server.tool(
+  registerTool(server,
     "artifact_quality_and_compliance_evaluator",
     "Grades generated SOWs, stories, charters, and steering reports against sector rubrics, GDS 14-point / ISO / SOC2 standards, and completeness checklists (HITL dry_run).",
     ArtifactQualityAndComplianceEvaluatorInputSchema.shape,
@@ -83,7 +84,7 @@ export function createStreamableHttpServer() {
   );
 
   // Module 16: hallucination_and_citation_verifier (HITL dry_run + audit logging)
-  server.tool(
+  registerTool(server,
     "hallucination_and_citation_verifier",
     "Cross-checks financial figures, ticket IDs, dates, and RAG source citations against source tool outputs to flag unsupported claims (HITL dry_run).",
     HallucinationAndCitationVerifierInputSchema.shape,
