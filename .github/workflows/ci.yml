@@ -40,8 +40,9 @@ jobs:
       - name: CLI smoke test
         run: |
           mkdir -p /tmp/cadenceos-smoke
+          cd /tmp/cadenceos-smoke
           node "$GITHUB_WORKSPACE/packages/cli/dist/bin.js" init --yes
-        working-directory: /tmp/cadenceos-smoke
+          rm -rf /tmp/cadenceos-smoke
 
   docker-build:
     runs-on: ubuntu-latest
