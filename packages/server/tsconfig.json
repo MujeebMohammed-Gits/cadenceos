@@ -10,7 +10,8 @@
       "@cadence-os/mcp-exporters": ["../exporters/dist/index.d.ts"],
       "@cadence-os/mcp-skills-commercial": ["../skills-commercial/dist/index.d.ts"],
       "@cadence-os/mcp-skills-roadmaps-vsm": ["../skills-roadmaps-vsm/dist/index.d.ts"],
-    "@cadence-os/mcp-skills-agile-delivery": ["../skills-agile-delivery/dist/index.d.ts"]
+    "@cadence-os/mcp-skills-agile-delivery": ["../skills-agile-delivery/dist/index.d.ts"],
+    "@cadence-os/mcp-skills-metrics-reporting": ["../skills-metrics-reporting/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*"],

@@ -1564,6 +1564,471 @@ export type IncidentAndProblemFlowCorrelatorOutput = z.infer<
 >;
 
 // ============================================================================
+// Module 11 schemas — Metrics, Monte Carlo Forecasting & DORA
+// ============================================================================
+
+export const FlowMetricsEngineInputSchema = z.object({
+  workItems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      status: z.string().min(1),
+      createdAt: z.string().datetime(),
+      startedAt: z.string().datetime().optional(),
+      completedAt: z.string().datetime().optional(),
+      enteredStatusAt: z.string().datetime(),
+      cycleTimeHours: z.number().nonnegative().optional(),
+      leadTimeHours: z.number().nonnegative().optional(),
+    })
+  ),
+  timeWindowStart: z.string().datetime(),
+  timeWindowEnd: z.string().datetime(),
+  workflowStates: z.array(z.string().min(1)).optional(),
+  wipLimit: z.number().int().nonnegative().optional(),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+});
+
+export type FlowMetricsEngineInput = z.infer<typeof FlowMetricsEngineInputSchema>;
+
+export const FlowMetricsEngineOutputSchema = z.object({
+  cycleTime: z.object({
+    p50: z.number().nonnegative(),
+    p85: z.number().nonnegative(),
+    p95: z.number().nonnegative(),
+    mean: z.number().nonnegative(),
+  }),
+  leadTime: z.object({
+    p50: z.number().nonnegative(),
+    p85: z.number().nonnegative(),
+    p95: z.number().nonnegative(),
+    mean: z.number().nonnegative(),
+  }),
+  throughput: z.number().int().nonnegative(),
+  wipCount: z.number().int().nonnegative(),
+  flowEfficiencyPct: z.number().min(0).max(100),
+  agingWip: z.array(
+    z.object({
+      itemId: z.string().uuid(),
+      title: z.string(),
+      cycleTimeHours: z.number().nonnegative(),
+      overByHours: z.number().nonnegative(),
+    })
+  ),
+  terminology: z.record(z.string(), z.string()),
+});
+
+export type FlowMetricsEngineOutput = z.infer<typeof FlowMetricsEngineOutputSchema>;
+
+export const MonteCarloDeliveryForecasterInputSchema = z.object({
+  historicalThroughput: z.array(z.number().nonnegative()),
+  mode: z.enum(["forecast-completion-date", "forecast-throughput"]),
+  itemsRemaining: z.number().int().nonnegative().optional(),
+  targetDate: z.string().datetime().optional(),
+  trials: z.number().int().positive().default(10000),
+  seed: z.number().int().nonnegative().optional(),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+});
+
+export type MonteCarloDeliveryForecasterInput = z.infer<
+  typeof MonteCarloDeliveryForecasterInputSchema
+>;
+
+export const MonteCarloDeliveryForecasterOutputSchema = z.object({
+  trials: z.number().int().positive(),
+  seed: z.number().int().nonnegative().optional(),
+  p50: z.object({
+    completionDate: z.string().datetime().optional(),
+    itemCount: z.number().int().nonnegative().optional(),
+  }),
+  p70: z.object({
+    completionDate: z.string().datetime().optional(),
+    itemCount: z.number().int().nonnegative().optional(),
+  }),
+  p85: z.object({
+    completionDate: z.string().datetime().optional(),
+    itemCount: z.number().int().nonnegative().optional(),
+  }),
+  p95: z.object({
+    completionDate: z.string().datetime().optional(),
+    itemCount: z.number().int().nonnegative().optional(),
+  }),
+  coldStart: z.boolean(),
+  fallbackUsed: z.boolean(),
+  forecastSummary: z.string(),
+  confidenceInterval: z.tuple([
+    z.string().datetime().optional(),
+    z.string().datetime().optional(),
+  ]),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type MonteCarloDeliveryForecasterOutput = z.infer<
+  typeof MonteCarloDeliveryForecasterOutputSchema
+>;
+
+export const DoraAndDevopsMetricsAggregatorInputSchema = z.object({
+  deployments: z.array(
+    z.object({
+      id: z.string().uuid(),
+      environment: z.string().min(1),
+      deployedAt: z.string().datetime(),
+      success: z.boolean(),
+      changeFailure: z.boolean().optional(),
+    })
+  ),
+  leadTimes: z.array(
+    z.object({
+      id: z.string().uuid(),
+      minutes: z.number().nonnegative(),
+    })
+  ),
+  mttrMinutes: z.number().nonnegative(),
+  deploymentFrequencyPerWeek: z.number().nonnegative(),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+});
+
+export type DoraAndDevopsMetricsAggregatorInput = z.infer<
+  typeof DoraAndDevopsMetricsAggregatorInputSchema
+>;
+
+export const DoraAndDevopsMetricsAggregatorOutputSchema = z.object({
+  deploymentFrequencyPerWeek: z.number().nonnegative(),
+  leadTimeForChanges: z.object({
+    p50: z.number().nonnegative(),
+    p85: z.number().nonnegative(),
+    p95: z.number().nonnegative(),
+    mean: z.number().nonnegative(),
+  }),
+  changeFailureRatePct: z.number().min(0).max(100),
+  mttrMinutes: z.number().nonnegative(),
+  doraTier: z.enum(["ELITE", "HIGH", "MEDIUM", "LOW"]),
+  recommendations: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type DoraAndDevopsMetricsAggregatorOutput = z.infer<
+  typeof DoraAndDevopsMetricsAggregatorOutputSchema
+>;
+
+// ============================================================================
+// Module 12 schemas — Executive Delivery Reporting & Portfolio Governance
+// ============================================================================
+
+export const ExecutiveSteeringReportGeneratorInputSchema = z.object({
+  reportType: z.enum(["weekly", "monthly", "board", "client"]),
+  periodStart: z.string().datetime(),
+  periodEnd: z.string().datetime(),
+  squadName: z.string().min(1),
+  milestones: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      targetDate: z.string().datetime(),
+      completed: z.boolean(),
+      actualDate: z.string().datetime().optional(),
+    })
+  ),
+  raids: z.array(
+    z.object({
+      id: z.string().uuid(),
+      type: z.enum(["risk", "assumption", "issue", "dependency"]),
+      title: z.string().min(1),
+      impact: z.number().min(1).max(5),
+      probability: z.number().min(1).max(5),
+      status: z.enum(["open", "mitigating", "closed"]),
+    })
+  ),
+  budget: z.object({
+    total: z.number().nonnegative(),
+    spent: z.number().nonnegative(),
+    bac: z.number().nonnegative(),
+    ev: z.number().nonnegative(),
+    pv: z.number().nonnegative(),
+    ac: z.number().nonnegative(),
+  }),
+  decisionsNeeded: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      description: z.string().min(1),
+      dueDate: z.string().datetime(),
+    })
+  ),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+
+export type ExecutiveSteeringReportGeneratorInput = z.infer<
+  typeof ExecutiveSteeringReportGeneratorInputSchema
+>;
+
+export const ExecutiveSteeringReportGeneratorOutputSchema = z.object({
+  reportId: z.string().uuid(),
+  reportType: z.enum(["weekly", "monthly", "board", "client"]),
+  period: z.object({
+    start: z.string().datetime(),
+    end: z.string().datetime(),
+  }),
+  ragStatus: z.enum(["RED", "AMBER", "GREEN"]),
+  ragRationale: z.string(),
+  highlightReport: z.object({
+    projectStatus: z.string(),
+    milestoneSummary: z.string(),
+    topRisks: z.array(z.string()),
+    decisionsRequired: z.array(z.string()),
+  }),
+  milestoneBurnup: z.array(
+    z.object({
+      milestone: z.string(),
+      plannedPct: z.number().min(0).max(100),
+      actualPct: z.number().min(0).max(100),
+    })
+  ),
+  evmHealth: z.object({
+    cpi: z.number().nullable(),
+    spi: z.number().nullable(),
+    status: z.enum(["ON_TRACK", "AT_RISK", "OFF_TRACK"]),
+  }),
+  topRaids: z.array(z.string()),
+  decisionsNeeded: z.array(z.string()),
+  nextSteps: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type ExecutiveSteeringReportGeneratorOutput = z.infer<
+  typeof ExecutiveSteeringReportGeneratorOutputSchema
+>;
+
+export const QbrAndPortfolioRollupSynthesizerInputSchema = z.object({
+  quarter: z.string().min(1),
+  squads: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      kpis: z.record(z.string(), z.number()),
+    })
+  ),
+  okrs: z.array(
+    z.object({
+      id: z.string().uuid(),
+      objective: z.string().min(1),
+      keyResults: z.array(
+        z.object({
+          id: z.string().uuid(),
+          target: z.number(),
+          current: z.number(),
+          confidence: z.number().min(0).max(100),
+        })
+      ),
+    })
+  ),
+  dependencies: z.array(
+    z.object({
+      id: z.string().uuid(),
+      from: z.string().min(1),
+      to: z.string().min(1),
+      type: z.string().min(1),
+      risk: z.enum(["LOW", "MEDIUM", "HIGH"]),
+    })
+  ),
+  budgetBurn: z.array(
+    z.object({
+      project: z.string().min(1),
+      planned: z.number().nonnegative(),
+      actual: z.number().nonnegative(),
+    })
+  ),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+
+export type QbrAndPortfolioRollupSynthesizerInput = z.infer<
+  typeof QbrAndPortfolioRollupSynthesizerInputSchema
+>;
+
+export const QbrAndPortfolioRollupSynthesizerOutputSchema = z.object({
+  rollupId: z.string().uuid(),
+  quarter: z.string(),
+  portfolioKpis: z.record(z.string(), z.number()),
+  okrProgress: z.array(
+    z.object({
+      objective: z.string(),
+      progressPct: z.number().min(0).max(100),
+      status: z.enum(["ON_TRACK", "AT_RISK", "OFF_TRACK"]),
+    })
+  ),
+  dependencyRisks: z.array(z.string()),
+  budgetBurn: z.array(
+    z.object({
+      project: z.string(),
+      variancePct: z.number(),
+      status: z.enum(["ON_TRACK", "AT_RISK", "OFF_TRACK"]),
+    })
+  ),
+  squadRollups: z.array(
+    z.object({
+      squadId: z.string().uuid(),
+      squadName: z.string(),
+      kpiSummary: z.string(),
+    })
+  ),
+  executiveSummary: z.string(),
+  recommendations: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type QbrAndPortfolioRollupSynthesizerOutput = z.infer<
+  typeof QbrAndPortfolioRollupSynthesizerOutputSchema
+>;
+
+// ============================================================================
+// Module 13 schemas — Retrospectives & Continuous Improvement
+// ============================================================================
+
+export const RetroEvidenceAndSentimentGathererInputSchema = z.object({
+  sprintId: z.string().min(1),
+  sprintGoal: z.string().min(1),
+  carryoverRatePct: z.number().min(0).max(100),
+  prReviewLatencyHours: z.number().nonnegative(),
+  incidentCount: z.number().int().nonnegative(),
+  scopeChurnPct: z.number().min(0).max(100),
+  teamSentiment: z.array(
+    z.object({
+      memberId: z.string().uuid(),
+      sentiment: z.enum(["positive", "neutral", "negative"]),
+      note: z.string().optional(),
+    })
+  ),
+  format: z.enum(["4Ls", "sailboat", "starfish", "mad-sad-glad"]),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+
+export type RetroEvidenceAndSentimentGathererInput = z.infer<
+  typeof RetroEvidenceAndSentimentGathererInputSchema
+>;
+
+export const RetroEvidenceAndSentimentGathererOutputSchema = z.object({
+  evidenceId: z.string().uuid(),
+  sprintId: z.string(),
+  format: z.enum(["4Ls", "sailboat", "starfish", "mad-sad-glad"]),
+  evidenceSummary: z.object({
+    carryoverRatePct: z.number().min(0).max(100),
+    prReviewLatencyHours: z.number().nonnegative(),
+    incidentCount: z.number().int().nonnegative(),
+    scopeChurnPct: z.number().min(0).max(100),
+  }),
+  structuredPrompt: z.string(),
+  categories: z.array(
+    z.object({
+      category: z.string(),
+      items: z.array(z.string()),
+    })
+  ),
+  suggestedActions: z.array(z.string()),
+  sentimentSummary: z.object({
+    positive: z.number().int().nonnegative(),
+    neutral: z.number().int().nonnegative(),
+    negative: z.number().int().nonnegative(),
+  }),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type RetroEvidenceAndSentimentGathererOutput = z.infer<
+  typeof RetroEvidenceAndSentimentGathererOutputSchema
+>;
+
+export const RetroActionAccountabilityTrackerInputSchema = z.object({
+  retroId: z.string().min(1),
+  actions: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      owner: z.string().min(1),
+      status: z.enum(["open", "in-progress", "completed"]),
+      dueDate: z.string().datetime(),
+      completedAt: z.string().datetime().optional(),
+      linkedMetric: z.string().optional(),
+      baselineValue: z.number().optional(),
+      currentValue: z.number().optional(),
+    })
+  ),
+  previousFlowMetrics: z.object({
+    flowEfficiencyPct: z.number().nonnegative(),
+    cycleTimeP95Hours: z.number().nonnegative(),
+    throughput: z.number().int().nonnegative(),
+  }),
+  currentFlowMetrics: z.object({
+    flowEfficiencyPct: z.number().nonnegative(),
+    cycleTimeP95Hours: z.number().nonnegative(),
+    throughput: z.number().int().nonnegative(),
+  }),
+  previousDora: z.object({
+    deploymentFrequencyPerWeek: z.number().nonnegative(),
+    leadTimeForChangesHours: z.number().nonnegative(),
+    changeFailureRatePct: z.number().min(0).max(100),
+    mttrMinutes: z.number().nonnegative(),
+  }),
+  currentDora: z.object({
+    deploymentFrequencyPerWeek: z.number().nonnegative(),
+    leadTimeForChangesHours: z.number().nonnegative(),
+    changeFailureRatePct: z.number().min(0).max(100),
+    mttrMinutes: z.number().nonnegative(),
+  }),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+
+export type RetroActionAccountabilityTrackerInput = z.infer<
+  typeof RetroActionAccountabilityTrackerInputSchema
+>;
+
+export const RetroActionAccountabilityTrackerOutputSchema = z.object({
+  trackerId: z.string().uuid(),
+  retroId: z.string(),
+  actionStatus: z.array(
+    z.object({
+      id: z.string().uuid(),
+      status: z.enum(["open", "in-progress", "completed"]),
+      completed: z.boolean(),
+      improvedMetric: z.boolean().optional(),
+      improvementPct: z.number().optional(),
+    })
+  ),
+  overallImprovement: z.object({
+    flowEfficiencyDeltaPct: z.number(),
+    doraTierChange: z.string(),
+    mttrDeltaMinutes: z.number(),
+  }),
+  atRiskActions: z.array(z.string()),
+  recommendations: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()).default({}),
+});
+
+export type RetroActionAccountabilityTrackerOutput = z.infer<
+  typeof RetroActionAccountabilityTrackerOutputSchema
+>;
+
+// ============================================================================
 // HITL / write-mutation guard schema (shared across adapters)
 // ============================================================================
 
