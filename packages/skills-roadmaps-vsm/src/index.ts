@@ -35,14 +35,14 @@ export {
   HitlEnforcer,
   type AuditLoggerPort,
   type SkillsRoadmapsVsmDeps,
-} from "./hitl";
+} from "./hitl.js";
 
 // Module 4 — Product Strategy, Roadmaps & Master Project Planner
-export { productRoadmapBuilderHandler } from "./product-roadmap-builder";
-export { teamArtRoadmapPlannerHandler } from "./team-art-roadmap-planner";
-export { masterProjectPlannerHandler } from "./master-project-planner";
+export { productRoadmapBuilderHandler } from "./product-roadmap-builder.js";
+export { teamArtRoadmapPlannerHandler } from "./team-art-roadmap-planner.js";
+export { masterProjectPlannerHandler } from "./master-project-planner.js";
 
 // Module 5 — Value Stream Management & Lean Flow
-export { valueStreamMapperHandler } from "./value-stream-mapper";
-export { bottleneckAndWasteAnalyzerHandler } from "./bottleneck-and-waste-analyzer";
-export { flowEfficiencyOptimizerHandler } from "./flow-efficiency-optimizer";
+export { valueStreamMapperHandler } from "./value-stream-mapper.js";
+export { bottleneckAndWasteAnalyzerHandler } from "./bottleneck-and-waste-analyzer.js";
+export { flowEfficiencyOptimizerHandler } from "./flow-efficiency-optimizer.js";

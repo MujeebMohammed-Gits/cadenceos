@@ -11,7 +11,7 @@ import type {
   SearchResult,
   VectorStore,
   VectorStoreDoc,
-} from "./vector-store";
+} from "./vector-store.js";
 
 const BM25_K1 = 1.2;
 const BM25_B = 0.75;

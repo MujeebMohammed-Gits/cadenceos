@@ -9,7 +9,7 @@ import {
   type Fetch,
   type HitlGuard,
   type MutatingResult,
-} from "./adapter-base";
+} from "./adapter-base.js";
 
 export const JiraProjectSchema = z.object({
   id: z.string(),

@@ -1,6 +1,6 @@
 // @cadence-os/mcp-server — Streamable HTTP transport (enterprise mode)
-import { McpServer } from "@modelcontextprotocol/sdk";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHTTP";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHTTP.js";
 import { z } from "zod";
 import {
   TraceMetaSchema,
@@ -12,7 +12,7 @@ import {
   hallucinationAndCitationVerifierHandler,
   type SkillsEvalsDeps,
 } from "@cadence-os/mcp-skills-evals";
-import { AuditLogger } from "../security/audit-log";
+import { AuditLogger } from "../security/audit-log.js";
 
 export function createStreamableHttpServer() {
   const server = new McpServer({

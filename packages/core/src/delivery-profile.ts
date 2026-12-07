@@ -8,7 +8,7 @@ import {
   type Methodology,
   type ComplianceFramework,
   type DeliveryProfile,
-} from "./schemas";
+} from "./schemas.js";
 
 // ---------------------------------------------------------------------------
 // Built-in terminology overrides per methodology

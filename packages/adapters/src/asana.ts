@@ -8,7 +8,7 @@ import {
   type Fetch,
   type HitlGuard,
   type MutatingResult,
-} from "./adapter-base";
+} from "./adapter-base.js";
 
 export const AsanaUserSchema = z.object({
   gid: z.string(),

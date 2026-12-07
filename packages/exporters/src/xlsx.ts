@@ -3,7 +3,7 @@
 // Builds multi-tab spreadsheets (Rate Card, EVM Cost Tracker, Capacity
 // Roster, WBS Estimator, RAID Log) with live Excel formulas. Pure JS,
 // zero headless-browser dependency.
-import { Workbook } from "exceljs";
+import ExcelJS from "exceljs";
 import { z } from "zod";
 
 const XlsxContentSchema = z.object({
@@ -57,7 +57,7 @@ export async function exportXlsx(
   try {
     const parsed = XlsxContentSchema.parse(input.content);
 
-    const workbook = new Workbook();
+    const workbook = new ExcelJS.Workbook();
     workbook.creator = "CadenceOS";
     workbook.lastModifiedBy = "CadenceOS";
     workbook.created = new Date();

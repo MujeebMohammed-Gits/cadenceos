@@ -45,17 +45,17 @@ export {
   HitlEnforcer,
   type AuditLoggerPort,
   type SkillsMetricsReportingDeps,
-} from "./hitl";
+} from "./hitl.js";
 
 // Module 11 — Metrics, Monte Carlo Forecasting & DORA
-export { flowMetricsEngineHandler } from "./flow-metrics-engine";
-export { monteCarloDeliveryForecasterHandler } from "./monte-carlo-delivery-forecaster";
-export { doraAndDevopsMetricsAggregatorHandler } from "./dora-and-devops-metrics-aggregator";
+export { flowMetricsEngineHandler } from "./flow-metrics-engine.js";
+export { monteCarloDeliveryForecasterHandler } from "./monte-carlo-delivery-forecaster.js";
+export { doraAndDevopsMetricsAggregatorHandler } from "./dora-and-devops-metrics-aggregator.js";
 
 // Module 12 — Executive Delivery Reporting & Portfolio Governance
-export { executiveSteeringReportGeneratorHandler } from "./executive-steering-report-generator";
-export { qbrAndPortfolioRollupSynthesizerHandler } from "./qbr-and-portfolio-rollup-synthesizer";
+export { executiveSteeringReportGeneratorHandler } from "./executive-steering-report-generator.js";
+export { qbrAndPortfolioRollupSynthesizerHandler } from "./qbr-and-portfolio-rollup-synthesizer.js";
 
 // Module 13 — Retrospectives & Continuous Improvement
-export { retroEvidenceAndSentimentGathererHandler } from "./retro-evidence-and-sentiment-gatherer";
-export { retroActionAccountabilityTrackerHandler } from "./retro-action-accountability-tracker";
+export { retroEvidenceAndSentimentGathererHandler } from "./retro-evidence-and-sentiment-gatherer.js";
+export { retroActionAccountabilityTrackerHandler } from "./retro-action-accountability-tracker.js";

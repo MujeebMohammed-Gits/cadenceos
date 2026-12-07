@@ -12,7 +12,7 @@ import type {
   SearchResult,
   VectorStore,
   VectorStoreDoc,
-} from "./vector-store";
+} from "./vector-store.js";
 
 export class StoreUnavailableError extends Error {
   constructor(message = "store-unavailable: pgvector pool not configured") {

@@ -4,10 +4,10 @@
 // provenance, embeds each chunk, and upserts into the VectorStore. Duplicate
 // docId upserts replace the doc (idempotent). Returns a citationsMap keyed by
 // docId for citation fidelity on retrieval.
-import type { Chunk } from "./chunker";
-import { chunkWithOverlap } from "./chunker";
+import type { Chunk } from "./chunker.js";
+import { chunkWithOverlap } from "./chunker.js";
 export { chunkWithOverlap, type Chunk };
-import type { Embedder, VectorStore } from "../index";
+import type { Embedder, VectorStore } from "../index.js";
 
 export interface IngestDocument {
   id: string;

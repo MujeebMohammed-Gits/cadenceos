@@ -10,13 +10,13 @@ import {
   DocumentExporterInputSchema,
   type DocumentExporterInput,
 } from "@cadence-os/mcp-core";
-import { HitlEnforcer, type AuditLoggerPort } from "./hitl";
-import { exportDocument, type ExportDocumentInput } from "./docx";
-import { exportXlsx, type ExportXlsxInput } from "./xlsx";
-import { exportPdf, type ExportPdfInput } from "./pdf";
-import { exportMarkdown, type ExportMarkdownInput } from "./markdown";
-import { exportJson, type ExportJsonInput } from "./json";
-import { exportCsv, type ExportCsvInput } from "./csv";
+import { HitlEnforcer, type AuditLoggerPort } from "./hitl.js";
+import { exportDocument, type ExportDocumentInput } from "./docx.js";
+import { exportXlsx, type ExportXlsxInput } from "./xlsx.js";
+import { exportPdf, type ExportPdfInput } from "./pdf.js";
+import { exportMarkdown, type ExportMarkdownInput } from "./markdown.js";
+import { exportJson, type ExportJsonInput } from "./json.js";
+import { exportCsv, type ExportCsvInput } from "./csv.js";
 import { mkdir, writeFile } from "fs/promises";
 import { join } from "path";
 

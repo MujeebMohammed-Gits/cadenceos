@@ -17,5 +17,6 @@
   "dependencies": {
     "@cadence-os/mcp-core": "*"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "type": "module"
 }

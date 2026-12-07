@@ -1,6 +1,6 @@
 // @cadence-os/mcp-adapters — public API
-export { MockSandboxProvider } from "./mock-sandbox";
-export { ConnectorRegistry } from "./connector-framework";
+export { MockSandboxProvider } from "./mock-sandbox.js";
+export { ConnectorRegistry } from "./connector-framework.js";
 export {
   AdapterError,
   BaseAdapter,
@@ -13,15 +13,15 @@ export {
   type HitlGuard,
   type MutatingResult,
   type AuditLoggerPort,
-} from "./adapter-base";
+} from "./adapter-base.js";
 export type { HitlGuard as HitlGuardFromCore } from "@cadence-os/mcp-core";
-export { JiraAdapter, type JiraConfig, JiraProjectSchema, JiraIssueSchema, JiraCreatedIssueSchema } from "./jira";
+export { JiraAdapter, type JiraConfig, JiraProjectSchema, JiraIssueSchema, JiraCreatedIssueSchema } from "./jira.js";
 export {
   AzureDevOpsAdapter,
   type AzureDevOpsConfig,
   AzureDevOpsProjectSchema,
   AzureDevOpsWorkItemSchema,
-} from "./azure-devops";
+} from "./azure-devops.js";
 export {
   GitHubAdapter,
   type GitHubConfig,
@@ -29,11 +29,11 @@ export {
   GitHubPullRequestSchema,
   GitHubDeploymentSchema,
   GitHubProjectV2Schema,
-} from "./github";
+} from "./github.js";
 export {
   AsanaAdapter,
   type AsanaConfig,
   AsanaUserSchema,
   AsanaProjectSchema,
   AsanaTaskSchema,
-} from "./asana";
+} from "./asana.js";

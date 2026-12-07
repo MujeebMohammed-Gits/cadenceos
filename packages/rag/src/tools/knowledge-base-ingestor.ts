@@ -11,10 +11,10 @@ import {
   KnowledgeBaseIngestorOutputSchema,
   type KnowledgeBaseIngestorOutput,
 } from "@cadence-os/mcp-core";
-import type { Embedder, VectorStore } from "../index";
-import { HitlEnforcer, type AuditLoggerPort } from "./hitl";
-import { chunkWithOverlap } from "../ingestion/chunker";
-import { ingestKnowledgeBase } from "../ingestion/pipeline";
+import type { Embedder, VectorStore } from "../index.js";
+import { HitlEnforcer, type AuditLoggerPort } from "./hitl.js";
+import { chunkWithOverlap } from "../ingestion/chunker.js";
+import { ingestKnowledgeBase } from "../ingestion/pipeline.js";
 
 const enforcer = new HitlEnforcer();
 

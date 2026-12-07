@@ -21,12 +21,12 @@ export {
   HitlEnforcer,
   type AuditLoggerPort,
   type SkillsEvalsDeps,
-} from "./hitl";
+} from "./hitl.js";
 
 // Module 16 — Agent Evaluation, Guardrails & Self-Audit
 export {
   artifactQualityAndComplianceEvaluatorHandler,
-} from "./artifact-quality-and-compliance-evaluator";
+} from "./artifact-quality-and-compliance-evaluator.js";
 export {
   hallucinationAndCitationVerifierHandler,
-} from "./hallucination-and-citation-verifier";
+} from "./hallucination-and-citation-verifier.js";

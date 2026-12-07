@@ -9,7 +9,7 @@ import type {
   MetadataFilter,
   SearchResult,
   VectorStore,
-} from "../index";
+} from "../index.js";
 
 const RRF_K = 60;
 // Confidence = rrfScore * 30; max rrfScore = 1/60 + 1/60 = 1/30 → confidence 1.

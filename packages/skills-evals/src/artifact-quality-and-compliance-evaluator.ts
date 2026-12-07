@@ -15,7 +15,7 @@ import {
   type Methodology,
   type ComplianceFramework,
 } from "@cadence-os/mcp-core";
-import { HitlEnforcer, type AuditLoggerPort, type SkillsEvalsDeps } from "./hitl";
+import { HitlEnforcer, type AuditLoggerPort, type SkillsEvalsDeps } from "./hitl.js";
 
 const enforcer = new HitlEnforcer();
 const DEFAULT_WORKSPACE_ID = "00000000-0000-0000-000000000000";

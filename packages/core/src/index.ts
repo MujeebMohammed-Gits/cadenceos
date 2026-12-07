@@ -1,3 +1,3 @@
 // @cadence-os/mcp-core — public API
-export * from "./schemas";
-export * from "./delivery-profile";
+export * from "./schemas.js";
+export * from "./delivery-profile.js";

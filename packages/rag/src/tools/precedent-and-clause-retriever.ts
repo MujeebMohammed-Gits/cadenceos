@@ -10,7 +10,7 @@ import {
   PrecedentAndClauseRetrieverOutputSchema,
   type PrecedentAndClauseRetrieverOutput,
 } from "@cadence-os/mcp-core";
-import type { HybridRetriever, RetrievedResult } from "../index";
+import type { HybridRetriever, RetrievedResult } from "../index.js";
 
 export interface PrecedentAndClauseRetrieverDeps {
   retriever: HybridRetriever;

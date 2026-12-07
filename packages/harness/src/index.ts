@@ -1,5 +1,5 @@
 // @cadence-os/mcp-harness — public API
-export { DeliveryPersonaDelegator } from "./delegation";
-export { DurableStateMachine } from "./state-machine";
-export { ReflectionLoop } from "./reflection";
-export { ContextBudgetManager } from "./context-budget";
+export { DeliveryPersonaDelegator } from "./delegation.js";
+export { DurableStateMachine } from "./state-machine.js";
+export { ReflectionLoop } from "./reflection.js";
+export { ContextBudgetManager } from "./context-budget.js";

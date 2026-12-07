@@ -3,7 +3,7 @@
 // Produces fixed-dimension, unit-length vectors from text using a hash-based
 // projection. Same input always yields the same vector; no external model,
 // network, or native dependency required. Used for tests and offline CLI mode.
-import type { Embedder } from "./embedder";
+import type { Embedder } from "./embedder.js";
 
 export class HashEmbedder implements Embedder {
   readonly dimension = 256;

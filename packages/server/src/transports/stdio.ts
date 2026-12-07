@@ -1,6 +1,6 @@
 // @cadence-os/mcp-server — stdio transport (CLI mode)
-import { McpServer } from "@modelcontextprotocol/sdk";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import {
   ToolResponseSchema,
@@ -134,7 +134,7 @@ import {
   hallucinationAndCitationVerifierHandler,
   type SkillsEvalsDeps,
 } from "@cadence-os/mcp-skills-evals";
-import { AuditLogger } from "../security/audit-log";
+import { AuditLogger } from "../security/audit-log.js";
 
 export async function createStdioServer() {
   const server = new McpServer({

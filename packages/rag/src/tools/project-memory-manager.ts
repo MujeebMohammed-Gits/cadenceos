@@ -11,8 +11,8 @@ import {
   ProjectMemoryManagerOutputSchema,
   type ProjectMemoryManagerOutput,
 } from "@cadence-os/mcp-core";
-import type { EpisodicMemoryStore } from "../index";
-import { HitlEnforcer, type AuditLoggerPort } from "./hitl";
+import type { EpisodicMemoryStore } from "../index.js";
+import { HitlEnforcer, type AuditLoggerPort } from "./hitl.js";
 
 const enforcer = new HitlEnforcer();
 

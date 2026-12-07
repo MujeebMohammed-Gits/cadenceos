@@ -13,7 +13,7 @@ import {
   MasterProjectPlannerOutputSchema,
   type MasterProjectPlannerOutput,
 } from "@cadence-os/mcp-core";
-import { HitlEnforcer, type AuditLoggerPort, type SkillsRoadmapsVsmDeps } from "./hitl";
+import { HitlEnforcer, type AuditLoggerPort, type SkillsRoadmapsVsmDeps } from "./hitl.js";
 
 const enforcer = new HitlEnforcer();
 const DEFAULT_WORKSPACE_ID = "00000000-0000-0000-0000-000000000000";
