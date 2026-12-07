@@ -1,7 +1,11 @@
 {
   "name": "@cadence-os/mcp-skills-evals",
   "version": "0.1.0",
-  "private": true,
+  "publishConfig": { "access": "public" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/cadenceos/cadenceos.git" },
+  "keywords": ["mcp", "model-context-protocol", "cadenceos", "skills-evals"],
+  "files": ["dist", "src", "SKILL.md", "README.md"],
   "type": "module",
   "description": "CadenceOS Module 16 — Agent Evaluation, Guardrails & Self-Audit skills",
   "main": "./dist/index.js",

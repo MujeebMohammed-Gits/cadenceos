@@ -81,11 +81,11 @@ const TOOLS = [
   "cadenceos_capabilities",
 ];
 
-function ensureDir(dir) {
+function ensureDir(dir: string) {
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
 }
 
-function writeIfMissing(filePath, content) {
+function writeIfMissing(filePath: string, content: string) {
   if (existsSync(filePath)) {
     console.log(`[init] ${filePath} already exists, skipping`);
     return;

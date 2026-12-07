@@ -5,7 +5,7 @@
   "description": "CadenceOS — AI End-to-End Agile, Product, Program & Service Delivery Management MCP Server & Skill Suite",
   "type": "module",
   "bin": {
-    "cadenceos": "packages/cli/src/bin.js"
+    "cadenceos": "packages/cli/dist/bin.js"
   },
   "scripts": {
     "build": "tsc -b packages/core && tsc -b packages/rag && tsc -b packages/exporters && tsc -b packages/skills-commercial && tsc -b packages/skills-roadmaps-vsm && tsc -b packages/skills-agile-delivery && tsc -b packages/skills-metrics-reporting && tsc -b packages/skills-evals && tsc -b packages/server && tsc -b packages/harness && tsc -b packages/adapters && tsc -b packages/observability && tsc -b packages/cli",
@@ -14,7 +14,8 @@
     "eval": "vitest run --config vitest.eval.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "init": "node packages/cli/src/init-wizard.js"
+    "init": "node packages/cli/src/init-wizard.js",
+    "publish:packages": "npm publish packages/core && npm publish packages/observability && npm publish packages/harness && npm publish packages/adapters && npm publish packages/rag && npm publish packages/exporters && npm publish packages/skills-commercial && npm publish packages/skills-roadmaps-vsm && npm publish packages/skills-agile-delivery && npm publish packages/skills-metrics-reporting && npm publish packages/skills-evals && npm publish packages/skills && npm publish packages/server && npm publish packages/cli"
   },
   "workspaces": [
     "packages/core",

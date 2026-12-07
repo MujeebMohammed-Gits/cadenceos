@@ -1,7 +1,11 @@
 {
   "name": "@cadence-os/mcp-skills-commercial",
   "version": "0.1.0",
-  "private": true,
+  "publishConfig": { "access": "public" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/cadenceos/cadenceos.git" },
+  "keywords": ["mcp", "model-context-protocol", "cadenceos", "skills-commercial"],
+  "files": ["dist", "src", "SKILL.md", "README.md"],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
