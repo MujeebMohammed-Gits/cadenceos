@@ -30,6 +30,22 @@ import {
   ValueStreamMapperInputSchema,
   BottleneckWasteAnalyzerInputSchema,
   FlowEfficiencyOptimizerInputSchema,
+  EpicStoryDecomposerInputSchema,
+  AcceptanceCriteriaBddWriterInputSchema,
+  BacklogHygieneReadinessAuditorInputSchema,
+  TeamCapacityRosterCalculatorInputSchema,
+  VelocityPredictabilityAnalyzerInputSchema,
+  StoryPointComplexityCalibratorInputSchema,
+  SprintPiPlanSynthesizerInputSchema,
+  DailyStandupAndAsyncCheckInSynthesizerInputSchema,
+  AgingWipAndBlockerDetectorInputSchema,
+  ScopeCreepAndChurnGuardInputSchema,
+  PrToWorkitemTraceabilityAuditorInputSchema,
+  DodAndGateComplianceVerifierInputSchema,
+  ReleaseNotesAndChangelogGeneratorInputSchema,
+  DeploymentRiskAndReadinessScorerInputSchema,
+  ChangeEnablementAndCabAssessorInputSchema,
+  IncidentAndProblemFlowCorrelatorInputSchema,
 } from "@cadence-os/mcp-core";
 import {
   JsonVectorStore,
@@ -75,6 +91,25 @@ import {
   flowEfficiencyOptimizerHandler,
   type SkillsRoadmapsVsmDeps,
 } from "@cadence-os/mcp-skills-roadmaps-vsm";
+import {
+  epicStoryDecomposerHandler,
+  acceptanceCriteriaBddWriterHandler,
+  backlogHygieneAndReadinessAuditorHandler,
+  teamCapacityAndRosterCalculatorHandler,
+  velocityAndPredictabilityAnalyzerHandler,
+  storyPointAndComplexityCalibratorHandler,
+  sprintAndPiPlanSynthesizerHandler,
+  dailyStandupAndAsyncCheckInSynthesizerHandler,
+  agingWipAndBlockerDetectorHandler,
+  scopeCreepAndChurnGuardHandler,
+  prToWorkitemTraceabilityAuditorHandler,
+  dodAndGateComplianceVerifierHandler,
+  releaseNotesAndChangelogGeneratorHandler,
+  deploymentRiskAndReadinessScorerHandler,
+  changeEnablementAndCabAssessorHandler,
+  incidentAndProblemFlowCorrelatorHandler,
+  type SkillsAgileDeliveryDeps,
+} from "@cadence-os/mcp-skills-agile-delivery";
 import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
@@ -220,6 +255,11 @@ export async function createStdioServer() {
   };
 
   const roadmapsVsmDeps: SkillsRoadmapsVsmDeps = {
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
+  const agileDeliveryDeps: SkillsAgileDeliveryDeps = {
     auditLogger,
     actorId: CLI_ACTOR,
   };
@@ -476,6 +516,160 @@ export async function createStdioServer() {
     FlowEfficiencyOptimizerInputSchema.shape,
     async (input) => {
       const result = await flowEfficiencyOptimizerHandler(input, { dryRun: true }, roadmapsVsmDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 6: Backlog Engineering & Product Discovery
+  server.tool(
+    "epic_and_story_decomposer",
+    "Breaks Initiatives/PRDs/SOW deliverables into Epics -> Features -> Vertical-Sliced User Stories -> Subtasks (MoSCoW / XP) (HITL dry_run).",
+    EpicStoryDecomposerInputSchema.shape,
+    async (input) => {
+      const result = await epicStoryDecomposerHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "acceptance_criteria_and_bdd_writer",
+    "Generates strict Gherkin Given/When/Then scenarios, negative/edge cases, and NFRs for security, performance, and WCAG 2.2 (HITL dry_run).",
+    AcceptanceCriteriaBddWriterInputSchema.shape,
+    async (input) => {
+      const result = await acceptanceCriteriaBddWriterHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "backlog_hygiene_and_readiness_auditor",
+    "Enforces Definition of Ready, flags stale items, missing estimates, orphan tasks, and duplicates (HITL dry_run).",
+    BacklogHygieneReadinessAuditorInputSchema.shape,
+    async (input) => {
+      const result = await backlogHygieneAndReadinessAuditorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 7: Sprint / PI Planning & Estimation
+  server.tool(
+    "team_capacity_and_roster_calculator",
+    "Computes net sprint/PI capacity factoring PTO, bank holidays, focus factor, BAU tax, and onboarding ramp-up (HITL dry_run).",
+    TeamCapacityRosterCalculatorInputSchema.shape,
+    async (input) => {
+      const result = await teamCapacityAndRosterCalculatorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "velocity_and_predictability_analyzer",
+    "Rolling 3–6 sprint velocity, standard deviation, commitment-to-completion reliability %, and forecast range (HITL dry_run).",
+    VelocityPredictabilityAnalyzerInputSchema.shape,
+    async (input) => {
+      const result = await velocityAndPredictabilityAnalyzerHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "story_point_and_complexity_calibrator",
+    "Anchors candidate stories against historical reference baselines to flag estimation drift (HITL dry_run).",
+    StoryPointComplexityCalibratorInputSchema.shape,
+    async (input) => {
+      const result = await storyPointAndComplexityCalibratorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "sprint_and_pi_plan_synthesizer",
+    "Drafts outcome-driven Sprint Goals and SAFe PI Objectives aligned to milestone plans and net capacity (HITL dry_run).",
+    SprintPiPlanSynthesizerInputSchema.shape,
+    async (input) => {
+      const result = await sprintAndPiPlanSynthesizerHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 8: Agile Execution & Daily Flow Operations
+  server.tool(
+    "daily_standup_and_async_check_in_synthesizer",
+    "Correlates Git PRs, CI/CD build runs, and tracker ticket transitions into blocker-first standup updates (HITL dry_run).",
+    DailyStandupAndAsyncCheckInSynthesizerInputSchema.shape,
+    async (input) => {
+      const result = await dailyStandupAndAsyncCheckInSynthesizerHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "aging_wip_and_blocker_detector",
+    "Flags items exceeding cycle-time SLA thresholds and unacknowledged blockers (HITL dry_run).",
+    AgingWipAndBlockerDetectorInputSchema.shape,
+    async (input) => {
+      const result = await agingWipAndBlockerDetectorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "scope_creep_and_churn_guard",
+    "Tracks mid-sprint scope additions, removals, and point re-estimates against sprint commitment baselines (HITL dry_run).",
+    ScopeCreepAndChurnGuardInputSchema.shape,
+    async (input) => {
+      const result = await scopeCreepAndChurnGuardHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "pr_to_workitem_traceability_auditor",
+    "Verifies commits/PRs link to valid work items and approved Epic/SOW scope (HITL dry_run).",
+    PrToWorkitemTraceabilityAuditorInputSchema.shape,
+    async (input) => {
+      const result = await prToWorkitemTraceabilityAuditorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 9: Quality, Security, Compliance & Release Readiness
+  server.tool(
+    "dod_and_gate_compliance_verifier",
+    "Verifies Definition of Done: automated tests, peer review approvals, SAST/DAST scans, SOC2/ISO27001/GDS evidence, documentation (HITL dry_run).",
+    DodAndGateComplianceVerifierInputSchema.shape,
+    async (input) => {
+      const result = await dodAndGateComplianceVerifierHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "release_notes_and_changelog_generator",
+    "Synthesizes merged PRs and completed tickets into technical changelogs, ops notes, and customer/citizen-facing release notes (HITL dry_run).",
+    ReleaseNotesAndChangelogGeneratorInputSchema.shape,
+    async (input) => {
+      const result = await releaseNotesAndChangelogGeneratorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "deployment_risk_and_readiness_scorer",
+    "Scores release risk by diff size, critical module churn, test coverage delta, and rollback readiness (HITL dry_run).",
+    DeploymentRiskAndReadinessScorerInputSchema.shape,
+    async (input) => {
+      const result = await deploymentRiskAndReadinessScorerHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 10: ITIL 4 & ServiceOps Bridge
+  server.tool(
+    "change_enablement_and_cab_assessor",
+    "Classifies ITIL 4 Standard/Normal/Emergency changes, evaluates CAB readiness, blast radius, and backout plans (HITL dry_run).",
+    ChangeEnablementAndCabAssessorInputSchema.shape,
+    async (input) => {
+      const result = await changeEnablementAndCabAssessorHandler(input, { dryRun: true }, agileDeliveryDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "incident_and_problem_flow_correlator",
+    "Correlates production incidents/problems back to backlog technical debt items, root-cause trends, and DORA MTTR/CFR impact (HITL dry_run).",
+    IncidentAndProblemFlowCorrelatorInputSchema.shape,
+    async (input) => {
+      const result = await incidentAndProblemFlowCorrelatorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );

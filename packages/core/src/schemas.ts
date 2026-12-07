@@ -1101,6 +1101,469 @@ export type SprintPiPlanSynthesizerOutput = z.infer<
 >;
 
 // ============================================================================
+// Module 8 schemas — Agile Execution & Daily Flow Operations
+// ============================================================================
+
+export const DailyStandupAndAsyncCheckInSynthesizerInputSchema = z.object({
+  prs: z.array(
+    z.object({
+      id: z.string().uuid(),
+      number: z.number().int().positive(),
+      title: z.string().min(1),
+      author: z.string().uuid(),
+      status: z.enum(["open", "merged", "draft"]),
+      linkedWorkItemId: z.string().uuid().optional(),
+      ciStatus: z.enum(["passing", "failing", "pending"]),
+    })
+  ),
+  ciRuns: z.array(
+    z.object({
+      id: z.string().uuid(),
+      pipeline: z.string(),
+      status: z.enum(["passing", "failing", "running"]),
+      durationMinutes: z.number().int().nonnegative(),
+    })
+  ),
+  ticketTransitions: z.array(
+    z.object({
+      ticketId: z.string().uuid(),
+      fromStatus: z.string().min(1),
+      toStatus: z.string().min(1),
+      transitionedAt: z.string().datetime(),
+      transitionedBy: z.string().uuid(),
+    })
+  ),
+  teamMembers: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      role: z.string().min(1),
+      focusFactorPct: z.number().min(0).max(100),
+    })
+  ),
+});
+
+export type DailyStandupAndAsyncCheckInSynthesizerInput = z.infer<
+  typeof DailyStandupAndAsyncCheckInSynthesizerInputSchema
+>;
+
+export const DailyStandupAndAsyncCheckInSynthesizerOutputSchema = z.object({
+  standupUpdates: z.array(
+    z.object({
+      memberId: z.string().uuid(),
+      memberName: z.string(),
+      yesterday: z.string(),
+      today: z.string(),
+      blockers: z.array(z.string()),
+    })
+  ),
+  blockers: z.array(
+    z.object({
+      id: z.string().uuid(),
+      description: z.string(),
+      ownerId: z.string().uuid(),
+      severity: z.enum(["low", "medium", "high"]),
+      acknowledged: z.boolean(),
+    })
+  ),
+  ciFailures: z.array(
+    z.object({
+      pipeline: z.string(),
+      durationMinutes: z.number().int().nonnegative(),
+      relatedWorkItemId: z.string().uuid().optional(),
+    })
+  ),
+  prStatus: z.array(
+    z.object({
+      prNumber: z.number().int().positive(),
+      title: z.string(),
+      author: z.string(),
+      status: z.string(),
+      ciStatus: z.string(),
+      linkedWorkItemId: z.string().uuid().optional(),
+    })
+  ),
+});
+
+export type DailyStandupAndAsyncCheckInSynthesizerOutput = z.infer<
+  typeof DailyStandupAndAsyncCheckInSynthesizerOutputSchema
+>;
+
+export const AgingWipAndBlockerDetectorInputSchema = z.object({
+  workItems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      status: z.string().min(1),
+      cycleTimeHours: z.number().nonnegative(),
+      enteredStatusAt: z.string().datetime(),
+      assigneeId: z.string().uuid().optional(),
+    })
+  ),
+  cycleTimeSlaHours: z.number().positive(),
+  blockers: z.array(
+    z.object({
+      id: z.string().uuid(),
+      workItemId: z.string().uuid(),
+      description: z.string().min(1),
+      acknowledged: z.boolean(),
+      acknowledgedAt: z.string().datetime().optional(),
+    })
+  ),
+});
+
+export type AgingWipAndBlockerDetectorInput = z.infer<
+  typeof AgingWipAndBlockerDetectorInputSchema
+>;
+
+export const AgingWipAndBlockerDetectorOutputSchema = z.object({
+  agingItems: z.array(
+    z.object({
+      itemId: z.string().uuid(),
+      title: z.string(),
+      cycleTimeHours: z.number().nonnegative(),
+      slaHours: z.number().positive(),
+      overByHours: z.number().nonnegative(),
+      assigneeId: z.string().uuid().optional(),
+    })
+  ),
+  unacknowledgedBlockers: z.array(
+    z.object({
+      blockerId: z.string().uuid(),
+      workItemId: z.string().uuid(),
+      description: z.string(),
+      ageHours: z.number().nonnegative(),
+    })
+  ),
+  escalations: z.array(z.string()),
+});
+
+export type AgingWipAndBlockerDetectorOutput = z.infer<
+  typeof AgingWipAndBlockerDetectorOutputSchema
+>;
+
+export const ScopeCreepAndChurnGuardInputSchema = z.object({
+  initialCommitmentPoints: z.number().int().nonnegative(),
+  additions: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      sizePoints: z.number().int().positive(),
+      addedAt: z.string().datetime(),
+    })
+  ),
+  removals: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      sizePoints: z.number().int().positive(),
+      removedAt: z.string().datetime(),
+    })
+  ),
+  reEstimates: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      oldPoints: z.number().int().positive(),
+      newPoints: z.number().int().positive(),
+      reEstimatedAt: z.string().datetime(),
+    })
+  ),
+});
+
+export type ScopeCreepAndChurnGuardInput = z.infer<
+  typeof ScopeCreepAndChurnGuardInputSchema
+>;
+
+export const ScopeCreepAndChurnGuardOutputSchema = z.object({
+  scopeCreepPct: z.number().min(0).max(100),
+  churnPct: z.number().min(0).max(100),
+  netPointChange: z.number().int(),
+  withinBaseline: z.boolean(),
+  additionsPoints: z.number().int().nonnegative(),
+  removalsPoints: z.number().int().nonnegative(),
+  reEstimateDelta: z.number().int(),
+});
+
+export type ScopeCreepAndChurnGuardOutput = z.infer<
+  typeof ScopeCreepAndChurnGuardOutputSchema
+>;
+
+export const PrToWorkitemTraceabilityAuditorInputSchema = z.object({
+  prs: z.array(
+    z.object({
+      id: z.string().uuid(),
+      number: z.number().int().positive(),
+      title: z.string().min(1),
+      author: z.string().uuid(),
+      linkedWorkItemId: z.string().uuid().optional(),
+      linkedEpicId: z.string().uuid().optional(),
+      linkedSowId: z.string().uuid().optional(),
+    })
+  ),
+  workItems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      status: z.string().min(1),
+    })
+  ),
+  epics: z.array(
+    z.object({
+      id: z.string().uuid(),
+      name: z.string().min(1),
+      approved: z.boolean(),
+    })
+  ),
+  sows: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      approved: z.boolean(),
+    })
+  ),
+});
+
+export type PrToWorkitemTraceabilityAuditorInput = z.infer<
+  typeof PrToWorkitemTraceabilityAuditorInputSchema
+>;
+
+export const PrToWorkitemTraceabilityAuditorOutputSchema = z.object({
+  traceabilityResults: z.array(
+    z.object({
+      prNumber: z.number().int().positive(),
+      linkedWorkItem: z.boolean(),
+      linkedEpic: z.boolean(),
+      linkedSow: z.boolean(),
+      traceable: z.boolean(),
+    })
+  ),
+  unlinkedPrs: z.array(
+    z.object({
+      prNumber: z.number().int().positive(),
+      title: z.string(),
+    })
+  ),
+  untrackedWorkItems: z.array(
+    z.object({
+      itemId: z.string().uuid(),
+      title: z.string(),
+    })
+  ),
+  traceabilityPct: z.number().min(0).max(100),
+});
+
+export type PrToWorkitemTraceabilityAuditorOutput = z.infer<
+  typeof PrToWorkitemTraceabilityAuditorOutputSchema
+>;
+
+// ============================================================================
+// Module 9 schemas — Quality, Security, Compliance & Release Readiness
+// ============================================================================
+
+export const DodAndGateComplianceVerifierInputSchema = z.object({
+  workItem: z.object({
+    id: z.string().uuid(),
+    title: z.string().min(1),
+    type: z.string().min(1),
+  }),
+  automatedTestsPassed: z.boolean(),
+  testCoveragePct: z.number().min(0).max(100),
+  peerReviewApproved: z.boolean(),
+  sastScanPassed: z.boolean(),
+  dastScanPassed: z.boolean(),
+  complianceEvidence: z.array(
+    z.object({
+      framework: z.string().min(1),
+      evidenceId: z.string().min(1),
+      valid: z.boolean(),
+    })
+  ),
+  documentationComplete: z.boolean(),
+});
+
+export type DodAndGateComplianceVerifierInput = z.infer<
+  typeof DodAndGateComplianceVerifierInputSchema
+>;
+
+export const DodAndGateComplianceVerifierOutputSchema = z.object({
+  dodPassed: z.boolean(),
+  gateResults: z.array(
+    z.object({
+      gate: z.string(),
+      passed: z.boolean(),
+      evidence: z.string(),
+    })
+  ),
+  missingEvidence: z.array(z.string()),
+  complianceScore: z.number().min(0).max(100),
+});
+
+export type DodAndGateComplianceVerifierOutput = z.infer<
+  typeof DodAndGateComplianceVerifierOutputSchema
+>;
+
+export const ReleaseNotesAndChangelogGeneratorInputSchema = z.object({
+  mergedPRs: z.array(
+    z.object({
+      id: z.string().uuid(),
+      number: z.number().int().positive(),
+      title: z.string().min(1),
+      author: z.string().uuid(),
+      mergedAt: z.string().datetime(),
+      labels: z.array(z.string()),
+    })
+  ),
+  completedTickets: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      type: z.enum(["feature", "bug", "chore"]),
+      sizePoints: z.number().int().nonnegative(),
+    })
+  ),
+  version: z.string().min(1),
+  releaseDate: z.string().datetime(),
+});
+
+export type ReleaseNotesAndChangelogGeneratorInput = z.infer<
+  typeof ReleaseNotesAndChangelogGeneratorInputSchema
+>;
+
+export const ReleaseNotesAndChangelogGeneratorOutputSchema = z.object({
+  changelog: z.string(),
+  opsNotes: z.string(),
+  customerReleaseNotes: z.string(),
+  breakingChanges: z.array(z.string()),
+  featureCount: z.number().int().nonnegative(),
+  bugFixCount: z.number().int().nonnegative(),
+});
+
+export type ReleaseNotesAndChangelogGeneratorOutput = z.infer<
+  typeof ReleaseNotesAndChangelogGeneratorOutputSchema
+>;
+
+export const DeploymentRiskAndReadinessScorerInputSchema = z.object({
+  diffSizeLines: z.number().int().nonnegative(),
+  criticalModuleCount: z.number().int().nonnegative(),
+  testCoverageDeltaPct: z.number().min(-100).max(100),
+  rollbackPlanExists: z.boolean(),
+  featureFlagsCount: z.number().int().nonnegative(),
+});
+
+export type DeploymentRiskAndReadinessScorerInput = z.infer<
+  typeof DeploymentRiskAndReadinessScorerInputSchema
+>;
+
+export const DeploymentRiskAndReadinessScorerOutputSchema = z.object({
+  riskScore: z.number().min(0).max(100),
+  riskLevel: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
+  riskFactors: z.array(z.string()),
+  readinessChecklist: z.array(
+    z.object({
+      item: z.string(),
+      passed: z.boolean(),
+    })
+  ),
+});
+
+export type DeploymentRiskAndReadinessScorerOutput = z.infer<
+  typeof DeploymentRiskAndReadinessScorerOutputSchema
+>;
+
+// ============================================================================
+// Module 10 schemas — ITIL 4 & ServiceOps Bridge
+// ============================================================================
+
+export const ChangeEnablementAndCabAssessorInputSchema = z.object({
+  changeType: z.enum(["standard", "normal", "emergency"]),
+  affectedServices: z.array(z.string().min(1)),
+  blastRadius: z.enum(["localized", "regional", "global"]),
+  backoutPlanExists: z.boolean(),
+  cabApproval: z.array(
+    z.object({
+      approverId: z.string().uuid(),
+      name: z.string().min(1),
+      role: z.string().min(1),
+      approved: z.boolean(),
+    })
+  ),
+  changeWindow: z.string().min(1),
+});
+
+export type ChangeEnablementAndCabAssessorInput = z.infer<
+  typeof ChangeEnablementAndCabAssessorInputSchema
+>;
+
+export const ChangeEnablementAndCabAssessorOutputSchema = z.object({
+  changeCategory: z.string(),
+  cabReady: z.boolean(),
+  blastRadiusAssessment: z.string(),
+  backoutPlanValid: z.boolean(),
+  recommendedApprovers: z.array(z.string()),
+  riskLevel: z.enum(["LOW", "MEDIUM", "HIGH"]),
+});
+
+export type ChangeEnablementAndCabAssessorOutput = z.infer<
+  typeof ChangeEnablementAndCabAssessorOutputSchema
+>;
+
+export const IncidentAndProblemFlowCorrelatorInputSchema = z.object({
+  incidents: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      severity: z.enum(["P1", "P2", "P3", "P4"]),
+      resolvedAt: z.string().datetime(),
+      createdAt: z.string().datetime(),
+    })
+  ),
+  problems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      rootCause: z.string().min(1),
+      status: z.string().min(1),
+    })
+  ),
+  techDebtItems: z.array(
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1),
+      severity: z.string().min(1),
+      linkedProblemId: z.string().uuid().optional(),
+    })
+  ),
+  mttrMinutes: z.number().nonnegative(),
+  cfrPct: z.number().min(0).max(100),
+});
+
+export type IncidentAndProblemFlowCorrelatorInput = z.infer<
+  typeof IncidentAndProblemFlowCorrelatorInputSchema
+>;
+
+export const IncidentAndProblemFlowCorrelatorOutputSchema = z.object({
+  correlations: z.array(
+    z.object({
+      incidentId: z.string().uuid(),
+      linkedProblemId: z.string().uuid().optional(),
+      linkedTechDebtId: z.string().uuid().optional(),
+      correlationType: z.string(),
+    })
+  ),
+  rootCauseTrends: z.array(z.string()),
+  doraImpact: z.object({
+    mttrMinutes: z.number().nonnegative(),
+    cfrPct: z.number().min(0).max(100),
+  }),
+  recommendedActions: z.array(z.string()),
+});
+
+export type IncidentAndProblemFlowCorrelatorOutput = z.infer<
+  typeof IncidentAndProblemFlowCorrelatorOutputSchema
+>;
+
+// ============================================================================
 // HITL / write-mutation guard schema (shared across adapters)
 // ============================================================================
 

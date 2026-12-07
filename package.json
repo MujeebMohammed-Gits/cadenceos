@@ -25,7 +25,8 @@
     "packages/rag",
     "packages/exporters",
     "packages/skills-commercial",
-    "packages/skills-roadmaps-vsm"
+    "packages/skills-roadmaps-vsm",
+    "packages/skills-agile-delivery"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",

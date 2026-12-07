@@ -20,6 +20,7 @@
     "@cadence-os/mcp-exporters": "*",
     "@cadence-os/mcp-skills-commercial": "*",
     "@cadence-os/mcp-skills-roadmaps-vsm": "*",
+    "@cadence-os/mcp-skills-agile-delivery": "*",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },
