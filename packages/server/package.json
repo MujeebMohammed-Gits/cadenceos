@@ -22,14 +22,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "*",
-    "@cadence-os/mcp-rag": "*",
-    "@cadence-os/mcp-exporters": "*",
-    "@cadence-os/mcp-skills-commercial": "*",
-    "@cadence-os/mcp-skills-roadmaps-vsm": "*",
-    "@cadence-os/mcp-skills-agile-delivery": "*",
-    "@cadence-os/mcp-skills-metrics-reporting": "*",
-    "@cadence-os/mcp-skills-evals": "*",
+    "@cadence-os/mcp-core": "0.1.0",
+    "@cadence-os/mcp-rag": "0.1.0",
+    "@cadence-os/mcp-exporters": "0.1.0",
+    "@cadence-os/mcp-skills-commercial": "0.1.0",
+    "@cadence-os/mcp-skills-roadmaps-vsm": "0.1.0",
+    "@cadence-os/mcp-skills-agile-delivery": "0.1.0",
+    "@cadence-os/mcp-skills-metrics-reporting": "0.1.0",
+    "@cadence-os/mcp-skills-evals": "0.1.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },

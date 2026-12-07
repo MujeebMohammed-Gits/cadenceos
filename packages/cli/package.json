@@ -20,8 +20,8 @@
     "init": "node src/init-wizard.js"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "*",
-    "@cadence-os/mcp-server": "*"
+    "@cadence-os/mcp-core": "0.1.0",
+    "@cadence-os/mcp-server": "0.1.0"
   },
   "devDependencies": {}
 }

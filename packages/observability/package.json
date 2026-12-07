@@ -21,7 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "*"
+    "@cadence-os/mcp-core": "0.1.0"
   },
   "devDependencies": {},
   "type": "module"
