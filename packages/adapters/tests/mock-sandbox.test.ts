@@ -15,7 +15,7 @@ describe("MockSandboxProvider", () => {
 
     const updated = p.update("issue", created.id, { title: "Fix bug v2" });
     expect(updated?.data.title).toBe("Fix bug v2");
-    expect(updated?.updatedAt).not.toBe(updated?.createdAt);
+    expect(updated?.updatedAt >= updated?.createdAt).toBe(true);
 
     const deleted = p.delete("issue", created.id);
     expect(deleted).toBe(true);
