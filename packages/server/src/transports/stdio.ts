@@ -53,6 +53,8 @@ import {
   QbrAndPortfolioRollupSynthesizerInputSchema,
   RetroEvidenceAndSentimentGathererInputSchema,
   RetroActionAccountabilityTrackerInputSchema,
+  ArtifactQualityAndComplianceEvaluatorInputSchema,
+  HallucinationAndCitationVerifierInputSchema,
 } from "@cadence-os/mcp-core";
 import {
   JsonVectorStore,
@@ -127,6 +129,11 @@ import {
   retroActionAccountabilityTrackerHandler,
   type SkillsMetricsReportingDeps,
 } from "@cadence-os/mcp-skills-metrics-reporting";
+import {
+  artifactQualityAndComplianceEvaluatorHandler,
+  hallucinationAndCitationVerifierHandler,
+  type SkillsEvalsDeps,
+} from "@cadence-os/mcp-skills-evals";
 import { AuditLogger } from "../security/audit-log";
 
 export async function createStdioServer() {
@@ -282,6 +289,11 @@ export async function createStdioServer() {
   };
 
   const metricsReportingDeps: SkillsMetricsReportingDeps = {
+    auditLogger,
+    actorId: CLI_ACTOR,
+  };
+
+  const evalsDeps: SkillsEvalsDeps = {
     auditLogger,
     actorId: CLI_ACTOR,
   };
@@ -761,6 +773,26 @@ export async function createStdioServer() {
     RetroActionAccountabilityTrackerInputSchema.shape,
     async (input) => {
       const result = await retroActionAccountabilityTrackerHandler(input, { dryRun: true }, metricsReportingDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  // Module 16: Agent Evaluation, Guardrails & Self-Audit
+  server.tool(
+    "artifact_quality_and_compliance_evaluator",
+    "Grades generated SOWs, stories, charters, and steering reports against sector rubrics, GDS 14-point / ISO / SOC2 standards, and completeness checklists (HITL dry_run).",
+    ArtifactQualityAndComplianceEvaluatorInputSchema.shape,
+    async (input) => {
+      const result = await artifactQualityAndComplianceEvaluatorHandler(input, { dryRun: true }, evalsDeps);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+  server.tool(
+    "hallucination_and_citation_verifier",
+    "Cross-checks financial figures, ticket IDs, dates, and RAG source citations against source tool outputs to flag unsupported claims (HITL dry_run).",
+    HallucinationAndCitationVerifierInputSchema.shape,
+    async (input) => {
+      const result = await hallucinationAndCitationVerifierHandler(input, { dryRun: true }, evalsDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     }
   );

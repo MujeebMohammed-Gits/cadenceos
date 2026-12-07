@@ -16,6 +16,7 @@
     { "path": "./packages/skills-commercial" },
     { "path": "./packages/skills-roadmaps-vsm" },
     { "path": "./packages/skills-agile-delivery" },
-    { "path": "./packages/skills-metrics-reporting" }
+    { "path": "./packages/skills-metrics-reporting" },
+    { "path": "./packages/skills-evals" }
   ]
 }

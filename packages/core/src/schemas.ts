@@ -2235,3 +2235,114 @@ export const DocumentExporterOutputSchema = z.object({
 export type DocumentExporterOutput = z.infer<
   typeof DocumentExporterOutputSchema
 >;
+
+// ============================================================================
+// Module 16 schemas — Agent Evaluation, Guardrails & Self-Audit
+// ============================================================================
+
+export const ArtifactTypeSchema = z.enum([
+  "sow",
+  "user_story",
+  "charter",
+  "steering_report",
+  "other",
+]);
+export type ArtifactType = z.infer<typeof ArtifactTypeSchema>;
+
+export const EvidenceGradeSchema = z.enum(["A", "B", "C", "D", "F"]);
+export type EvidenceGrade = z.infer<typeof EvidenceGradeSchema>;
+
+export const VerificationVerdictSchema = z.enum([
+  "verified",
+  "unverified",
+  "unsupported",
+  "contradicted",
+]);
+export type VerificationVerdict = z.infer<typeof VerificationVerdictSchema>;
+
+export const ArtifactQualityAndComplianceEvaluatorInputSchema = z.object({
+  artifactId: z.string().uuid(),
+  artifactType: ArtifactTypeSchema,
+  content: z.string().min(1),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  complianceFrameworks: z.array(ComplianceFrameworkSchema).optional(),
+  rubricId: z.string().optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+export type ArtifactQualityAndComplianceEvaluatorInput = z.infer<
+  typeof ArtifactQualityAndComplianceEvaluatorInputSchema
+>;
+
+export const CompletenessCheckItemSchema = z.object({
+  id: z.string(),
+  checked: z.boolean(),
+  detail: z.string(),
+});
+export type CompletenessCheckItem = z.infer<typeof CompletenessCheckItemSchema>;
+
+export const ComplianceResultSchema = z.object({
+  framework: ComplianceFrameworkSchema,
+  ruleId: z.string(),
+  passed: z.boolean(),
+  detail: z.string(),
+});
+export type ComplianceResult = z.infer<typeof ComplianceResultSchema>;
+
+export const ArtifactQualityAndComplianceEvaluatorOutputSchema = z.object({
+  evaluationId: z.string().uuid(),
+  artifactId: z.string().uuid(),
+  artifactType: ArtifactTypeSchema,
+  overallScore: z.number().int().min(0).max(100),
+  grade: EvidenceGradeSchema,
+  passed: z.boolean(),
+  completenessChecklist: z.array(CompletenessCheckItemSchema),
+  complianceResults: z.array(ComplianceResultSchema),
+  recommendations: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()),
+});
+export type ArtifactQualityAndComplianceEvaluatorOutput = z.infer<
+  typeof ArtifactQualityAndComplianceEvaluatorOutputSchema
+>;
+
+export const HallucinationAndCitationVerifierInputSchema = z.object({
+  claimText: z.string().min(1),
+  sourceOutputs: z.array(z.record(z.string(), z.unknown())).default([]),
+  entities: z
+    .array(z.enum(["financial_figure", "ticket_id", "date", "citation"]))
+    .optional(),
+  sector: SectorSchema.optional(),
+  methodologies: z.array(MethodologySchema).optional(),
+  workspaceId: WorkspaceIdSchema,
+  dryRun: z.boolean().default(true),
+  confirmationToken: z.string().optional(),
+  idempotencyKey: z.string().optional(),
+});
+export type HallucinationAndCitationVerifierInput = z.infer<
+  typeof HallucinationAndCitationVerifierInputSchema
+>;
+
+export const FlaggedClaimSchema = z.object({
+  claim: z.string(),
+  status: VerificationVerdictSchema,
+  reason: z.string(),
+  sourceMatch: z.string().optional(),
+});
+export type FlaggedClaim = z.infer<typeof FlaggedClaimSchema>;
+
+export const HallucinationAndCitationVerifierOutputSchema = z.object({
+  verificationId: z.string().uuid(),
+  claimText: z.string(),
+  overallVerdict: VerificationVerdictSchema,
+  citationFidelity: z.number().min(0).max(1),
+  unsupportedCount: z.number().int().nonnegative(),
+  flaggedClaims: z.array(FlaggedClaimSchema),
+  recommendations: z.array(z.string()),
+  terminology: z.record(z.string(), z.string()),
+});
+export type HallucinationAndCitationVerifierOutput = z.infer<
+  typeof HallucinationAndCitationVerifierOutputSchema
+>;

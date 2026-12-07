@@ -1,0 +1,77 @@
+# CadenceOS — local development stack.
+#   docker compose up -d
+#
+# Services:
+#   cadenceos   — Streamable HTTP MCP server (:3000)
+#   postgres    — PostgreSQL 16 + pgvector (for RAG / pg-vector-store)
+#   redis       — Redis 7 (caching / sessions)
+#
+# CadenceOS itself is zero-dependency at runtime (local JSON vector store);
+# Postgres/Redis are provided for production deployments that opt into
+# pg-vector-store or distributed caching.
+version: "3.8"
+
+services:
+  cadenceos:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: cadenceos/mcp-server:0.1.0
+    container_name: cadenceos
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - TRANSPORT=streamable-http
+      - DATABASE_URL=postgres://cadenceos:cadenceos@postgres:5432/cadenceos
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2024-11-05',capabilities:{}}})}).then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: cadenceos-postgres
+    environment:
+      - POSTGRES_USER=cadenceos
+      - POSTGRES_PASSWORD=cadenceos
+      - POSTGRES_DB=cadenceos
+    ports:
+      - "5432:5432"
+    volumes:
+      - cadenceos-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cadenceos -d cadenceos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: cadenceos-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - cadenceos-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  cadenceos-postgres-data:
+  cadenceos-redis-data:

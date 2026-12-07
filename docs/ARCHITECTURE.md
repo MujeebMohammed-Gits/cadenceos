@@ -1,0 +1,97 @@
+# CadenceOS Architecture
+
+## Overview
+
+CadenceOS is a TypeScript monorepo (npm workspaces) exposing an MCP server over
+`stdio` (CLI mode) and `Streamable HTTP` (enterprise mode). It implements 100
+tools across 16 delivery modules, each following a shared HITL + AuditLogger +
+DeliveryProfile contract.
+
+## Monorepo layout
+
+```
+packages/
+  core                      # @cadence-os/mcp-core — Zod schemas, DeliveryProfile engine
+  server                    # @cadence-os/mcp-server — stdio + streamable-http transports
+  rag                       # @cadence-os/mcp-rag — JsonVectorStore, HashEmbedder, HybridRetriever
+  exporters                 # @cadence-os/mcp-exporters — diagram + document exporters
+  skills-commercial         # Modules 1–3
+  skills-roadmaps-vsm       # Modules 4–5
+  skills-agile-delivery     # Modules 6–10
+  skills-metrics-reporting  # Modules 11–13
+  skills-evals              # Module 16 (Phase 9)
+  skills                    # Portable Skill SOPs (SKILL.md per module)
+  cli                       # @cadence-os/mcp-cli — `npx @cadence-os/mcp init`
+  observability / adapters / harness
+evals/
+  tier1-deterministic/      # PERT, EVM, CPM, Little's Law, Monte Carlo, DORA
+  tier2-rag/                # Precision@K, Recall@K, MRR, tenant isolation, citation fidelity
+  tier3-trajectory/         # HITL adherence, replay rejection, chained tool delegation
+  tier4-rubric/             # Deterministic + LLM-as-a-Judge rubric scoring
+docker/                     # Dockerfile, docker-compose.yml
+k8s/cadenceos/              # Namespace, ConfigMap, Secret, Deployment, Service, HPA
+```
+
+## Transport modes
+
+- **stdio** (`packages/server/src/transports/stdio.ts`) — CLI/local mode.
+  Registers all 100 tools + `cadenceos_capabilities`.
+- **Streamable HTTP** (`packages/server/src/transports/streamable-http.ts`)
+  — enterprise mode. Registers Module 16 tools + `cadenceos_capabilities`
+  (extended to cover all tools at runtime).
+
+Both transports share the `AuditLogger` and `CLI_ACTOR = "cli-local"`.
+
+## HITL guard (HitlEnforcer)
+
+Every mutating tool is wrapped in `HitlEnforcer.enforce(guard)`:
+
+1. `dryRun: true` (default) → issues a single-use `confirmationToken` and
+   `idempotencyKey` (both `crypto.randomUUID()`), stores them in-memory, returns
+   a preview. Nothing is committed.
+2. `dryRun: false` → requires both a valid pending token and an unconsumed key;
+   consumes (deletes) them on success. Replay of either throws
+   `"fresh confirmation token required"` / `"fresh idempotency key required"`.
+
+This guarantees single-use confirmation and idempotency for every mutating
+action across all 16 modules.
+
+## AuditLogger
+
+Append-only, immutable log (`packages/server/src/security/audit-log.ts`). Each
+entry hashes `timestamp|actor|tool|inputHash|previousHash` with sha256 and
+chains via `previousHash`. `verifyChain()` walks entries recomputing the chain;
+returns `false` on any tampering. Used on all mutating tools in every module.
+
+## DeliveryProfile
+
+`packages/core/src/delivery-profile.ts` resolves sector/methodology terminology
+and compliance rule packs (GDS 14-point, ISO 27001/9001, SOC 2 Type II,
+WCAG 2.2 AA). Outputs carry a `terminology` map so the same tool speaks
+"Sprint" under scrum, "Stage" under PRINCE2, etc.
+
+## Module ownership
+
+- Module 1 (Commercial): `packages/skills-commercial`
+- Module 2 (Governance): `packages/skills-commercial`
+- Module 3 (Financials): `packages/skills-commercial`
+- Module 4 (Roadmaps): `packages/skills-roadmaps-vsm`
+- Module 5 (VSM): `packages/skills-roadmaps-vsm`
+- Module 6 (Backlog): `packages/skills-agile-delivery`
+- Module 7 (Sprint/PI): `packages/skills-agile-delivery`
+- Module 8 (Execution): `packages/skills-agile-delivery`
+- Module 9 (Quality/Release): `packages/skills-agile-delivery`
+- Module 10 (ITIL): `packages/skills-agile-delivery`
+- Module 11 (Metrics/DORA): `packages/skills-metrics-reporting`
+- Module 12 (Executive): `packages/skills-metrics-reporting`
+- Module 13 (Retro): `packages/skills-metrics-reporting`
+- Module 14 (Exporters): `packages/exporters`
+- Module 15 (RAG): `packages/rag`
+- Module 16 (Eval): `packages/skills-evals` (Phase 9)
+
+## Verification
+
+- `npm run build` — `tsc -b` composite project builds in dependency order
+  (core → skills packages → server → cli).
+- `npm test` — Vitest unit tests across all `packages/*/tests/`.
+- `npm run eval` — 4-tier evals suite under `evals/`.

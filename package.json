@@ -11,6 +11,7 @@
     "build": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval": "vitest run --config vitest.eval.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "init": "node packages/cli/src/init-wizard.js"
@@ -27,7 +28,9 @@
     "packages/skills-commercial",
     "packages/skills-roadmaps-vsm",
     "packages/skills-agile-delivery",
-    "packages/skills-metrics-reporting"
+    "packages/skills-metrics-reporting",
+    "packages/skills-evals",
+    "packages/skills"
   ],
   "devDependencies": {
     "typescript": "^5.6.0",
