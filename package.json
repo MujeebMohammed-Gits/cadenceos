@@ -1,59 +1,69 @@
 {
-  "mcpName": "io.github.MujeebMohammed-Gits/cadenceos",
-  "name": "@cadence-os/mcp",
-  "version": "0.1.1",
-  "private": false,
-  "publishConfig": { "access": "public" },
-  "license": "MIT",
-  "files": ["packages/cli/dist", "README.md"],
-  "description": "CadenceOS — AI End-to-End Agile, Product, Program & Service Delivery Management MCP Server & Skill Suite",
-  "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git" },
-  "homepage": "https://github.com",
-  "bugs": { "url": "https://github.com" },
-  "bin": {
-    "cadenceos": "packages/cli/dist/bin.js"
-  },
-  "scripts": {
-    "build": "tsc -b packages/core && tsc -b packages/rag && tsc -b packages/exporters && tsc -b packages/skills-commercial && tsc -b packages/skills-roadmaps-vsm && tsc -b packages/skills-agile-delivery && tsc -b packages/skills-metrics-reporting && tsc -b packages/skills-evals && tsc -b packages/server && tsc -b packages/harness && tsc -b packages/adapters && tsc -b packages/observability && tsc -b packages/cli",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "eval": "vitest run --config vitest.eval.mjs",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "init": "node packages/cli/src/init-wizard.js",
-    "publish:packages": "npm publish --workspace=@cadence-os/mcp-core && npm publish --workspace=@cadence-os/mcp-observability && npm publish --workspace=@cadence-os/mcp-harness && npm publish --workspace=@cadence-os/mcp-adapters && npm publish --workspace=@cadence-os/mcp-rag && npm publish --workspace=@cadence-os/mcp-exporters && npm publish --workspace=@cadence-os/mcp-skills-commercial && npm publish --workspace=@cadence-os/mcp-skills-roadmaps-vsm && npm publish --workspace=@cadence-os/mcp-skills-agile-delivery && npm publish --workspace=@cadence-os/mcp-skills-metrics-reporting && npm publish --workspace=@cadence-os/mcp-skills-evals && npm publish --workspace=@cadence-os/mcp-skills && npm publish --workspace=@cadence-os/mcp-server && npm publish --workspace=@cadence-os/mcp-cli && npm publish"
-  },
-  "workspaces": [
-    "packages/core",
-    "packages/server",
-    "packages/harness",
-    "packages/adapters",
-    "packages/cli",
-    "packages/observability",
-    "packages/rag",
-    "packages/exporters",
-    "packages/skills-commercial",
-    "packages/skills-roadmaps-vsm",
-    "packages/skills-agile-delivery",
-    "packages/skills-metrics-reporting",
-    "packages/skills-evals",
-    "packages/skills"
-  ],
-  "dependencies": {
-    "@cadence-os/mcp-cli": "0.1.0",
-    "@cadence-os/mcp-server": "0.1.0",
-    "@cadence-os/mcp-core": "0.1.0"
-  },
-  "devDependencies": {
-    "typescript": "^5.6.0",
-    "vitest": "^2.0.0",
-    "eslint": "^8.57.0",
-    "prettier": "^3.2.0",
-    "@types/node": "^22.0.0"
-  },
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "packageManager": "npm@12.0.2"
+    "mcpName":  "io.github.MujeebMohammed-Gits/cadenceos",
+    "name":  "@cadence-os/mcp",
+    "version":  "0.1.2",
+    "private":  false,
+    "publishConfig":  {
+                          "access":  "public"
+                      },
+    "license":  "MIT",
+    "files":  [
+                  "packages/cli/dist",
+                  "README.md"
+              ],
+    "description":  "CadenceOS â€” AI End-to-End Agile, Product, Program \u0026 Service Delivery Management MCP Server \u0026 Skill Suite",
+    "type":  "module",
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/MujeebMohammed-Gits/cadenceos.git"
+                   },
+    "homepage":  "https://github.com",
+    "bugs":  {
+                 "url":  "https://github.com"
+             },
+    "bin":  {
+                "cadenceos":  "packages/cli/dist/bin.js"
+            },
+    "scripts":  {
+                    "build":  "tsc -b packages/core \u0026\u0026 tsc -b packages/rag \u0026\u0026 tsc -b packages/exporters \u0026\u0026 tsc -b packages/skills-commercial \u0026\u0026 tsc -b packages/skills-roadmaps-vsm \u0026\u0026 tsc -b packages/skills-agile-delivery \u0026\u0026 tsc -b packages/skills-metrics-reporting \u0026\u0026 tsc -b packages/skills-evals \u0026\u0026 tsc -b packages/server \u0026\u0026 tsc -b packages/harness \u0026\u0026 tsc -b packages/adapters \u0026\u0026 tsc -b packages/observability \u0026\u0026 tsc -b packages/cli",
+                    "test":  "vitest run",
+                    "test:watch":  "vitest",
+                    "eval":  "vitest run --config vitest.eval.mjs",
+                    "lint":  "eslint .",
+                    "format":  "prettier --write .",
+                    "init":  "node packages/cli/src/init-wizard.js",
+                    "publish:packages":  "npm publish --workspace=@cadence-os/mcp-core \u0026\u0026 npm publish --workspace=@cadence-os/mcp-observability \u0026\u0026 npm publish --workspace=@cadence-os/mcp-harness \u0026\u0026 npm publish --workspace=@cadence-os/mcp-adapters \u0026\u0026 npm publish --workspace=@cadence-os/mcp-rag \u0026\u0026 npm publish --workspace=@cadence-os/mcp-exporters \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills-commercial \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills-roadmaps-vsm \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills-agile-delivery \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills-metrics-reporting \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills-evals \u0026\u0026 npm publish --workspace=@cadence-os/mcp-skills \u0026\u0026 npm publish --workspace=@cadence-os/mcp-server \u0026\u0026 npm publish --workspace=@cadence-os/mcp-cli \u0026\u0026 npm publish"
+                },
+    "workspaces":  [
+                       "packages/core",
+                       "packages/server",
+                       "packages/harness",
+                       "packages/adapters",
+                       "packages/cli",
+                       "packages/observability",
+                       "packages/rag",
+                       "packages/exporters",
+                       "packages/skills-commercial",
+                       "packages/skills-roadmaps-vsm",
+                       "packages/skills-agile-delivery",
+                       "packages/skills-metrics-reporting",
+                       "packages/skills-evals",
+                       "packages/skills"
+                   ],
+    "dependencies":  {
+                         "@cadence-os/mcp-cli":  "0.1.0",
+                         "@cadence-os/mcp-server":  "0.1.1",
+                         "@cadence-os/mcp-core":  "0.1.0"
+                     },
+    "devDependencies":  {
+                            "typescript":  "^5.6.0",
+                            "vitest":  "^2.0.0",
+                            "eslint":  "^8.57.0",
+                            "prettier":  "^3.2.0",
+                            "@types/node":  "^22.0.0"
+                        },
+    "engines":  {
+                    "node":  "\u003e=22.0.0"
+                },
+    "packageManager":  "npm@12.0.2"
 }
