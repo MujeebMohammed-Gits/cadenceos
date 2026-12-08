@@ -229,31 +229,6 @@ The full catalog below lists every MCP tool exactly as registered in `packages/s
 </details>
 
 <details>
-<summary>Module 15 — Knowledge Base & RAG (3 tools)</summary>
-
-**`knowledge_base_ingestor`** — Ingests delivery knowledge documents into the RAG index with citation preservation (HITL dry_run).
-> Example: ingest a past SOW and its compliance review so later queries can cite it by source.
-
-**`precedent_and_clause_retriever`** — Retrieves precedents and clauses via hybrid BM25+vector search with citations.
-> Example: find the "termination for convenience" clause across previous SOWs with source citations.
-
-**`project_memory_manager`** — Stores cross-sprint project memory decisions with recency-weighted retrieval (HITL dry_run).
-> Example: record a key architecture decision and retrieve it again next sprint with recency weighting.
-
-</details>
-
-<details>
-<summary>Module 14 — Document Exporters & Diagrams (2 tools)</summary>
-
-**`diagram_and_whiteboard_generator`** — Transforms roadmaps, VSM, WBS, SAFe PI boards and workflows into Miro / Mural / Lucidchart / Draw.io / Mermaid / PlantUML artifacts.
-> Example: generate a Draw.io value-stream map from the current backlog flow.
-
-**`document_exporter`** — Exports delivery documents (.docx, .xlsx, .pdf, markdown, json, csv) with HITL dry_run and audit logging.
-> Example: export the EVM pack to `.xlsx` after confirming with `dryRun: false`.
-
-</details>
-
-<details>
 <summary>Module 1 — Commercial, Bidding & Pre-Sales (5 tools)</summary>
 
 **`rfp_tender_deconstructor`** — Extracts mandatory/desirable requirements, evaluation criteria, deadlines and compliance risk flags from RFP text (HITL dry_run).
@@ -445,6 +420,31 @@ The full catalog below lists every MCP tool exactly as registered in `packages/s
 </details>
 
 <details>
+<summary>Module 14 — Document Exporters & Diagrams (2 tools)</summary>
+
+**`diagram_and_whiteboard_generator`** — Transforms roadmaps, VSM, WBS, SAFe PI boards and workflows into Miro / Mural / Lucidchart / Draw.io / Mermaid / PlantUML artifacts.
+> Example: generate a Draw.io value-stream map from the current backlog flow.
+
+**`document_exporter`** — Exports delivery documents (.docx, .xlsx, .pdf, markdown, json, csv) with HITL dry_run and audit logging.
+> Example: export the EVM pack to `.xlsx` after confirming with `dryRun: false`.
+
+</details>
+
+<details>
+<summary>Module 15 — Knowledge Base & RAG (3 tools)</summary>
+
+**`knowledge_base_ingestor`** — Ingests delivery knowledge documents into the RAG index with citation preservation (HITL dry_run).
+> Example: ingest a past SOW and its compliance review so later queries can cite it by source.
+
+**`precedent_and_clause_retriever`** — Retrieves precedents and clauses via hybrid BM25+vector search with citations.
+> Example: find the "termination for convenience" clause across previous SOWs with source citations.
+
+**`project_memory_manager`** — Stores cross-sprint project memory decisions with recency-weighted retrieval (HITL dry_run).
+> Example: record a key architecture decision and retrieve it again next sprint with recency weighting.
+
+</details>
+
+<details>
 <summary>Module 16 — Agent Evaluation, Guardrails & Self-Audit (2 tools)</summary>
 
 **`artifact_quality_and_compliance_evaluator`** — Grades generated SOWs, stories, charters, and steering reports against sector rubrics, GDS 14-point / ISO / SOC2 standards, and completeness checklists (HITL dry_run).
@@ -529,21 +529,7 @@ flowchart TD
     Skills --> Integrations
 ```
 
-## Real Example Prompts
 
-Copy and paste these into your MCP-connected host:
-
-### UK GDS 14-Point Service Standard Audit
-
-> "Run a GDS 14-point service standard audit on my delivery using `governance_and_compliance_auditor` with sector `public_gds`. Check compliance against `gds_14_point`, `iso_27001`, and `wcag_2_2_aa`, then produce a remediation roadmap with `raid_and_decision_log_manager` for any non-compliant criteria."
-
-### PERT WBS + Earned Value (EVM) + SOW `.docx`/`.xlsx` Export
-
-> "Build a PERT WBS with three-point effort estimates using `wbs_and_effort_estimator`, run full Earned Value Management (CV/SV/CPI/SPI/EAC/ETC/VAC/TCPI) with `budget_and_evm_controller`, generate a sector-tailored SOW with `sow_and_contract_generator`, then export the results to `.docx` and `.xlsx` via `document_exporter`."
-
-### 10,000-Trial Monte Carlo Delivery Forecast + Draw.io Value Stream Map
-
-> "Run a seeded 10,000-trial Monte Carlo delivery forecast with `monte_carlo_delivery_forecaster` for our current backlog, compute flow metrics with `flow_metrics_engine`, generate a Draw.io value stream map with `diagram_and_whiteboard_generator`, and compile a board-ready steering report with `executive_steering_report_generator`."
 
 ## Sector & methodology guide
 
