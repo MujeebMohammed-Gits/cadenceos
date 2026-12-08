@@ -10,6 +10,7 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-green)](https://nodejs.org)
 [![MCP Protocol](https://img.shields.io/badge/MCP-1.0-blue)](https://modelcontextprotocol.io)
+[![CadenceOS MCP server – quality and maintenance score on Glama](https://glama.ai)](https://glama.ai)
 
 </div>
 
