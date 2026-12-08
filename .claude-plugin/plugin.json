@@ -1,0 +1,19 @@
+{
+  "name": "cadenceos",
+  "version": "0.1.0",
+  "description": "Agent-native Delivery Operating System for MCP: 50 tools across 16 modules (RFP/SOW, UK GDS & PRINCE2/ISO/SOC2 governance, EVM financials, CPM roadmaps, VSM, Monte Carlo forecasting, DORA, and .docx/.xlsx/.pdf/Draw.io exports).",
+  "author": {
+    "name": "Mujeeb Mohammed",
+    "url": "https://github.com/MujeebMohammed-Gits"
+  },
+  "homepage": "https://github.com/MujeebMohammed-Gits/cadenceos",
+  "repository": "https://github.com/MujeebMohammed-Gits/cadenceos",
+  "license": "MIT",
+  "skills": "./packages/skills/modules",
+  "mcpServers": {
+    "cadenceos": {
+      "command": "npx",
+      "args": ["-y", "@cadence-os/mcp"]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "cadenceos-marketplace",
+  "owner": {
+    "name": "Mujeeb Mohammed",
+    "url": "https://github.com/MujeebMohammed-Gits"
+  },
+  "metadata": {
+    "description": "Official CadenceOS Plugin Marketplace — End-to-End AI Agile, Product, Program & Service Delivery MCP Suite",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "cadenceos",
+      "source": "./",
+      "description": "Agent-native Delivery Operating System for MCP: 50 tools across 16 modules (RFP/SOW, UK GDS & PRINCE2/ISO/SOC2 governance, EVM financials, CPM roadmaps, VSM, Monte Carlo forecasting, DORA, and .docx/.xlsx/.pdf/Draw.io exports).",
+      "version": "0.1.0",
+      "author": {
+        "name": "Mujeeb Mohammed",
+        "url": "https://github.com/MujeebMohammed-Gits"
+      },
+      "homepage": "https://github.com/MujeebMohammed-Gits/cadenceos",
+      "repository": "https://github.com/MujeebMohammed-Gits/cadenceos",
+      "license": "MIT",
+      "keywords": ["mcp", "agile", "scrum", "safe", "prince2", "gds", "program-management", "evm", "vsm", "dora"]
+    }
+  ]
+}

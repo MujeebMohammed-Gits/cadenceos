@@ -1,0 +1,19 @@
+{
+  "name": "io.github.MujeebMohammed-Gits/cadenceos",
+  "description": "Agent-native Delivery Operating System for MCP: 50 deterministic tools across 16 delivery modules.",
+  "repository": {
+    "url": "https://github.com/MujeebMohammed-Gits/cadenceos",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@cadence-os/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

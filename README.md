@@ -49,6 +49,15 @@ This writes native skill/rule bundles for your host:
 - **Antigravity**: `.agent/skills/cadenceos/skill.json`
 - **MCP config**: `claude_desktop_config.json`, `.mcp.json`
 
+### 🔌 One-click install via Claude Marketplace
+
+Add CadenceOS directly from Claude's plugin marketplace — no install required:
+
+1. Open Claude → **Customize** → **Add marketplace**.
+2. Paste `MujeebMohammed-Gits/cadenceos` into the marketplace field and confirm.
+3. Claude discovers `./packages/skills/modules` (all 16 `SKILL.md` files) and registers the `cadenceos` MCP server via `npx -y @cadence-os/mcp`.
+4. Start using any of the 50 tools immediately.
+
 ### 2. Run the server
 
 **Stdio (CLI mode)** — for Claude Code, Codex, Antigravity:
