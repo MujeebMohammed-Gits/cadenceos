@@ -10,7 +10,7 @@
     {
       "registryType": "npm",
       "identifier": "@cadence-os/mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       }
