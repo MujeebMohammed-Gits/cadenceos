@@ -1,4 +1,3 @@
-# CadenceOS
 
 <div align="center">
 
