@@ -12,9 +12,11 @@
       "@cadence-os/mcp-skills-roadmaps-vsm": ["../skills-roadmaps-vsm/dist/index.d.ts"],
     "@cadence-os/mcp-skills-agile-delivery": ["../skills-agile-delivery/dist/index.d.ts"],
     "@cadence-os/mcp-skills-metrics-reporting": ["../skills-metrics-reporting/dist/index.d.ts"],
-    "@cadence-os/mcp-skills-evals": ["../skills-evals/dist/index.d.ts"]
+    "@cadence-os/mcp-skills-evals": ["../skills-evals/dist/index.d.ts"],
+    "@cadence-os/mcp-adapters": ["../adapters/dist/index.d.ts"]
     }
   },
+  "references": [{ "path": "../adapters" }],
   "include": ["src/**/*"],
   "exclude": ["tests/**/*", "dist/**/*", "node_modules"]
 }
