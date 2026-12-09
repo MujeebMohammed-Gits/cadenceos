@@ -8,6 +8,7 @@ FROM node:22-slim AS deps
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
+COPY packages ./packages
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # ---------------- Stage 2: build ----------------
@@ -15,6 +16,7 @@ FROM node:22-slim AS build
 WORKDIR /app
 ENV NODE_ENV=development
 COPY package.json package-lock.json ./
+COPY packages ./packages
 RUN npm ci
 COPY . .
 RUN npm run build
