@@ -1,7 +1,7 @@
 {
     "mcpName":  "io.github.MujeebMohammed-Gits/cadenceos",
     "name":  "@cadence-os/mcp",
-    "version":  "0.1.2",
+    "version":  "0.2.0",
     "private":  false,
     "publishConfig":  {
                           "access":  "public"
@@ -11,7 +11,7 @@
                   "packages/cli/dist",
                   "README.md"
               ],
-    "description":  "CadenceOS â€” AI End-to-End Agile, Product, Program \u0026 Service Delivery Management MCP Server \u0026 Skill Suite",
+    "description":  "CadenceOS Ã¢â‚¬â€ AI End-to-End Agile, Product, Program \u0026 Service Delivery Management MCP Server \u0026 Skill Suite",
     "type":  "module",
     "repository":  {
                        "type":  "git",
@@ -52,7 +52,7 @@
                    ],
     "dependencies":  {
                          "@cadence-os/mcp-cli":  "0.1.0",
-                         "@cadence-os/mcp-server":  "0.1.1",
+                         "@cadence-os/mcp-server":  "0.2.0",
                          "@cadence-os/mcp-core":  "0.1.0"
                      },
     "devDependencies":  {
