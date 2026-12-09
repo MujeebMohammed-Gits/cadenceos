@@ -1,6 +1,8 @@
 
 <div align="center">
 
+<img src="./assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" width="240" />
+
 # CadenceOS
 
 **The Open, Agent-Native Delivery Operating System for MCP**
@@ -26,7 +28,7 @@ CadenceOS is distributed across the world's major MCP and AI agent directories. 
 | **Glama Directory** | `cadenceos` | [glama.ai](https://glama.ai) |
 | **GitHub Releases (`v1.0.0`)** | `cadenceos` | [releases/tag/v1.0.0](https://github.com/MujeebMohammed-Gits/cadenceos/releases/tag/v1.0.0) |
 
-CadenceOS is a Model Context Protocol (MCP) server that exposes **50 tools across 16 delivery modules** — commercial/bidding, governance/compliance, financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails.
+CadenceOS is a Model Context Protocol (MCP) server that exposes **54 deterministic tools across 16 delivery modules** — commercial/bidding, governance/compliance, financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails — plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors.
 
 Every tool shares a single contract:
 
@@ -58,7 +60,7 @@ Add CadenceOS directly from Claude's plugin marketplace — no install required:
 1. Open Claude → **Customize** → **Add marketplace**.
 2. Paste `MujeebMohammed-Gits/cadenceos` into the marketplace field and confirm.
 3. Claude discovers `./packages/skills/modules` (all 16 `SKILL.md` files) and registers the `cadenceos` MCP server via `npx -y @cadence-os/mcp`.
-4. Start using any of the 50 tools immediately.
+4. Start using any of the 54 tools immediately.
 
 ### 2. Run the server
 
@@ -216,7 +218,7 @@ Flow: capacity → story decomposition → BDD/AC → DoD release gate.
 
 ---
 
-## 🛠️ Complete 50-Tool Reference Catalog
+## 🛠️ Complete 54-Tool Reference Catalog
 
 The full catalog below lists every MCP tool exactly as registered in `packages/server/src/transports/stdio.ts`, grouped by Module 1–16 plus the core diagnostic. Each entry shows the exact tool ID, what it does, and a concise invocation example.
 
@@ -455,7 +457,7 @@ The full catalog below lists every MCP tool exactly as registered in `packages/s
 
 </details>
 
-Total: **50 tools** exposed via `stdio` and `Streamable HTTP` (49 domain tools across 16 modules + 1 core diagnostic tool `cadenceos_capabilities`).
+Total: **54 deterministic tools** exposed via `stdio` and `Streamable HTTP` (50 delivery tools across 16 modules + 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors).
 
 ---
 
