@@ -920,6 +920,12 @@ export async function createStdioServer() {
     }
   );
 
+  // Keep stdin flowing so Node.js 24 does not exit the event loop before
+  // mcp-proxy (or any non-TTY stdin source) sends the MCP initialize message.
+  // Without this, stdin starts paused and the process can exit with code 1
+  // before the handshake completes.
+  process.stdin.resume();
+
   const transport = new StdioServerTransport();
   await server.connect(transport);
   return { server, transport };
