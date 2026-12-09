@@ -61,9 +61,7 @@ async function main(): Promise<void> {
       console.error("[cadenceos] stdio server ready on stdin/stdout");
     }
   } catch (err) {
-    console.error(
-      `[cadenceos] startup failed: ${err instanceof Error ? err.message : String(err)}`
-    );
+    console.error('[cadenceos] fatal startup error:', err);
     process.exit(1);
   }
 }
