@@ -572,6 +572,27 @@ audit:
 
 See `packages/skills/modules/module-XX-*/SKILL.md` for per-module input/output shapes and worked examples.
 
+## Environment Variables — Tracker Adapters
+
+Copy `.env.example` to `.env` and fill in real values. CadenceOS instantiates an adapter only when its credentials are present; with no credentials set, `MockSandbox` is used so local dry-runs always work.
+
+| Variable | Adapter | Required | Description |
+|----------|---------|----------|-------------|
+| `JIRA_BASE_URL` | Jira | Yes | Base URL, e.g. `https://{site}.atlassian.net/rest/api/3` |
+| `JIRA_EMAIL` | Jira | With `JIRA_API_TOKEN` | Atlassian account email for Basic auth |
+| `JIRA_API_TOKEN` | Jira | With `JIRA_EMAIL` | Atlassian API token |
+| `JIRA_TOKEN` | Jira | Alternative to email+token | Bearer token |
+| `AZDO_ORG_URL` | Azure DevOps | Yes | `https://dev.azure.com/{org}` |
+| `AZDO_PROJECT` | Azure DevOps | No | Default project (defaults to `default`) |
+| `AZDO_PAT` | Azure DevOps | Yes | Personal access token |
+| `GITHUB_TOKEN` | GitHub | Yes | GitHub personal access token |
+| `GITHUB_OWNER` | GitHub | No | Default owner/org (defaults to `owner`) |
+| `GITHUB_BASE_URL` | GitHub | No | GitHub Enterprise base URL (defaults to `https://api.github.com`) |
+| `ASANA_TOKEN` | Asana | Yes | Asana personal access token |
+| `ASANA_WORKSPACE_GID` | Asana | No | Default workspace GID |
+| `ASANA_BASE_URL` | Asana | No | Base URL (defaults to `https://app.asana.com/api/1.0`) |
+| `CADENCEOS_CUSTOM_CONNECTORS` | Custom | No | Comma-separated paths to ConnectorSpec JSON files |
+
 ## Docker & cloud deployment
 
 - `docker/Dockerfile` — multi-stage Node 22 slim image, non-root user, healthcheck, Streamable HTTP on `:3000`.

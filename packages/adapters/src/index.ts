@@ -1,6 +1,18 @@
 // @cadence-os/mcp-adapters — public API
 export { MockSandboxProvider } from "./mock-sandbox.js";
-export { ConnectorRegistry } from "./connector-framework.js";
+export {
+  ConnectorRegistry,
+  HttpCustomConnectorClient,
+  specAuthToAdapterAuth,
+  type ConnectorSpec,
+  ConnectorSpecSchema,
+} from "./connector-framework.js";
+export {
+  createAdaptersFromEnv,
+  listActiveConnectors,
+  type TrackerConnectorInfo,
+  type CreateAdaptersFromEnvOpts,
+} from "./factory.js";
 export {
   AdapterError,
   BaseAdapter,
@@ -13,6 +25,13 @@ export {
   type HitlGuard,
   type MutatingResult,
   type AuditLoggerPort,
+  type WorkTrackerPort,
+  type TrackerQueryInput,
+  type TrackerQueryResult,
+  type TrackerSyncInput,
+  type TrackerSyncResult,
+  type TrackerCommentInput,
+  type TrackerCommentResult,
 } from "./adapter-base.js";
 export type { HitlGuard as HitlGuardFromCore } from "@cadence-os/mcp-core";
 export { JiraAdapter, type JiraConfig, JiraProjectSchema, JiraIssueSchema, JiraCreatedIssueSchema } from "./jira.js";

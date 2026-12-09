@@ -83,7 +83,7 @@ export type MutatingResult<T> =
       dryRun: true;
       confirmationToken: string;
       idempotencyKey: string;
-      preview: { operation: "create" | "update" | "delete"; wouldAffect: unknown };
+      preview: { operation: "create" | "update" | "delete" | "transition"; wouldAffect: unknown };
     }
   | {
       dryRun: false;
@@ -318,4 +318,55 @@ export abstract class BaseAdapter {
       workspaceId: meta.workspaceId,
     });
   }
+}
+
+// ---------------------------------------------------------------------------
+// WorkTrackerPort — unified tracker access port for native + custom connectors
+// ---------------------------------------------------------------------------
+
+export interface TrackerQueryInput {
+  tracker: string;
+  query?: string;     // JQL / WIQL / search term / custom endpoint id
+  maxResults?: number;
+  payload?: Record<string, unknown>;
+}
+
+export interface TrackerQueryResult {
+  tracker: string;
+  items: unknown[];
+  total: number;
+}
+
+export interface TrackerSyncInput {
+  tracker: string;
+  operation: "create" | "update" | "transition" | "delete";
+  itemId?: string;
+  payload: Record<string, unknown>;
+}
+
+export interface TrackerSyncResult {
+  tracker: string;
+  operation: string;
+  itemId?: string;
+  result: unknown;
+}
+
+export interface TrackerCommentInput {
+  tracker: string;
+  itemId: string;
+  comment: string;
+}
+
+export interface TrackerCommentResult {
+  tracker: string;
+  itemId: string;
+  posted: boolean;
+}
+
+export interface WorkTrackerPort {
+  readonly id: string;
+  readonly type: string;
+  queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult>;
+  syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>>;
+  postStatusComment(input: TrackerCommentInput, guard: HitlGuard): Promise<MutatingResult<TrackerCommentResult>>;
 }
