@@ -13,6 +13,8 @@
 [![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-green)](https://nodejs.org)
 [![MCP Protocol](https://img.shields.io/badge/MCP-1.0-blue)](https://modelcontextprotocol.io)
 [![CadenceOS MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/score.svg)](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos)
+[![Cadenceos MCP server](https://mcprush.com/badge/cadenceos-mcp/card.svg)](https://mcprush.com/to/cadenceos-mcp?ref=badge)
+
 
 </div>
 
