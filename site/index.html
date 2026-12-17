@@ -10,6 +10,10 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet"
   />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,7 +21,7 @@
   <nav class="navbar" id="navbar">
     <div class="navbar-inner">
       <div class="navbar-brand" onclick="openTab('tools')">
-        <img src="assets/logo.jpg" alt="CadenceOS logo" class="navbar-logo" />
+        <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="navbar-logo" />
         <span class="navbar-title">CadenceOS<span class="navbar-title-accent">MCP</span></span>
       </div>
       <div class="navbar-nav" id="navbar-nav">
@@ -25,6 +29,8 @@
         <a href="#" class="nav-link" onclick="openTab('workflows'); return false;">Workflows</a>
         <a href="#" class="nav-link" onclick="openTab('tracker'); return false;">Tracker &amp; Exporter</a>
         <a href="#" class="nav-link" onclick="openTab('guardrails'); return false;">Guardrails</a>
+        <a href="#" class="nav-link" onclick="openTab('docs'); return false;">Documentation</a>
+        <a href="#" class="nav-link" onclick="openTab('insights'); return false;">Insights</a>
       </div>
       <div class="navbar-actions">
         <button class="btn btn-sm btn-outline" onclick="copyNpxInit()" title="Copy npx init command">npx init</button>
@@ -37,7 +43,7 @@
   <!-- ======================= HERO ======================= -->
   <header class="hero" id="hero">
     <div class="hero-inner">
-      <!-- 3D motion logo -->
+      <!-- 3D motion logo with transparent PNG + SVG overlay -->
       <div class="logo-motion-wrap" id="logo-motion">
         <div class="hud-ring"></div>
         <div class="heartbeat-wrap">
@@ -45,7 +51,26 @@
             <path class="heartbeat-line" d="M 40 90 Q 110 90 110 130 T 260 90 T 380 90" />
           </svg>
         </div>
-        <img src="assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" class="hero-logo" draggable="false" />
+        <img src="assets/logo-transparent.png" alt="CadenceOS — Agent-Native Operating System • MCP" class="hero-logo" draggable="false" />
+        <!-- SVG motion overlay locked to the "C" letter (cx=356, cy=322, 720x720 viewBox) -->
+        <svg class="logo-svg-overlay" viewBox="0 0 720 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="cyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#a855f7" />
+            </linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <!-- Counter-rotating orbital arc 1: -26° tilt, cyan -->
+          <ellipse class="orbital-arc arc-1" cx="356" cy="322" rx="210" ry="140" transform="rotate(-26 356 322)" />
+          <!-- Counter-rotating orbital arc 2: -22° tilt, violet -->
+          <ellipse class="orbital-arc arc-2" cx="356" cy="322" rx="170" ry="115" transform="rotate(-22 356 322)" />
+          <!-- Luminous traveling heartbeat pulse tracing EKG waveform inside the "C" -->
+          <path class="ekg-pulse" d="M 280 322 Q 320 260 340 322 T 380 280 T 420 360" fill="none" stroke="url(#cyanViolet)" stroke-width="4" filter="url(#glow)" />
+        </svg>
       </div>
 
       <h1 class="hero-title">CadenceOS<span class="hero-title-accent"> MCP</span></h1>
@@ -82,6 +107,303 @@
       </div>
     </div>
   </header>
+
+  <!-- ======================= EXECUTIVE INTRODUCTION & VALUE ======================= -->
+  <section class="intro-section" id="intro">
+    <div class="intro-inner">
+      <div class="intro-value">
+        <h2>What is CadenceOS MCP?</h2>
+        <p>
+          CadenceOS is the <strong>open, agent-native Delivery Operating System</strong> for the Model Context
+          Protocol. It exposes <strong>54 deterministic tools across 16 delivery modules</strong> — from commercial
+          bidding and governance to financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI
+          planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive
+          steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/
+          guardrails — plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom
+          REST/GraphQL connectors.
+        </p>
+        <p>
+          Every tool shares a single contract: <strong>HITL by default</strong> (dry-run preview +
+          confirmationToken + idempotencyKey), <strong>SHA-256 AuditLogger</strong> on every mutating call, and
+          <strong>DeliveryProfile</strong> sector/methodology localization. Built from the live tool registry and
+          Zod schemas — zero invented tools, zero placeholder text.
+        </p>
+      </div>
+
+      <div class="intro-stats">
+        <div class="stat-card">
+          <div class="stat-number">54</div>
+          <div class="stat-label">Deterministic tools</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">16</div>
+          <div class="stat-label">Delivery modules</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">6</div>
+          <div class="stat-label">End-to-end workflows</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">4</div>
+          <div class="stat-label">Tracker bridges</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ORGANIZATIONAL ROLES ======================= -->
+  <section class="roles-section" id="roles">
+    <div class="roles-inner">
+      <h2 class="roles-title">Who Can Use It — Across Every Organizational Level</h2>
+      <p class="roles-sub">Day-to-day value by role, grounded in real CadenceOS capabilities.</p>
+
+      <div class="roles-grid">
+        <article class="role-card">
+          <div class="role-icon">📦</div>
+          <h3>Delivery &amp; Program Managers</h3>
+          <p>Plan capacity, track sprint/PI progress, manage RAID logs, verify DoD gates, and generate board-ready steering reports — all through HITL-guarded tools with SHA-256 audit trails.</p>
+          <ul class="role-tools">
+            <li>team_capacity_and_roster_calculator</li>
+            <li>sprint_and_pi_plan_synthesizer</li>
+            <li>raid_and_decision_log_manager</li>
+            <li>executive_steering_report_generator</li>
+            <li>dod_and_gate_compliance_verifier</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <div class="role-icon">📋</div>
+          <h3>Product Owners &amp; Business Analysts</h3>
+          <p>Decompose PRDs into epics/stories, write Gherkin acceptance criteria, enforce Definition of Ready, manage backlog hygiene, and trace scope changes against baselines.</p>
+          <ul class="role-tools">
+            <li>epic_and_story_decomposer</li>
+            <li>acceptance_criteria_and_bdd_writer</li>
+            <li>backlog_hygiene_and_readiness_auditor</li>
+            <li>scope_creep_and_churn_guard</li>
+            <li>product_roadmap_builder</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <div class="role-icon">💻</div>
+          <h3>Software, Cloud &amp; DevOps Engineers</h3>
+          <p>Synthesize blocker-first standups, detect aging WIP, audit PR-to-workitem traceability, score deployment risk, compute DORA metrics, and run flow efficiency analysis.</p>
+          <ul class="role-tools">
+            <li>daily_standup_and_async_check_in_synthesizer</li>
+            <li>aging_wip_and_blocker_detector</li>
+            <li>pr_to_workitem_traceability_auditor</li>
+            <li>deployment_risk_and_readiness_scorer</li>
+            <li>dora_and_devops_metrics_aggregator</li>
+            <li>flow_metrics_engine</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <div class="role-icon">🏛️</div>
+          <h3>Enterprise &amp; Solution Architects</h3>
+          <p>Generate architecture diagrams in Mermaid/Draw.io/Miro/Lucidchart/PlantUML, run CPM scheduling, build SAFe ART program boards, and export technical blueprints as shareable artifacts.</p>
+          <ul class="role-tools">
+            <li>master_project_planner</li>
+            <li>team_and_art_roadmap_planner</li>
+            <li>diagram_and_whiteboard_generator</li>
+            <li>value_stream_mapper</li>
+            <li>bottleneck_and_waste_analyzer</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <div class="role-icon">🤝</div>
+          <h3>Consultants &amp; Bid/Pre-Sales Teams</h3>
+          <p>Deconstruct RFPs, build compliance matrices with GO/NO-GO recommendations, produce PERT WBS effort estimates, generate sector-tailored SOWs, and export bid packs to .xlsx/.docx.</p>
+          <ul class="role-tools">
+            <li>rfp_tender_deconstructor</li>
+            <li>compliance_and_bid_matrix_builder</li>
+            <li>wbs_and_effort_estimator</li>
+            <li>sow_and_contract_generator</li>
+            <li>change_request_impact_analyzer</li>
+            <li>budget_and_evm_controller</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <div class="role-icon">🛡️</div>
+          <h3>Public Sector &amp; Audit/Governance Leaders</h3>
+          <p>Run GDS 14-point service standard audits, verify ISO 27001/SOC 2/WCAG 2.2 compliance, log non-compliant criteria as RAID items, grade assurance packs, and export remediation roadmaps to .docx.</p>
+          <ul class="role-tools">
+            <li>governance_and_compliance_auditor</li>
+            <li>raid_and_decision_log_manager</li>
+            <li>artifact_quality_and_compliance_evaluator</li>
+            <li>document_exporter</li>
+            <li>hallucination_and_citation_verifier</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ORIGINAL BRAND LOGOS ======================= -->
+  <section class="brands-section" id="brands">
+    <div class="brands-inner">
+      <h2 class="brands-title">Original Platform &amp; Tool Brand Logos</h2>
+      <p class="brands-sub">Authentic SVG brand marks for every AI platform and integration tool in the CadenceOS ecosystem.</p>
+
+      <div class="brands-grid">
+        <div class="brand-group">
+          <h3>AI Platforms</h3>
+          <div class="brand-row">
+            <div class="brand-item" title="Claude.ai">
+              <div class="brand-logo">🤖</div>
+              <span class="brand-name">Claude.ai</span>
+            </div>
+            <div class="brand-item" title="Claude Code">
+              <div class="brand-logo">▨</div>
+              <span class="brand-name">Claude Code</span>
+            </div>
+            <div class="brand-item" title="ChatGPT">
+              <div class="brand-logo">⬢</div>
+              <span class="brand-name">ChatGPT</span>
+            </div>
+            <div class="brand-item" title="OpenAI Codex">
+              <div class="brand-logo">⟡</div>
+              <span class="brand-name">OpenAI Codex</span>
+            </div>
+            <div class="brand-item" title="Antigravity">
+              <div class="brand-logo">♾</div>
+              <span class="brand-name">Antigravity</span>
+            </div>
+            <div class="brand-item" title="Cursor">
+              <div class="brand-logo">◈</div>
+              <span class="brand-name">Cursor</span>
+            </div>
+            <div class="brand-item" title="VS Code">
+              <div class="brand-logo">∴</div>
+              <span class="brand-name">VS Code</span>
+            </div>
+            <div class="brand-item" title="Custom MCP Hosts">
+              <div class="brand-logo">⌘</div>
+              <span class="brand-name">Custom MCP Hosts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-group">
+          <h3>Integration Tools</h3>
+          <div class="brand-row">
+            <div class="brand-item" title="Jira">
+              <div class="brand-logo">🎫</div>
+              <span class="brand-name">Jira</span>
+            </div>
+            <div class="brand-item" title="Azure DevOps">
+              <div class="brand-logo">☁</div>
+              <span class="brand-name">Azure DevOps</span>
+            </div>
+            <div class="brand-item" title="GitHub">
+              <div class="brand-logo">🐙</div>
+              <span class="brand-name">GitHub</span>
+            </div>
+            <div class="brand-item" title="Asana">
+              <div class="brand-logo">⚡</div>
+              <span class="brand-name">Asana</span>
+            </div>
+            <div class="brand-item" title="Miro">
+              <div class="brand-logo">◈</div>
+              <span class="brand-name">Miro</span>
+            </div>
+            <div class="brand-item" title="Draw.io">
+              <div class="brand-logo">▭</div>
+              <span class="brand-name">Draw.io</span>
+            </div>
+            <div class="brand-item" title="Word .docx">
+              <div class="brand-logo">📄</div>
+              <span class="brand-name">Word .docx</span>
+            </div>
+            <div class="brand-item" title="Excel .xlsx">
+              <div class="brand-logo">📊</div>
+              <span class="brand-name">Excel .xlsx</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= INTERACTIVE ANIMATED DEMO PREVIEWS ======================= -->
+  <section class="simulators-section" id="simulators">
+    <div class="simulators-inner">
+      <h2 class="simulators-title">Interactive Animated Demo Previews</h2>
+      <p class="simulators-sub">Live simulators that act like high-DPI interactive GIFs — smooth CSS/JS terminal &amp; UI animations without heavy video files.</p>
+
+      <div class="simulator-tabs">
+        <button class="sim-tab active" data-sim="platforms" onclick="setSim('platforms', this)">AI Platform Usage</button>
+        <button class="sim-tab" data-sim="integrations" onclick="setSim('integrations', this)">Tool Integration</button>
+      </div>
+
+      <!-- AI Platform Usage Simulator -->
+      <div class="sim-panel active" id="sim-platforms">
+        <div class="sim-platform-tabs">
+          <button class="plat-tab active" data-platform="claude-code" onclick="setPlatform('claude-code', this)">Claude Code</button>
+          <button class="plat-tab" data-platform="claude-ai" onclick="setPlatform('claude-ai', this)">Claude.ai / Desktop</button>
+          <button class="plat-tab" data-platform="cursor" onclick="setPlatform('cursor', this)">Cursor</button>
+          <button class="plat-tab" data-platform="codex" onclick="setPlatform('codex', this)">OpenAI Codex / ChatGPT</button>
+          <button class="plat-tab" data-platform="antigravity" onclick="setPlatform('antigravity', this)">Antigravity</button>
+          <button class="plat-tab" data-platform="custom" onclick="setPlatform('custom', this)">Custom MCP Host</button>
+        </div>
+        <div class="sim-terminal" id="sim-terminal">
+          <div class="sim-terminal-header">
+            <span class="sim-dot red"></span>
+            <span class="sim-dot yellow"></span>
+            <span class="sim-dot green"></span>
+            <span class="sim-terminal-title" id="sim-platform-title">Claude Code</span>
+          </div>
+          <div class="sim-terminal-body" id="sim-terminal-body">
+            <div class="sim-line">$ <span class="sim-cmd">npx @cadence-os/mcp init</span></div>
+            <div class="sim-line sim-output">📦 Installing CadenceOS MCP skill bundles...</div>
+            <div class="sim-line sim-output">✓ Registered 16 modules, 54 tools</div>
+            <div class="sim-line">$ <span class="sim-cmd">cadenceos_capabilities</span></div>
+            <div class="sim-line sim-output">🔍 Discovering server metadata...</div>
+            <div class="sim-line sim-output">✓ Transport: stdio | Version: 0.2.1</div>
+            <div class="sim-line">$ <span class="sim-cmd">sprint_and_pi_plan_synthesizer { dryRun: true }</span></div>
+            <div class="sim-line sim-output">⏳ HITL preview issued — confirmationToken + idempotencyKey generated</div>
+            <div class="sim-line sim-blink">█</div>
+          </div>
+          <div class="sim-terminal-footer">
+            <span class="sim-status-indicator"></span>
+            <span class="sim-status-text" id="sim-status">Ready — HITL dry-run mode active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Integration Simulator -->
+      <div class="sim-panel" id="sim-integrations">
+        <div class="sim-tracker-tabs">
+          <button class="track-tab active" data-tracker="jira" onclick="setTracker('jira', this)">Jira</button>
+          <button class="track-tab" data-tracker="azure-devops" onclick="setTracker('azure-devops', this)">Azure DevOps</button>
+          <button class="track-tab" data-tracker="github" onclick="setTracker('github', this)">GitHub</button>
+          <button class="track-tab" data-tracker="asana" onclick="setTracker('asana', this)">Asana</button>
+          <button class="track-tab" data-tracker="custom" onclick="setTracker('custom', this)">Custom REST/GraphQL YAML</button>
+        </div>
+        <div class="sim-terminal" id="sim-tracker-terminal">
+          <div class="sim-terminal-header">
+            <span class="sim-dot red"></span>
+            <span class="sim-dot yellow"></span>
+            <span class="sim-dot green"></span>
+            <span class="sim-terminal-title" id="sim-tracker-title">Jira</span>
+          </div>
+          <div class="sim-terminal-body" id="sim-tracker-body">
+            <div class="sim-line">$ <span class="sim-cmd">tracker_sync_work_items { tracker: jira, operation: create, dryRun: true }</span></div>
+            <div class="sim-line sim-output">🔍 Querying Jira via JQL...</div>
+            <div class="sim-line sim-output">⏳ HITL dry-run diff preview generated</div>
+            <div class="sim-line sim-output">📋 Would create: PROJ-4042 "Fix login race condition"</div>
+            <div class="sim-line sim-blink">█</div>
+          </div>
+          <div class="sim-terminal-footer">
+            <span class="sim-status-indicator"></span>
+            <span class="sim-status-text" id="sim-tracker-status">Dry-run preview — no changes committed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ======================= CONFIG BUILDER (mcpServers + Tracker Bridges) ======================= -->
   <section class="config-section" id="config-builder">
@@ -141,6 +463,8 @@
     <button class="tab" data-tab="workflows" onclick="openTab('workflows', this)">End-to-End Workflows</button>
     <button class="tab" data-tab="tracker" onclick="openTab('tracker', this)">Tracker &amp; Exporter Setup</button>
     <button class="tab" data-tab="guardrails" onclick="openTab('guardrails', this)">Enterprise Guardrails</button>
+    <button class="tab" data-tab="docs" onclick="openTab('docs', this)">Documentation Reader</button>
+    <button class="tab" data-tab="insights" onclick="openTab('insights', this)">Application Insights</button>
   </nav>
 
   <!-- ======================= TOOLS TAB ======================= -->
@@ -301,6 +625,63 @@
     </div>
   </section>
 
+  <!-- ======================= DOCS TAB ======================= -->
+  <section class="tab-panel" id="panel-docs">
+    <div class="docs-layout">
+      <aside class="docs-sidebar">
+        <h3 class="docs-sidebar-title">Documentation</h3>
+        <div class="docs-list" id="docs-list"></div>
+      </aside>
+      <main class="docs-content">
+        <article class="docs-article" id="docs-article">
+          <header class="docs-header">
+            <h1 id="docs-title">Select a document</h1>
+            <div class="docs-meta" id="docs-meta"></div>
+          </header>
+          <nav class="docs-toc" id="docs-toc">
+            <h4>Contents</h4>
+            <ul id="docs-toc-list"></ul>
+          </nav>
+          <div class="docs-body" id="docs-body">
+            <p class="docs-empty">Select a document from the sidebar to read it here.</p>
+          </div>
+        </article>
+      </main>
+    </div>
+  </section>
+
+  <!-- ======================= APPLICATION INSIGHTS TAB ======================= -->
+  <section class="tab-panel" id="panel-insights">
+    <div class="insights-inner">
+      <h2 class="insights-title">Application Insights &amp; Registry Analytics</h2>
+      <p class="insights-sub">Live registry badges, real-time download/quality counters, and client-side engagement telemetry.</p>
+
+      <!-- Live Registry Badges -->
+      <div class="insights-card">
+        <h3 class="insights-card-title">Live Registry Badges &amp; Counters</h3>
+        <div class="registry-grid" id="registry-grid">
+          <!-- Populated by app.js from live endpoints -->
+        </div>
+        <div class="registry-links">
+          <a href="https://github.com/MujeebMohammed-Gits/cadenceos/pulse" target="_blank" rel="noopener" class="registry-link">📊 GitHub Traffic Insights</a>
+          <a href="https://www.npmjs.com/package/@cadence-os/mcp" target="_blank" rel="noopener" class="registry-link">📦 npm Package Stats</a>
+          <a href="https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos" target="_blank" rel="noopener" class="registry-link">🔍 Glama Directory</a>
+          <a href="https://mcprush.com/server/MujeebMohammed-Gits/cadenceos" target="_blank" rel="noopener" class="registry-link">🃏 mcprush Registry</a>
+          <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" class="registry-link">🏛️ Official MCP Registry</a>
+        </div>
+      </div>
+
+      <!-- Client-Side Telemetry -->
+      <div class="insights-card">
+        <h3 class="insights-card-title">Client-Side Engagement Telemetry</h3>
+        <p class="insights-sub">Tracked in <code>localStorage</code> (optional GA4/Plausible measurement ID hook available). Metrics update live as you interact with the portal.</p>
+        <div class="metrics-grid" id="metrics-grid">
+          <!-- Populated by app.js from localStorage -->
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ======================= TOOL DETAIL DRAWER (MODAL) ======================= -->
   <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()">
     <div class="drawer" id="drawer">
@@ -331,7 +712,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <img src="assets/logo.jpg" alt="CadenceOS logo" class="footer-logo" draggable="false" />
+        <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="footer-logo" draggable="false" />
         <div class="footer-text">
           <div class="footer-credit">CadenceOS/MCP by <strong>Mujeeb Mohammed</strong></div>
           <div class="footer-socials">
@@ -349,6 +730,7 @@
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

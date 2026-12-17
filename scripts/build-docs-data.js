@@ -1,15 +1,19 @@
 /**
  * scripts/build-docs-data.js
  *
- * Generates site/data/capabilities.json from the real CadenceOS MCP tool registry,
- * docs/COMPLETE_CAPABILITY_MATRIX.md, and docs/END_TO_END_WORKFLOWS.md.
+ * Generates site/data/capabilities.json and site/data/docs.json from the real
+ * CadenceOS MCP tool registry, docs/COMPLETE_CAPABILITY_MATRIX.md, and
+ * docs/END_TO_END_WORKFLOWS.md.
  *
  * Run: node scripts/build-docs-data.js
- * Output: site/data/capabilities.json  (committed to repo, regenerated on every
+ * Output:
+ *   site/data/capabilities.json  (committed to repo, regenerated on every
  *         push to main via .github/workflows/deploy-docs.yml)
+ *   site/data/docs.json          (bundled repo markdown docs for the Docs tab)
+ *   site/assets/logo-transparent.png  (transparent logo asset for GitHub Pages)
  *
- * Everything in this JSON is grounded in actual source files — no invented tools,
- * no placeholder URLs.
+ * Everything in these JSON files is grounded in actual source files — no
+ * invented tools, no placeholder URLs.
  */
 
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
@@ -19,6 +23,7 @@ const README_PATH = `${ROOT}/README.md`;
 const MATRIX_PATH = `${ROOT}/docs/COMPLETE_CAPABILITY_MATRIX.md`;
 const WORKFLOWS_PATH = `${ROOT}/docs/END_TO_END_WORKFLOWS.md`;
 const OUT_PATH = `${ROOT}/site/data/capabilities.json`;
+const DOCS_OUT_PATH = `${ROOT}/site/data/docs.json`;
 
 function readOrNull(path) {
   try {
@@ -28,32 +33,32 @@ function readOrNull(path) {
   }
 }
 
-const readme = readOrNull(README_PATH) || '';
-const matrix = readOrNull(MATRIX_PATH) || '';
-const workflows = readOrNull(WORKFLOWS_PATH) || '';
+// Normalize Windows line endings so regexes that split on \n work reliably.
+function normalizeEOL(text) {
+  return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+}
+
+const readme = normalizeEOL(readOrNull(README_PATH) || '');
+const matrix = normalizeEOL(readOrNull(MATRIX_PATH) || '');
+const workflows = normalizeEOL(readOrNull(WORKFLOWS_PATH) || '');
 
 /* ------------------------------------------------------------------ */
 /* 1. Registry badges — extracted from README.md                      */
 /* ------------------------------------------------------------------ */
 
-// npm badge
 const npmBadgeMatch = readme.match(/!\[npm version\]\((https:\/\/img\.shields\.io\/npm\/v\/[^)]+)\)/);
 const npmBadgeUrl = npmBadgeMatch ? npmBadgeMatch[1] : 'https://img.shields.io/npm/v/@cadence-os/mcp?color=blue';
 const npmLink = 'https://www.npmjs.com/package/@cadence-os/mcp';
 
-// Glama badge
 const glamaBadgeMatch = readme.match(/!\[CadenceOS MCP server[^\]]*\]\((https:\/\/glama\.ai\/mcp\/servers\/[^)]+\/badges\/score\.svg)\)/);
 const glamaBadgeUrl = glamaBadgeMatch ? glamaBadgeMatch[1] : 'https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/score.svg';
 const glamaLink = 'https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos';
 
-// MCP Registry badge (official)
 const mcpRegistryBadgeUrl = 'https://img.shields.io/badge/MCP%20Registry-io.github.MujeebMohammed--Gits%2Fcadenceos-blue';
 const mcpRegistryLink = 'https://modelcontextprotocol.io';
 
-// GitHub repository link
 const githubRepoLink = 'https://github.com/MujeebMohammed-Gits/cadenceos';
 
-// mcprush badge (CadenceOS MCP) — constructed per requirement
 const mcprushBadgeUrl = 'https://img.shields.io/badge/mcprush-CadenceOS--MCP-blue';
 const mcprushLink = 'https://mcprush.com/server/MujeebMohammed-Gits/cadenceos';
 
@@ -69,11 +74,6 @@ const badges = {
 /* 2. Modules & tools — extracted from COMPLETE_CAPABILITY_MATRIX.md  */
 /* ------------------------------------------------------------------ */
 
-// Robust section-splitting parser for COMPLETE_CAPABILITY_MATRIX.md.
-// Finds module headers, then splits each module section by `#### ` to get
-// individual tool blocks, and parses each block with targeted line patterns.
-
-// Find all module headers with their positions.
 const moduleHeaderRegex = /^### Module (\d+) — (.+?)(?: \((\d+) tools\))?\s*$/gm;
 const moduleHeaders = [];
 let mh;
@@ -94,7 +94,6 @@ for (let i = 0; i < moduleHeaders.length; i++) {
   const moduleEnd = i + 1 < moduleHeaders.length ? moduleHeaders[i + 1].index : matrix.length;
   const moduleSection = matrix.slice(moduleStart, moduleEnd);
 
-  // Extract Package and HITL from the header area (lines before the first `####`)
   const firstToolIdx = moduleSection.indexOf('\n#### ');
   const headerArea = firstToolIdx === -1 ? moduleSection : moduleSection.slice(0, firstToolIdx);
 
@@ -103,9 +102,7 @@ for (let i = 0; i < moduleHeaders.length; i++) {
   const packagePath = pkgMatch ? pkgMatch[1].trim() : '';
   const hitlInfo = hitlMatch ? hitlMatch[1].trim() : '';
 
-  // Split module section into tool blocks by `#### N.N `
   const toolBlocks = moduleSection.split(/\n#### /);
-  // First element is the header area (no tool), skip it.
   const moduleTools = [];
   for (let bi = 1; bi < toolBlocks.length; bi++) {
     const block = toolBlocks[bi];
@@ -117,15 +114,12 @@ for (let i = 0; i < moduleHeaders.length; i++) {
 
     const rest = firstLineEnd === -1 ? '' : block.slice(firstLineEnd + 1);
 
-    // Purpose: after `**Purpose:** ` to end of line
     const purposeMatch = rest.match(/\*\*Purpose:\*\*\s*([^\n]+)/);
     const purpose = purposeMatch ? purposeMatch[1].trim() : '';
 
-    // Input schema name: `**Input schema** (\`Xxx\`):`
     const inputSchemaMatch = rest.match(/\*\*Input schema[^`]*[`]\(`([^`]+)`\):/);
     const inputSchemaName = inputSchemaMatch ? inputSchemaMatch[1] : '';
 
-    // Input fields table: rows between header separator and blank line
     const tableMatch = rest.match(/\| Field \| Required \| Type \| Description \|[\s\S]*?\|[-| :]+\|([\s\S]*?)(?=\n\s*\n|\*\*Output|\*\*Where|$)/);
     const inputFields = [];
     if (tableMatch) {
@@ -144,11 +138,9 @@ for (let i = 0; i < moduleHeaders.length; i++) {
       }
     }
 
-    // Output schema name: `**Output** (\`Xxx\`):`
     const outputSchemaMatch = rest.match(/\*\*Output[^`]*[`]\(`([^`]+)`\):/);
     const outputSchemaName = outputSchemaMatch ? outputSchemaMatch[1] : '';
 
-    // Output fields: lines starting with `- ` after Output schema
     const outputFields = [];
     const outputSection = rest.split(/\*\*Output[^`]*[`][^`]*`\):/)[1] || '';
     const outputEnd = outputSection.search(/\*\*Where to use:|$/);
@@ -161,11 +153,9 @@ for (let i = 0; i < moduleHeaders.length; i++) {
       }
     }
 
-    // Where to use: `**Where to use:** text`
     const whereMatch = rest.match(/\*\*Where to use:\*\*\s*([^\n]+)/);
     const whereToUse = whereMatch ? whereMatch[1].trim() : '';
 
-    // Example prompt: `> "..."`
     const promptMatch = rest.match(/>\s*"([^"]+)"/);
     const examplePrompt = promptMatch ? promptMatch[1] : '';
 
@@ -196,25 +186,6 @@ for (let i = 0; i < moduleHeaders.length; i++) {
 /* 3. Workflows — extracted from END_TO_END_WORKFLOWS.md              */
 /* ------------------------------------------------------------------ */
 
-// Workflow block:
-// ## Workflow N — Title
-// **Goal:** ...
-// ### Exact tool sequence
-// Step 1: tool_name (params)
-// ...
-// ### Copy-pasteable prompt
-// ```
-//
-// prompt text
-//
-// ```
-//
-// ### Verification checklist
-// - [ ] item 1
-// ...
-// Robust section-splitting parser for END_TO_END_WORKFLOWS.md.
-// Splits on "## Workflow N — Title" headers, then extracts Goal, tool
-// sequence, copy-pasteable prompt, and verification checklist per section.
 const workflowHeaderRegex = /## Workflow (\d+)\s*[—-]\s*([^\n]+)/g;
 const workflowHeaders = [];
 let wh;
@@ -235,13 +206,12 @@ for (let i = 0; i < workflowHeaders.length; i++) {
     i + 1 < workflowHeaders.length ? workflowHeaders[i + 1].index : workflows.length;
   const section = workflows.slice(sectionStart, sectionEnd);
 
-  // Goal
   const goalMatch = section.match(/\*\*Goal:\*\*\s*([^\n]+)/);
   const wfGoal = goalMatch ? goalMatch[1].trim() : '';
 
   // Steps: inside the ``` block after "### Exact tool sequence"
   const stepsSeq = section.split('### Exact tool sequence')[1] || '';
-  const stepsBlock = stepsSeq.match(/```\n([\s\S]*?)\n```/);
+  const stepsBlock = stepsSeq.match(/```\r?\n([\s\S]*?)\r?\n```/);
   const stepsRaw = stepsBlock ? stepsBlock[1] : '';
   const steps = [];
   const stepLines = stepsRaw.split('\n').filter((l) => l.trim());
@@ -254,7 +224,7 @@ for (let i = 0; i < workflowHeaders.length; i++) {
 
   // Copy-pasteable prompt: inside the ``` block after "### Copy-pasteable prompt"
   const promptSeq = section.split('### Copy-pasteable prompt')[1] || '';
-  const promptBlock = promptSeq.match(/```\n([\s\S]*?)\n```/);
+  const promptBlock = promptSeq.match(/```\r?\n([\s\S]*?)\r?\n```/);
   const wfPrompt = promptBlock ? promptBlock[1].trim() : '';
 
   // Verification checklist
@@ -348,7 +318,6 @@ const targetSectors = ['Public Sector', 'Private Enterprise', 'Global Consulting
 /* 6. Assemble capabilities.json                                      */
 /* ------------------------------------------------------------------ */
 
-// Derived counts from the actually-parsed module data (single source of truth).
 const toolCount = modules.reduce((sum, m) => sum + m.tools.length, 0);
 
 const capabilities = {
@@ -363,7 +332,7 @@ const capabilities = {
     version: '0.2.1',
     mcpName: 'io.github.MujeebMohammed-Gits/cadenceos',
     entryPoint: 'npx @cadence-os/mcp',
-    totalTools: 1 + toolCount + 4,   // 1 diagnostic + delivery + 4 tracker bridges
+    totalTools: 1 + toolCount + 4,
     deliveryTools: toolCount,
     coreDiagnosticTools: 1,
     trackerBridgeTools: 4,
@@ -381,27 +350,80 @@ const capabilities = {
   workflows: workflowsData,
 };
 
-const outDir = `${ROOT}/site/data`;
-if (!existsSync(outDir)) {
+const dataDir = `${ROOT}/site/data`;
+if (!existsSync(dataDir)) {
   const { mkdirSync } = await import('node:fs');
-  mkdirSync(outDir, { recursive: true });
+  mkdirSync(dataDir, { recursive: true });
 }
 
 writeFileSync(OUT_PATH, JSON.stringify(capabilities, null, 2));
 
-/* Copy the CadenceOS logo into site/assets so GitHub Pages serves it
-   reliably via a relative path (no broken GitHub raw URLs). */
-const LOGO_SRC = `${ROOT}/assets/logo.jpg`;
-const LOGO_DST_DIR = `${ROOT}/site/assets`;
-if (!existsSync(LOGO_DST_DIR)) {
-  const { mkdirSync } = await import('node:fs');
-  mkdirSync(LOGO_DST_DIR, { recursive: true });
+/* ------------------------------------------------------------------ */
+/* 7. Bundle repo markdown docs into site/data/docs.json             */
+/* ------------------------------------------------------------------ */
+
+const DOCS = [
+  { id: 'readme', title: 'CadenceOS README', path: README_PATH },
+  { id: 'architecture', title: 'Architecture', path: `${ROOT}/docs/ARCHITECTURE.md` },
+  { id: 'connectors', title: 'Custom Connector YAML Guide', path: `${ROOT}/docs/CONNECTORS.md` },
+  { id: 'capability-matrix', title: 'Complete Capability Matrix', path: MATRIX_PATH },
+  { id: 'end-to-end-workflows', title: 'End-to-End Workflows', path: WORKFLOWS_PATH },
+];
+
+function extractHeadings(markdown) {
+  const headings = [];
+  let idCounter = 0;
+  for (const line of markdown.split('\n')) {
+    const h = line.match(/^(#{1,6})\s+(.+)/);
+    if (h) {
+      headings.push({
+        level: h[1].length,
+        title: h[2].trim(),
+        id: `heading-${++idCounter}`,
+      });
+    }
+  }
+  return headings;
 }
-try {
-  copyFileSync(LOGO_SRC, `${LOGO_DST_DIR}/logo.jpg`);
-  console.log(`  Logo copied: ${LOGO_SRC} → ${LOGO_DST_DIR}/logo.jpg`);
-} catch (_) {
-  console.log(`  (logo copy skipped — source not found at ${LOGO_SRC})`);
+
+const docs = DOCS.map(({ id, title, path }) => {
+  const content = readOrNull(path) || '';
+  return {
+    id,
+    title,
+    source: path,
+    content,
+    headings: extractHeadings(content),
+    lastUpdated: new Date().toISOString(),
+  };
+});
+
+const docsData = {
+  generatedAt: new Date().toISOString(),
+  docs,
+};
+
+writeFileSync(DOCS_OUT_PATH, JSON.stringify(docsData, null, 2));
+
+/* ------------------------------------------------------------------ */
+/* 8. Copy logo assets into site/assets                              */
+/* ------------------------------------------------------------------ */
+
+const ASSETS_DIR = `${ROOT}/site/assets`;
+if (!existsSync(ASSETS_DIR)) {
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(ASSETS_DIR, { recursive: true });
+}
+
+for (const [srcName, dstName] of [['logo.jpg', 'logo.jpg'], ['logo-transparent.png', 'logo-transparent.png']]) {
+  const src = `${ROOT}/assets/${srcName}`;
+  const dst = `${ASSETS_DIR}/${dstName}`;
+  try {
+    copyFileSync(src, dst);
+    console.log(`  Logo copied: ${src} → ${dst}`);
+  } catch (_) {
+    console.log(`  (logo copy skipped — source not found at ${src})`);
+  }
 }
 
 console.log(`✓ Generated ${OUT_PATH}`);
@@ -409,3 +431,5 @@ console.log(`  Modules: ${modules.length}`);
 console.log(`  Tools parsed: ${toolCount}`);
 console.log(`  Workflows: ${workflowsData.length}`);
 console.log(`  Badges: ${Object.keys(badges).length}`);
+console.log(`✓ Generated ${DOCS_OUT_PATH}`);
+console.log(`  Docs bundled: ${docs.length}`);
