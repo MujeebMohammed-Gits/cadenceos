@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CadenceOS MCP — Documentation Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================= HERO ======================= -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-logo">
+        <img src="../assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" />
+      </div>
+      <h1>CadenceOS MCP</h1>
+      <p class="hero-sub">The Open, Agent-Native Delivery Operating System for MCP</p>
+
+      <!-- Registry badges in hero -->
+      <div class="badge-row" id="hero-badges"></div>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="copyNpxInit()">
+          <span class="btn-icon">&#128730;</span> Copy <code>npx @cadence-os/mcp init</code>
+        </button>
+        <button class="btn btn-outline" onclick="showMcpConfig()">
+          <span class="btn-icon">&#128207;</span> mcpServers JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Portal link banner -->
+  <div class="portal-banner">
+    <strong>&#128293;</strong>
+    Live documentation portal: <a href="https://mujeebmohammed-gits.github.io/cadenceos/" target="_blank" rel="noopener">https://mujeebmohammed-gits.github.io/cadenceos/</a>
+  </div>
+
+  <!-- ======================= NAV TABS ======================= -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="tools">Tools Explorer</button>
+    <button class="tab" data-tab="workflows">End-to-End Workflows</button>
+    <button class="tab" data-tab="tracker">Tracker &amp; Exporter Setup</button>
+    <button class="tab" data-tab="guardrails">Enterprise Guardrails</button>
+  </nav>
+
+  <!-- ======================= TOOLS TAB ======================= -->
+  <section class="tab-panel active" id="panel-tools">
+    <h2>Tools Explorer</h2>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="search" id="tool-search" placeholder="Search tools by name, parameter, output artifact, or use case…" />
+        <span class="search-hint">Filters: tool name · parameter · artifact (.docx, .xlsx, .pdf, Mermaid, Jira, ADO, GitHub, Asana) · use case</span>
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="module" data-value="all">All Modules</button>
+        <button class="pill" data-filter="sector" data-value="all">All Sectors</button>
+      </div>
+      <div class="count" id="tool-count">0 tools</div>
+    </div>
+
+    <div class="module-pills" id="module-pills"></div>
+    <div class="sector-pills" id="sector-pills" style="display:none;"></div>
+
+    <div class="tool-grid" id="tool-grid"></div>
+
+    <template id="tool-card-template">
+      <article class="tool-card" data-tool="">
+        <div class="card-header">
+          <h3 class="tool-name"></h3>
+          <span class="tag hitl"></span>
+        </div>
+        <p class="tool-purpose"></p>
+        <div class="card-meta">
+          <span class="meta-item"><strong>Module:</strong> <span class="meta-module"></span></span>
+          <span class="meta-item"><strong>Sector:</strong> <span class="meta-sector"></span></span>
+        </div>
+        <div class="card-fields">
+          <h3>Input Parameters</h3>
+          <table class="param-table">
+            <thead><tr><th>Field</th><th>Required</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <h3>Output Format</h3>
+          <ul class="output-list"></ul>
+        </div>
+        <div class="card-footer">
+          <p><strong>Where to use:</strong> <span class="where-to-use"></span></p>
+          <button class="btn-copy-prompt" onclick="copyPrompt(this)">Copy Prompt &#128203;</button>
+          <div class="prompt-text" style="display:none;"></div>
+        </div>
+      </article>
+    </template>
+  </section>
+
+  <!-- ======================= WORKFLOWS TAB ======================= -->
+  <section class="tab-panel" id="panel-workflows">
+    <div class="workflow-intro">
+      <h2>End-to-End Workflow Visualizer</h2>
+      <p>Six complete, chained pipelines spanning all 16 modules, tracker bridges, and exporters. Each step follows the shared HITL contract.</p>
+    </div>
+    <div class="workflow-grid" id="workflow-grid"></div>
+
+    <template id="workflow-card-template">
+      <article class="workflow-card">
+        <div class="wf-header">
+          <span class="wf-badge">Workflow <span class="wf-num"></span></span>
+          <h3 class="wf-title"></h3>
+        </div>
+        <p class="wf-goal"></p>
+        <div class="wf-steps">
+          <h3>Tool Sequence</h3>
+          <div class="step-chain"></div>
+        </div>
+        <div class="wf-hitl">
+          <h3>HITL Checkpoints</h3>
+          <ul class="hitl-list"></ul>
+        </div>
+        <div class="wf-verify">
+          <h3>Verification Checklist</h3>
+          <ul class="checklist"></ul>
+        </div>
+        <button class="btn-copy-prompt" onclick="copyWorkflowPrompt(this)">Copy Full Workflow Prompt &#128203;</button>
+        <div class="prompt-text" style="display:none;"></div>
+      </article>
+    </template>
+  </section>
+
+  <!-- ======================= TRACKER & EXPORTER TAB ======================= -->
+  <section class="tab-panel" id="panel-tracker">
+    <div class="tracker-intro">
+      <h2>Tracker &amp; Exporter Setup Guide</h2>
+      <p>Configure Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. CadenceOS instantiates an adapter only when its credentials are present; with no credentials set, <code>MockSandbox</code> is used so local dry-runs always work.</p>
+    </div>
+
+    <div class="tracker-grid" id="tracker-grid"></div>
+
+    <template id="tracker-card-template">
+      <article class="tracker-card">
+        <h3 class="tracker-name"></h3>
+        <p class="tracker-desc"></p>
+        <div class="tracker-env">
+          <h4>Required Environment Variables</h4>
+          <ul class="env-list required"></ul>
+          <h4>Optional Environment Variables</h4>
+          <ul class="env-list optional"></ul>
+          <p><strong>Fallback:</strong> <span class="tracker-fallback"></span></p>
+        </div>
+        <div class="tracker-snippet">
+          <h4>Example Shell Export</h4>
+          <pre class="snippet-code"></pre>
+          <button class="btn-copy" onclick="copySnippet(this)">Copy &#128203;</button>
+        </div>
+      </article>
+    </template>
+
+    <div class="exporter-section">
+      <h2>Document Exporters &amp; Diagram Formats</h2>
+      <div class="format-grid" id="format-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======================= GUARDRAILS TAB ======================= -->
+  <section class="tab-panel" id="panel-guardrails">
+    <div class="guardrails-content">
+      <h2>Enterprise Guardrails &amp; Governance</h2>
+      <div class="guard-card">
+        <h3>1. HITL (Human-in-the-Loop) Confirmation Tokens</h3>
+        <p>Every mutating tool is wrapped in <code>HitlEnforcer</code>:</p>
+        <ol>
+          <li><strong>Preview</strong> — call with <code>dryRun: true</code> → returns a single-use <code>confirmationToken</code> + <code>idempotencyKey</code> (both <code>crypto.randomUUID()</code>) plus a preview. Nothing is committed.</li>
+          <li><strong>Confirm</strong> — call with <code>dryRun: false</code> + both values → they are consumed (deleted). Replay throws <code>"fresh confirmation token required"</code> / <code>"fresh idempotency key required"</code>.</li>
+          <li><strong>Audit</strong> — every mutating call (dry or confirmed) is logged to the SHA-256 <code>AuditLogger</code>.</li>
+        </ol>
+      </div>
+      <div class="guard-card">
+        <h3>2. DeliveryProfile — Sector Terminology Localization</h3>
+        <p><strong>Sectors:</strong> <code>public_gds</code>, <code>private_enterprise</code>, <code>global_consulting</code>, <code>custom</code></p>
+        <p><strong>Methodologies:</strong> <code>scrum</code>, <code>kanban</code>, <code>xp</code>, <code>crystal</code>, <code>safe</code>, <code>less</code>, <code>prince2</code>, <code>msp</code>, <code>agilepm</code>, <code>itil4</code></p>
+        <p><strong>Default:</strong> <code>private_enterprise</code> + <code>scrum</code></p>
+        <p><code>DeliveryProfileEngine.resolveTerminology(concept)</code> maps generic concepts (<code>timebox</code>, <code>planning</code>, <code>review</code>, <code>retrospective</code>, <code>daily</code>, <code>artifact</code>, <code>cadence</code>) to sector/methodology-specific terms.</p>
+      </div>
+      <div class="guard-card">
+        <h3>3. SHA-256 AuditLogger</h3>
+        <p>Append-only, immutable hash chain on every mutating call:</p>
+        <ul>
+          <li>Entry: <code>{ id, timestamp, actor, tool, inputHash, outputHash?, idempotencyKey?, dryRun, workspaceId, previousHash? }</code></li>
+          <li>Hash chain: <code>SHA-256(timestamp \| actor \| tool \| inputHash \| previousHash)</code></li>
+          <li><code>verifyChain()</code> walks entries recomputing the chain; returns <code>false</code> on tampering.</li>
+          <li><code>CLI_ACTOR = "cli-local"</code> for stdio mode.</li>
+        </ul>
+      </div>
+      <div class="guard-card">
+        <h3>4. ToolResponse Envelope</h3>
+        <pre><code>{
+  ok: boolean,
+  data?: &lt;tool-specific&gt;,
+  error?: { code: string; message: string },
+  meta: { tool: string; version: string; traceId: string; dryRun: boolean; tokensUsed: number }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TOOL DETAIL DRAWER (MODAL) ======================= -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()">
+    <div class="drawer" id="drawer">
+      <div class="drawer-header">
+        <h2 id="drawer-title">Tool Detail</h2>
+        <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================= MCP CONFIG MODAL ======================= -->
+  <div class="modal" id="mcp-modal" onclick="closeMcpModal(event)">
+    <div class="modal-content">
+      <h3>mcpServers JSON — Claude Code, Cursor, VS Code, Antigravity, Windsurf</h3>
+      <pre id="mcp-json"></pre>
+      <button class="btn-copy" onclick="copyMcpConfig()">Copy &#128203;</button>
+      <button class="btn-close" onclick="closeMcpModal()">Close</button>
+      <h4>Streamable HTTP (enterprise mode, :3000)</h4>
+      <pre><code>TRANSPORT=streamable-http node packages/server/dist/transports/streamable-http.js</code></pre>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

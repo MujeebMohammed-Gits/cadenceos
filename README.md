@@ -18,6 +18,12 @@
 
 </div>
 
+## 📖 Documentation Portal
+
+**[CadenceOS MCP Documentation Portal](https://mujeebmohammed-gits.github.io/cadenceos/)** — Interactive reference for all 16 modules, 54 deterministic tools, 6 end-to-end workflows, tracker & exporter setup, and enterprise guardrails (HITL, DeliveryProfile, SHA-256 AuditLogger). Built from the live tool registry and Zod schemas.
+
+---
+
 ## 🌍 Global Discovery & Installation Channels
 
 CadenceOS is distributed across the world's major MCP and AI agent directories. Pick the channel that matches your host:
@@ -616,6 +622,8 @@ kubectl apply -f k8s/cadenceos/
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system architecture, transport modes, HITL guard, AuditLogger hash chain, DeliveryProfile.
 - [`docs/CONNECTORS.md`](docs/CONNECTORS.md) — custom connector YAML reference and host integration examples (Claude Code, Codex, Antigravity, claude_desktop).
+- [`docs/COMPLETE_CAPABILITY_MATRIX.md`](docs/COMPLETE_CAPABILITY_MATRIX.md) — complete inventory of all 16 modules, every MCP tool with Zod input/output schemas, tracker bridges, exporters, and enterprise guardrails (HITL, DeliveryProfile, SHA-256 AuditLogger).
+- [`docs/END_TO_END_WORKFLOWS.md`](docs/END_TO_END_WORKFLOWS.md) — 6 chained end-to-end workflows (RFP-to-contract, GDS assurance, tracker execution, portfolio forecasting, whiteboard blueprinting, ITIL change governance) with exact tool sequences, copy-pasteable prompts, and verification checklists.
 
 ## License
 
