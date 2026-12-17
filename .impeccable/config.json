@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "C:\\AI Projects\\cadenceos\\site\\styles.css"
+        ],
+        "createdAt": "2026-12-16T22:56:24.912Z",
+        "reason": "user-specified brand aesthetic: gradient text uses #38bdf8 cyan and #a855f7 violet brand colors explicitly requested for the hero heading"
+      },
+      {
+        "rule": "site/index.html",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-17T01:19:45.136Z",
+        "reason": "Sanctioned design choices: brand palette cyan/violet + Inter font per user requirements"
+      },
+      {
+        "rule": "site/styles.css",
+        "value": "*",
+        "files": [
+          "site/styles.css"
+        ],
+        "createdAt": "2026-12-17T01:20:39.668Z",
+        "reason": "Sanctioned design choices: Inter font per user requirements"
+      }
+    ]
+  }
+}

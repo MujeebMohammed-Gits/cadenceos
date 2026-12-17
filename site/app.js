@@ -8,30 +8,140 @@
  *   - Renders the 6 end-to-end workflows with step chains + copy prompt
  *   - Renders tracker adapter cards with env-var snippets
  *   - Renders exporter / diagram format cards
- *   - Renders registry badges in the hero
+ *   - Renders registry badges in hero + footer
+ *   - YouTube 16:9 walkthrough embed (VIDEO_ID constant, 1-line configurable)
+ *   - Interactive mcpServers + Tracker Bridge Config Builder (host tabs + tracker
+ *     checkboxes inject exact env vars into live JSON, Copy Custom JSON button)
  *   - mcpServers JSON modal (Claude Code, Cursor, VS Code, Antigravity, Windsurf)
  *   - Tab switching between Tools / Workflows / Tracker & Exporter / Guardrails
+ *   - Sticky glass navbar + copy toast notifications
  *
  * Everything is grounded in capabilities.json — no invented tools or data.
  */
 
 const DATA_URL = 'data/capabilities.json';
 
+// 1-line configurable YouTube video ID for the hero walkthrough player.
+const VIDEO_ID = 'PrWnQM-cLzc';
+const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${VIDEO_ID}`;
+const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
+
+/* ------------------------------------------------------------------ */
+/* Host configs + tracker env vars (grounded in README.md / matrix)   */
+/* ------------------------------------------------------------------ */
+
+const HOST_CONFIGS = {
+  'claude-code': {
+    label: 'Claude Code',
+    file: '.mcp.json  (and `claude mcp add cadenceos -- npx -y @cadence-os/mcp`)',
+    kind: 'json',
+  },
+  cursor: {
+    label: 'Cursor',
+    file: '.cursor/mcp.json',
+    kind: 'json',
+  },
+  codex: {
+    label: 'OpenAI Codex',
+    file: '~/.codex/config.toml',
+    kind: 'toml',
+  },
+  vscode: {
+    label: 'VS Code / Windsurf',
+    file: '.mcp.json',
+    kind: 'json',
+  },
+  'claude-desktop': {
+    label: 'Claude Desktop',
+    file: 'claude_desktop_config.json',
+    kind: 'json',
+  },
+  'streamable-http': {
+    label: 'Streamable HTTP :3000',
+    file: 'TRANSPORT=streamable-http node packages/server/dist/transports/streamable-http.js',
+    kind: 'shell',
+  },
+};
+
+// Tracker → required / optional env vars (from README.md & COMPLETE_CAPABILITY_MATRIX.md).
+const TRACKER_ENVS = {
+  jira: {
+    name: 'Jira',
+    required: ['JIRA_BASE_URL', 'JIRA_API_TOKEN'],
+    requiredHint: { 'JIRA_API_TOKEN': '(or JIRA_TOKEN)' },
+    optional: ['JIRA_EMAIL', 'CADENCE_WORKSPACE_ID'],
+    placeholders: {
+      'JIRA_BASE_URL': 'https://your-site.atlassian.net/rest/api/3',
+      'JIRA_API_TOKEN': 'your-atlassian-api-token',
+      'JIRA_EMAIL': 'you@company.com',
+      'CADENCE_WORKSPACE_ID': 'your-workspace-id',
+    },
+  },
+  'azure-devops': {
+    name: 'Azure DevOps',
+    required: ['AZDO_ORG_URL', 'AZDO_PAT'],
+    optional: ['AZDO_PROJECT'],
+    placeholders: {
+      'AZDO_ORG_URL': 'https://dev.azure.com/your-org',
+      'AZDO_PAT': 'your-personal-access-token',
+      'AZDO_PROJECT': 'default',
+    },
+  },
+  github: {
+    name: 'GitHub',
+    required: ['GITHUB_TOKEN'],
+    optional: ['GITHUB_OWNER', 'GITHUB_BASE_URL'],
+    placeholders: {
+      'GITHUB_TOKEN': 'ghp_your-token',
+      'GITHUB_OWNER': 'your-org',
+      'GITHUB_BASE_URL': 'https://api.github.com',
+    },
+  },
+  asana: {
+    name: 'Asana',
+    required: ['ASANA_TOKEN'],
+    optional: ['ASANA_WORKSPACE_GID', 'ASANA_BASE_URL'],
+    placeholders: {
+      'ASANA_TOKEN': 'your-asana-pat',
+      'ASANA_WORKSPACE_GID': 'your-workspace-gid',
+      'ASANA_BASE_URL': 'https://app.asana.com/api/1.0',
+    },
+  },
+  custom: {
+    name: 'Custom Connector YAML',
+    required: ['CADENCEOS_CUSTOM_CONNECTORS'],
+    optional: [],
+    placeholders: {
+      'CADENCEOS_CUSTOM_CONNECTORS': '/path/to/connector1.json,/path/to/connector2.json',
+    },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* State                                                              */
+/* ------------------------------------------------------------------ */
+
 let capabilities = null;
-let allTools = [];        // flat list of { module, ...tool }
+let allTools = []; // flat list of { module, ...tool }
 let currentFilter = { module: 'all', sector: 'all', query: '' };
+let currentHost = 'claude-code';
+let activeTrackers = new Set();
 
 /* ------------------------------------------------------------------ */
 /* Initialization                                                     */
 /* ------------------------------------------------------------------ */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  renderBadges();
+  renderBadges('hero-badges');
+  renderBadges('footer-badges');
   renderMcpConfig();
   setupTabs();
   setupSearch();
-  setupModulePills();   // populated once capabilities loads
-  setupSectorPills();   // populated once capabilities loads
+  setupModulePills(); // populated once capabilities loads
+  setupSectorPills(); // populated once capabilities loads
+  initConfigBuilder();
+  initNavbar();
+  initVideo();
 
   try {
     const res = await fetch(DATA_URL, { cache: 'no-store' });
@@ -58,6 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderTrackers();
   renderFormats();
   updateCount();
+  rebuildConfig();
 });
 
 /* ------------------------------------------------------------------ */
@@ -76,25 +187,190 @@ function buildFlatTools() {
       });
     }
   }
+  // Append core diagnostic + tracker bridges as pseudo-tools so they appear in the explorer.
+  const extras = [
+    {
+      name: 'cadenceos_capabilities',
+      purpose: 'Returns CadenceOS server capabilities, transport mode, and supported modules. Read-only (no HITL).',
+      moduleNumber: 0,
+      moduleName: 'Core Diagnostic',
+      modulePackage: '@cadence-os/mcp-core',
+      whereToUse: 'Server discovery · capability enumeration · transport detection.',
+      inputFields: [],
+      outputFields: [
+        { name: 'ok', description: 'boolean' },
+        { name: 'data', description: '{ transport, server, version, modules[], hitlDefault, features[] }' },
+        { name: 'meta', description: '{ tool, version, traceId, dryRun, tokensUsed }' },
+      ],
+      examplePrompt: 'Discover server metadata and the full list of supported modules before calling other tools.',
+      hitl: false,
+    },
+    {
+      name: 'tracker_list_active_connectors',
+      purpose: 'Lists which tracker adapters are configured and ready. Read-only (no HITL).',
+      moduleNumber: 0,
+      moduleName: 'Tracker Bridges',
+      modulePackage: '@cadence-os/mcp-adapters',
+      whereToUse: 'Check Jira / Azure DevOps / GitHub / Asana / custom connector readiness.',
+      inputFields: [],
+      outputFields: [{ name: 'connectors', description: '[{ name, type, configured }]' }],
+      examplePrompt: "Which trackers are connected?",
+      hitl: false,
+    },
+    {
+      name: 'tracker_query_work_items',
+      purpose: 'Queries live issues/PRs/work items from Jira (JQL), Azure DevOps (WIQL), GitHub (issues), Asana (tasks), or custom endpoints. Read-only.',
+      moduleNumber: 0,
+      moduleName: 'Tracker Bridges',
+      modulePackage: '@cadence-os/mcp-adapters',
+      whereToUse: 'Live issue/PR/work-item lookup across trackers.',
+      inputFields: [
+        { name: 'tracker', required: true, type: 'string', description: 'jira, azure-devops, github, asana, or custom:<spec>' },
+        { name: 'query', required: false, type: 'string', description: 'JQL / WIQL / search term / custom endpoint id' },
+        { name: 'maxResults', required: false, type: 'number', description: 'Max results' },
+      ],
+      outputFields: [{ name: 'result', description: 'tracker-specific items' }],
+      examplePrompt: "Query all open Jira issues using tracker_query_work_items with tracker 'jira' and JQL 'project = CAD AND status = Open'.",
+      hitl: false,
+    },
+    {
+      name: 'tracker_sync_work_items',
+      purpose: 'Creates/updates/transitions/deletes live tickets across Jira, Azure DevOps, GitHub, Asana, or custom connectors. HITL-guarded.',
+      moduleNumber: 0,
+      moduleName: 'Tracker Bridges',
+      modulePackage: '@cadence-os/mcp-adapters',
+      whereToUse: 'Mutating tracker operations (create, update, transition, delete).',
+      inputFields: [
+        { name: 'tracker', required: true, type: 'string', description: 'Tracker name' },
+        { name: 'operation', required: true, type: 'string', description: 'create | update | transition | delete' },
+        { name: 'itemId', required: false, type: 'string', description: 'Target item id (for update/transition/delete)' },
+        { name: 'payload', required: true, type: 'Record<string, unknown>', description: 'Create/update payload' },
+        { name: 'dryRun', required: false, type: 'boolean', description: 'HITL dry run (default true)' },
+        { name: 'confirmationToken', required: false, type: 'string', description: 'HITL confirmation token' },
+        { name: 'idempotencyKey', required: false, type: 'string', description: 'HITL idempotency key' },
+      ],
+      outputFields: [{ name: 'result', description: '{ dryRun, confirmationToken, idempotencyKey, preview | result }' }],
+      examplePrompt: "Create a Jira ticket for the standup blocker using tracker_sync_work_items with tracker 'jira', operation 'create'.",
+      hitl: true,
+    },
+    {
+      name: 'tracker_post_status_comment',
+      purpose: 'Posts a comment back to a ticket/PR (standup summary, CAB readiness, DoD audit). HITL-guarded.',
+      moduleNumber: 0,
+      moduleName: 'Tracker Bridges',
+      modulePackage: '@cadence-os/mcp-adapters',
+      whereToUse: 'Post comments to tickets/PRs across trackers.',
+      inputFields: [
+        { name: 'tracker', required: true, type: 'string', description: 'Tracker name' },
+        { name: 'itemId', required: true, type: 'string', description: 'Ticket/PR id to comment on' },
+        { name: 'comment', required: true, type: 'string', description: 'Comment body' },
+        { name: 'dryRun', required: false, type: 'boolean', description: 'HITL dry run (default true)' },
+        { name: 'confirmationToken', required: false, type: 'string', description: 'HITL confirmation token' },
+        { name: 'idempotencyKey', required: false, type: 'string', description: 'HITL idempotency key' },
+      ],
+      outputFields: [{ name: 'result', description: '{ dryRun, confirmationToken, idempotencyKey, preview | result }' }],
+      examplePrompt: "Post a standup summary comment to Jira ticket PROJ-123 using tracker_post_status_comment.",
+      hitl: true,
+    },
+  ];
+  allTools.unshift(...extras);
 }
 
 /* ------------------------------------------------------------------ */
-/* Badges (hero)                                                      */
+/* Badges (hero + footer)                                             */
 /* ------------------------------------------------------------------ */
 
-function renderBadges() {
-  const container = document.getElementById('hero-badges');
+function renderBadges(containerId) {
+  const container = document.getElementById(containerId);
   if (!container || !capabilities) return;
   const b = capabilities.badges;
-  const order = ['npm', 'mcpRegistry', 'glama', 'mcprush', 'github'];
-  container.innerHTML = order.map(key => {
-    const badge = b[key];
-    if (!badge) return '';
-    if (badge.badgeUrl) {
-      return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none;"><img src="${badge.badgeUrl}" alt="${badge.label}" loading="lazy" /></a>`;
-    }
-    return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none; color:var(--cyan); font-weight:600; border:1px solid var(--cyan); padding:0.35rem 0.75rem; border-radius:6px; font-size:0.85rem;">${badge.label}</a>`;
-  }).join('');
+  const order = ['mcprush', 'glama', 'mcpRegistry', 'npm', 'github'];
+  container.innerHTML = order
+    .map((key) => {
+      const badge = b[key];
+      if (!badge) return '';
+      if (badge.badgeUrl) {
+        return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none;"><img src="${badge.badgeUrl}" alt="${badge.label}" loading="lazy" /></a>`;
+      }
+      return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none; color:var(--cyan); font-weight:600; border:1px solid var(--cyan); padding:0.35rem 0.75rem; border-radius:6px; font-size:0.85rem;">${badge.label}</a>`;
+    })
+    .join('');
+}
+
+/* ------------------------------------------------------------------ */
+/* YouTube hero player                                                */
+/* ------------------------------------------------------------------ */
+
+function initVideo() {
+  const iframe = document.getElementById('hero-video');
+  if (iframe) iframe.src = `${YOUTUBE_EMBED_URL}?modestbranding=1&rel=0&showinfo=0`;
+}
+
+function openYouTubeFallback() {
+  window.open(YOUTUBE_WATCH_URL, '_blank');
+}
+
+/* ------------------------------------------------------------------ */
+/* Config builder (mcpServers + Tracker Bridge)                       */
+/* ------------------------------------------------------------------ */
+
+function initConfigBuilder() {
+  rebuildConfig();
+}
+
+function setHost(host, btn) {
+  currentHost = host;
+  document.querySelectorAll('.host-tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.host === host);
+  });
+  rebuildConfig();
+  toast(`Host set to ${HOST_CONFIGS[host].label}`);
+}
+
+function rebuildConfig() {
+  const env = {};
+  const hintLines = [];
+
+  activeTrackers.forEach((trackerKey) => {
+    const t = TRACKER_ENVS[trackerKey];
+    if (!t) return;
+    hintLines.push(`• ${t.name}: ${t.required.join(', ')}`);
+    t.required.forEach((v) => {
+      env[v] = t.placeholders[v] || `your-${v.toLowerCase()}`;
+    });
+    t.optional.forEach((v) => {
+      env[v] = t.placeholders[v] || `your-${v.toLowerCase()}`;
+    });
+  });
+
+  const mcpServers = {
+    cadenceos: {
+      command: 'npx',
+      args: ['-y', '@cadence-os/mcp'],
+    },
+  };
+  if (Object.keys(env).length > 0) {
+    mcpServers.cadenceos.env = env;
+  }
+
+  const cfg = { mcpServers };
+  const pre = document.getElementById('config-json');
+  if (pre) pre.textContent = JSON.stringify(cfg, null, 2);
+
+  const hintEl = document.getElementById('config-env-hint');
+  if (hintEl) {
+    hintEl.innerHTML = hintLines.length
+      ? `<strong>Set these env vars in your host:</strong><br>${hintLines.join('<br>')}`
+      : '';
+  }
+}
+
+function copyConfigJson() {
+  const pre = document.getElementById('config-json');
+  const text = pre ? pre.textContent : '';
+  copyText(text).then((ok) => {
+    toast(ok ? 'Config JSON copied to clipboard' : 'Copy failed');
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -106,11 +382,14 @@ function renderModulePills() {
   if (!container) return;
   const pills = [
     { value: 'all', label: 'All Modules' },
-    ...capabilities.modules.map(m => ({ value: String(m.number), label: `Module ${m.number}` })),
+    ...capabilities.modules.map((m) => ({ value: String(m.number), label: `Module ${m.number}` })),
   ];
-  container.innerHTML = pills.map(p =>
-    `<button class="pill ${currentFilter.module === p.value ? 'active' : ''}" data-filter="module" data-value="${p.value}">${p.label}</button>`
-  ).join('');
+  container.innerHTML = pills
+    .map(
+      (p) =>
+        `<button class="pill ${currentFilter.module === p.value ? 'active' : ''}" data-filter="module" data-value="${p.value}">${p.label}</button>`
+    )
+    .join('');
   attachPillHandlers(container);
 }
 
@@ -124,18 +403,21 @@ function renderSectorPills() {
       label: s,
     })),
   ];
-  container.innerHTML = pills.map(p =>
-    `<button class="pill ${currentFilter.sector === p.value ? 'active' : ''}" data-filter="sector" data-value="${p.value}">${p.label}</button>`
-  ).join('');
+  container.innerHTML = pills
+    .map(
+      (p) =>
+        `<button class="pill ${currentFilter.sector === p.value ? 'active' : ''}" data-filter="sector" data-value="${p.value}">${p.label}</button>`
+    )
+    .join('');
   attachPillHandlers(container);
 }
 
 function attachPillHandlers(container) {
-  container.querySelectorAll('.pill').forEach(btn => {
+  container.querySelectorAll('.pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter;
       const value = btn.dataset.value;
-      container.querySelectorAll('.pill').forEach(b => {
+      container.querySelectorAll('.pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.value === value);
       });
       currentFilter[filter] = value;
@@ -167,7 +449,7 @@ function renderTools() {
   const grid = document.getElementById('tool-grid');
   if (!grid) return;
 
-  const filtered = allTools.filter(tool => {
+  const filtered = allTools.filter((tool) => {
     if (currentFilter.module !== 'all' && String(tool.moduleNumber) !== currentFilter.module) return false;
     if (currentFilter.sector !== 'all') {
       const sectorLabel = {
@@ -180,10 +462,15 @@ function renderTools() {
     }
     if (currentFilter.query) {
       const haystack = [
-        tool.name, tool.purpose, tool.whereToUse, tool.examplePrompt,
-        tool.inputFields.map(f => f.name + ' ' + f.type + ' ' + f.description).join(' '),
-        tool.outputFields.map(f => f.name + ' ' + f.description).join(' '),
-      ].join(' ').toLowerCase();
+        tool.name,
+        tool.purpose,
+        tool.whereToUse,
+        tool.examplePrompt,
+        tool.inputFields.map((f) => f.name + ' ' + f.type + ' ' + f.description).join(' '),
+        tool.outputFields.map((f) => f.name + ' ' + f.description).join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
       if (!haystack.includes(currentFilter.query)) return false;
     }
     return true;
@@ -213,9 +500,12 @@ function renderTools() {
     // Input parameters table
     const tbody = el.querySelector('.param-table tbody');
     if (tool.inputFields && tool.inputFields.length) {
-      tbody.innerHTML = tool.inputFields.map(f =>
-        `<tr><td><code>${f.name}</code></td><td>${f.required ? '<span style="color:var(--warning)">Yes</span>' : 'No'}</td><td><code>${f.type}</code></td><td>${f.description}</td></tr>`
-      ).join('');
+      tbody.innerHTML = tool.inputFields
+        .map(
+          (f) =>
+            `<tr><td><code>${f.name}</code></td><td>${f.required ? '<span style="color:var(--warning)">Yes</span>' : 'No'}</td><td><code>${f.type}</code></td><td>${f.description}</td></tr>`
+        )
+        .join('');
     } else {
       tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);font-size:0.8rem;">No parameters</td></tr>`;
     }
@@ -223,7 +513,7 @@ function renderTools() {
     // Output format
     const outputList = el.querySelector('.output-list');
     if (tool.outputFields && tool.outputFields.length) {
-      outputList.innerHTML = tool.outputFields.map(f => `<li><code>${f.name}</code> — ${f.description}</li>`).join('');
+      outputList.innerHTML = tool.outputFields.map((f) => `<li><code>${f.name}</code> — ${f.description}</li>`).join('');
     } else {
       outputList.innerHTML = `<li style="color:var(--text-muted);font-size:0.8rem;">See ToolResponse envelope</li>`;
     }
@@ -245,7 +535,7 @@ function renderTools() {
 function updateCount() {
   const el = document.getElementById('tool-count');
   if (!el) return;
-  const count = allTools.filter(tool => {
+  const count = allTools.filter((tool) => {
     if (currentFilter.module !== 'all' && String(tool.moduleNumber) !== currentFilter.module) return false;
     if (currentFilter.sector !== 'all') {
       const sectorLabel = {
@@ -277,12 +567,16 @@ function openDrawer(tool) {
 
   title.textContent = `${tool.name} — Module ${tool.moduleNumber}`;
 
-  const inputRows = (tool.inputFields || []).map(f =>
-    `<tr><td><code>${f.name}</code></td><td>${f.required ? '<span style="color:var(--warning)">required</span>' : 'optional'}</td><td><code>${f.type}</code></td><td>${f.description}</td></tr>`
-  ).join('') || `<tr><td colspan="4" style="color:var(--text-muted)">No parameters</td></tr>`;
+  const inputRows = (tool.inputFields || [])
+    .map(
+      (f) =>
+        `<tr><td><code>${f.name}</code></td><td>${f.required ? '<span style="color:var(--warning)">required</span>' : 'optional'}</td><td><code>${f.type}</code></td><td>${f.description}</td></tr>`
+    )
+    .join('') || `<tr><td colspan="4" style="color:var(--text-muted)">No parameters</td></tr>`;
 
-  const outputItems = (tool.outputFields || []).map(f => `<li><code>${f.name}</code> — ${f.description}</li>`).join('') ||
-    `<li style="color:var(--text-muted)">See ToolResponse envelope ({ ok, data, error, meta })</li>`;
+  const outputItems = (tool.outputFields || [])
+    .map((f) => `<li><code>${f.name}</code> — ${f.description}</li>`)
+    .join('') || `<li style="color:var(--text-muted)">See ToolResponse envelope ({ ok, data, error, meta })</li>`;
 
   body.innerHTML = `
     <div style="margin-bottom:1rem;">
@@ -308,7 +602,7 @@ function openDrawer(tool) {
 
     <h3>Example Prompt</h3>
     <div class="prompt-text" style="max-height:none;">${tool.examplePrompt}</div>
-    <button class="btn-copy-prompt" onclick="copyPrompt(this)" style="width:auto;margin-top:0.5rem;">Copy Prompt &#128203;</button>
+    <button class="btn-copy-prompt" onclick="copyPrompt(this)" style="width:auto;margin-top:0.5rem;">Copy Prompt 📋</button>
   `;
 
   overlay.style.display = 'flex';
@@ -334,7 +628,11 @@ async function copyText(text) {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (_) { return false; }
+    try {
+      document.execCommand('copy');
+    } catch (_) {
+      return false;
+    }
     document.body.removeChild(ta);
     return true;
   }
@@ -349,9 +647,9 @@ function copyPrompt(btn) {
     text = btn.previousElementSibling.textContent;
   }
   if (!text) return;
-  copyText(text).then(ok => {
+  copyText(text).then((ok) => {
     const orig = btn.textContent;
-    btn.textContent = ok ? 'Copied! &#128680;' : 'Copy failed';
+    btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
     btn.style.background = ok ? 'var(--success)' : 'var(--danger)';
     btn.style.color = ok ? '#002230' : '#fff';
     setTimeout(() => {
@@ -363,11 +661,8 @@ function copyPrompt(btn) {
 }
 
 function copyNpxInit() {
-  copyText('npx @cadence-os/mcp init').then(ok => {
-    const btn = document.querySelector('.btn-primary');
-    const orig = btn.innerHTML;
-    btn.innerHTML = ok ? 'Copied! &#128680;' : 'Copy failed';
-    setTimeout(() => { btn.innerHTML = orig; }, 1500);
+  copyText('npx @cadence-os/mcp init').then((ok) => {
+    toast(ok ? 'Copied `npx @cadence-os/mcp init`' : 'Copy failed');
   });
 }
 
@@ -379,11 +674,29 @@ function copyWorkflowPrompt(btn) {
 
 function copySnippet(btn) {
   const pre = btn.closest('.tracker-snippet').querySelector('.snippet-code');
-  copyText(pre.textContent).then(ok => {
+  copyText(pre.textContent).then((ok) => {
     const orig = btn.textContent;
-    btn.textContent = ok ? 'Copied! &#128680;' : 'Copy failed';
-    setTimeout(() => { btn.textContent = orig; }, 1500);
+    btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 1500);
   });
+}
+
+function toast(message) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('show');
+  }, 10);
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+  }, 2500);
 }
 
 /* ------------------------------------------------------------------ */
@@ -406,25 +719,41 @@ function renderWorkflows() {
 
     // Step chain
     const chain = el.querySelector('.step-chain');
-    chain.innerHTML = wf.steps.map((s, i) =>
-      `<div class="step-item">
+    chain.innerHTML = wf.steps
+      .map(
+        (s, i) =>
+          `<div class="step-item">
         <span class="step-num">${s.step}</span>
         <span class="step-tool">${s.tool}</span>
         ${i < wf.steps.length - 1 ? '<span style="color:var(--text-muted);font-size:0.7rem;">&#8594;</span>' : ''}
       </div>`
-    ).join('');
+      )
+      .join('');
 
     // HITL checkpoints — steps whose tool is HITL-guarded
     const hitlList = el.querySelector('.hitl-list');
-    const hitlTools = ['document_exporter', 'tracker_sync_work_items', 'tracker_post_status_comment'];
-    const hitlSteps = wf.steps.filter(s => hitlTools.includes(s.tool));
+    const hitlTools = [
+      'document_exporter',
+      'tracker_sync_work_items',
+      'tracker_post_status_comment',
+      'executive_steering_report_generator',
+      'qbr_and_portfolio_rollup_synthesizer',
+      'retro_evidence_and_sentiment_gatherer',
+      'retro_action_accountability_tracker',
+      'artifact_quality_and_compliance_evaluator',
+      'hallucination_and_citation_verifier',
+      'knowledge_base_ingestor',
+      'project_memory_manager',
+      'diagram_and_whiteboard_generator',
+    ];
+    const hitlSteps = wf.steps.filter((s) => hitlTools.includes(s.tool));
     hitlList.innerHTML = hitlSteps.length
-      ? hitlSteps.map(s => `<li>Confirm <code>${s.tool}</code> with dryRun: false + confirmationToken + idempotencyKey</li>`).join('')
+      ? hitlSteps.map((s) => `<li>Confirm <code>${s.tool}</code> with dryRun: false + confirmationToken + idempotencyKey</li>`).join('')
       : `<li style="color:var(--text-muted)">No HITL-guarded mutating steps in this workflow.</li>`;
 
     // Verification checklist
     const checklist = el.querySelector('.checklist');
-    checklist.innerHTML = wf.checklist.map(item => `<li>${item}</li>`).join('');
+    checklist.innerHTML = wf.checklist.map((item) => `<li>${item}</li>`).join('');
 
     // Prompt text (hidden)
     const promptDiv = el.querySelector('.prompt-text');
@@ -473,11 +802,11 @@ function renderTrackers() {
     el.querySelector('.tracker-fallback').textContent = adapter.fallback;
 
     const reqList = el.querySelector('.env-list.required');
-    reqList.innerHTML = adapter.required.map(v => `<li><code>${v}</code></li>`).join('');
+    reqList.innerHTML = adapter.required.map((v) => `<li><code>${v}</code></li>`).join('');
 
     const optList = el.querySelector('.env-list.optional');
     if (adapter.optional && adapter.optional.length) {
-      optList.innerHTML = adapter.optional.map(v => `<li><code>${v}</code></li>`).join('');
+      optList.innerHTML = adapter.optional.map((v) => `<li><code>${v}</code></li>`).join('');
     } else {
       optList.innerHTML = `<li style="color:var(--text-muted);font-size:0.8rem;">None</li>`;
     }
@@ -500,34 +829,64 @@ function renderFormats() {
   if (!grid || !capabilities) return;
 
   const items = [
-    ...capabilities.exporterFormats.map(f => ({ ...f, group: 'Exporter (document_exporter)' })),
-    ...capabilities.diagramFormats.map(f => ({ ...f, group: 'Diagram (diagram_and_whiteboard_generator)' })),
+    ...capabilities.exporterFormats.map((f) => ({ ...f, group: 'Exporter (document_exporter)' })),
+    ...capabilities.diagramFormats.map((f) => ({ ...f, group: 'Diagram (diagram_and_whiteboard_generator)' })),
   ];
 
-  grid.innerHTML = items.map(item =>
-    `<div class="format-card">
+  grid.innerHTML = items
+    .map(
+      (item) =>
+        `<div class="format-card">
       <h3>${item.format}</h3>
       <p>${item.group}</p>
       <p>Extension: <code>${item.extension}</code></p>
       <p>Library: <code>${item.library}</code></p>
       <p>Validation: ${item.validation}</p>
     </div>`
-  ).join('');
+    )
+    .join('');
 }
 
 /* ------------------------------------------------------------------ */
 /* Tabs                                                               */
 /* ------------------------------------------------------------------ */
 
+function openTab(tabId, btn) {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const panel = document.getElementById('panel-' + tabId);
+  if (panel) panel.classList.add('active');
+  // Close mobile menu if open
+  const nav = document.getElementById('navbar-nav');
+  if (nav) nav.classList.remove('open');
+}
+
 function setupTabs() {
-  document.querySelectorAll('.tab').forEach(tab => {
+  document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      const panel = document.getElementById('panel-' + tab.dataset.tab);
-      if (panel) panel.classList.add('active');
+      openTab(tab.dataset.tab, tab);
     });
+  });
+}
+
+function toggleMobileMenu() {
+  const nav = document.getElementById('navbar-nav');
+  if (nav) nav.classList.toggle('open');
+}
+
+/* ------------------------------------------------------------------ */
+/* Navbar scroll behavior                                             */
+/* ------------------------------------------------------------------ */
+
+function initNavbar() {
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 10) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
   });
 }
 
@@ -563,11 +922,15 @@ function closeMcpModal(event) {
 
 function copyMcpConfig() {
   const pre = document.getElementById('mcp-json');
-  copyText(pre ? pre.textContent : '').then(ok => {
+  copyText(pre ? pre.textContent : '').then((ok) => {
     const btn = document.querySelector('#mcp-modal .btn-copy');
-    const orig = btn.textContent;
-    btn.textContent = ok ? 'Copied! &#128680;' : 'Copy failed';
-    setTimeout(() => { btn.textContent = orig; }, 1500);
+    const orig = btn ? btn.textContent : '';
+    if (btn) {
+      btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1500);
+    }
   });
 }
 
@@ -580,3 +943,9 @@ window.closeDrawer = closeDrawer;
 window.showMcpConfig = showMcpConfig;
 window.closeMcpModal = closeMcpModal;
 window.copyMcpConfig = copyMcpConfig;
+window.openTab = openTab;
+window.toggleMobileMenu = toggleMobileMenu;
+window.setHost = setHost;
+window.rebuildConfig = rebuildConfig;
+window.copyConfigJson = copyConfigJson;
+window.openYouTubeFallback = openYouTubeFallback;

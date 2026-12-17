@@ -12,7 +12,7 @@
  * no placeholder URLs.
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 
 const ROOT = process.cwd();
 const README_PATH = `${ROOT}/README.md`;
@@ -212,20 +212,39 @@ for (let i = 0; i < moduleHeaders.length; i++) {
 // ### Verification checklist
 // - [ ] item 1
 // ...
-const workflowRegex = /## Workflow (\d+) — ([^\n]+)\n\*\*Goal:\*\* ([^\n]+)\n\n### Exact tool sequence\n\n```\n((?:Step \d+: [^\n]+\n)*)```\n\n### Copy-pasteable prompt\n\n```\n([\s\S]*?)\n```\n\n### Verification checklist\n((?:- \[ \] [^\n]+\n?)+)/g;
+// Robust section-splitting parser for END_TO_END_WORKFLOWS.md.
+// Splits on "## Workflow N — Title" headers, then extracts Goal, tool
+// sequence, copy-pasteable prompt, and verification checklist per section.
+const workflowHeaderRegex = /## Workflow (\d+)\s*[—-]\s*([^\n]+)/g;
+const workflowHeaders = [];
+let wh;
+while ((wh = workflowHeaderRegex.exec(workflows)) !== null) {
+  workflowHeaders.push({
+    index: wh.index,
+    number: parseInt(wh[1], 10),
+    title: wh[2].trim(),
+  });
+}
+workflowHeaderRegex.lastIndex = 0;
 
 const workflowsData = [];
-let wfMatch;
-while ((wfMatch = workflowRegex.exec(workflows)) !== null) {
-  const wfNum = parseInt(wfMatch[1], 10);
-  const wfTitle = wfMatch[2].trim();
-  const wfGoal = wfMatch[3].trim();
-  const stepsRaw = wfMatch[4];
-  const prompt = wfMatch[5].trim();
-  const checklistRaw = wfMatch[6];
+for (let i = 0; i < workflowHeaders.length; i++) {
+  const hdr = workflowHeaders[i];
+  const sectionStart = hdr.index;
+  const sectionEnd =
+    i + 1 < workflowHeaders.length ? workflowHeaders[i + 1].index : workflows.length;
+  const section = workflows.slice(sectionStart, sectionEnd);
 
+  // Goal
+  const goalMatch = section.match(/\*\*Goal:\*\*\s*([^\n]+)/);
+  const wfGoal = goalMatch ? goalMatch[1].trim() : '';
+
+  // Steps: inside the ``` block after "### Exact tool sequence"
+  const stepsSeq = section.split('### Exact tool sequence')[1] || '';
+  const stepsBlock = stepsSeq.match(/```\n([\s\S]*?)\n```/);
+  const stepsRaw = stepsBlock ? stepsBlock[1] : '';
   const steps = [];
-  const stepLines = stepsRaw.split('\n').filter(l => l.trim());
+  const stepLines = stepsRaw.split('\n').filter((l) => l.trim());
   for (const line of stepLines) {
     const sm = line.match(/Step (\d+): `?([^`]+)`?\s*(.*)/);
     if (sm) {
@@ -233,19 +252,27 @@ while ((wfMatch = workflowRegex.exec(workflows)) !== null) {
     }
   }
 
-  const checklist = checklistRaw.split('\n').filter(l => l.startsWith('- [ ]')).map(l => l.replace('- [ ]', '').trim());
+  // Copy-pasteable prompt: inside the ``` block after "### Copy-pasteable prompt"
+  const promptSeq = section.split('### Copy-pasteable prompt')[1] || '';
+  const promptBlock = promptSeq.match(/```\n([\s\S]*?)\n```/);
+  const wfPrompt = promptBlock ? promptBlock[1].trim() : '';
+
+  // Verification checklist
+  const checklistSeq = section.split('### Verification checklist')[1] || '';
+  const checklist = checklistSeq
+    .split('\n')
+    .filter((l) => l.startsWith('- [ ]'))
+    .map((l) => l.replace('- [ ]', '').trim());
 
   workflowsData.push({
-    number: wfNum,
-    title: wfTitle,
+    number: hdr.number,
+    title: hdr.title,
     goal: wfGoal,
     steps,
-    prompt,
+    prompt: wfPrompt,
     checklist,
   });
 }
-
-workflowRegex.lastIndex = 0;
 
 /* ------------------------------------------------------------------ */
 /* 4. Tracker adapters & environment variables (from README.md table) */
@@ -321,6 +348,9 @@ const targetSectors = ['Public Sector', 'Private Enterprise', 'Global Consulting
 /* 6. Assemble capabilities.json                                      */
 /* ------------------------------------------------------------------ */
 
+// Derived counts from the actually-parsed module data (single source of truth).
+const toolCount = modules.reduce((sum, m) => sum + m.tools.length, 0);
+
 const capabilities = {
   generatedAt: new Date().toISOString(),
   source: {
@@ -333,11 +363,11 @@ const capabilities = {
     version: '0.2.1',
     mcpName: 'io.github.MujeebMohammed-Gits/cadenceos',
     entryPoint: 'npx @cadence-os/mcp',
-    totalTools: 55,
-    deliveryTools: 50,
+    totalTools: 1 + toolCount + 4,   // 1 diagnostic + delivery + 4 tracker bridges
+    deliveryTools: toolCount,
     coreDiagnosticTools: 1,
     trackerBridgeTools: 4,
-    modules: 16,
+    modules: modules.length,
   },
   badges,
   sectors,
@@ -359,7 +389,21 @@ if (!existsSync(outDir)) {
 
 writeFileSync(OUT_PATH, JSON.stringify(capabilities, null, 2));
 
-const toolCount = modules.reduce((sum, m) => sum + m.tools.length, 0);
+/* Copy the CadenceOS logo into site/assets so GitHub Pages serves it
+   reliably via a relative path (no broken GitHub raw URLs). */
+const LOGO_SRC = `${ROOT}/assets/logo.jpg`;
+const LOGO_DST_DIR = `${ROOT}/site/assets`;
+if (!existsSync(LOGO_DST_DIR)) {
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(LOGO_DST_DIR, { recursive: true });
+}
+try {
+  copyFileSync(LOGO_SRC, `${LOGO_DST_DIR}/logo.jpg`);
+  console.log(`  Logo copied: ${LOGO_SRC} → ${LOGO_DST_DIR}/logo.jpg`);
+} catch (_) {
+  console.log(`  (logo copy skipped — source not found at ${LOGO_SRC})`);
+}
+
 console.log(`✓ Generated ${OUT_PATH}`);
 console.log(`  Modules: ${modules.length}`);
 console.log(`  Tools parsed: ${toolCount}`);

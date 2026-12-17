@@ -4,44 +4,143 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CadenceOS MCP — Documentation Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ======================= HERO ======================= -->
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-logo">
-        <img src="../assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" />
+  <!-- ======================= STICKY GLASS NAVBAR ======================= -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-brand" onclick="openTab('tools')">
+        <img src="assets/logo.jpg" alt="CadenceOS logo" class="navbar-logo" />
+        <span class="navbar-title">CadenceOS<span class="navbar-title-accent">MCP</span></span>
       </div>
-      <h1>CadenceOS MCP</h1>
+      <div class="navbar-nav" id="navbar-nav">
+        <a href="#" class="nav-link" onclick="openTab('tools'); return false;">Tools Explorer</a>
+        <a href="#" class="nav-link" onclick="openTab('workflows'); return false;">Workflows</a>
+        <a href="#" class="nav-link" onclick="openTab('tracker'); return false;">Tracker &amp; Exporter</a>
+        <a href="#" class="nav-link" onclick="openTab('guardrails'); return false;">Guardrails</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="btn btn-sm btn-outline" onclick="copyNpxInit()" title="Copy npx init command">npx init</button>
+        <button class="btn btn-sm btn-outline" onclick="showMcpConfig()" title="Show mcpServers JSON">mcpServers</button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" onclick="toggleMobileMenu()">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================= HERO ======================= -->
+  <header class="hero" id="hero">
+    <div class="hero-inner">
+      <!-- 3D motion logo -->
+      <div class="logo-motion-wrap" id="logo-motion">
+        <div class="hud-ring"></div>
+        <div class="heartbeat-wrap">
+          <svg class="heartbeat-svg" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
+            <path class="heartbeat-line" d="M 40 90 Q 110 90 110 130 T 260 90 T 380 90" />
+          </svg>
+        </div>
+        <img src="assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" class="hero-logo" draggable="false" />
+      </div>
+
+      <h1 class="hero-title">CadenceOS<span class="hero-title-accent"> MCP</span></h1>
       <p class="hero-sub">The Open, Agent-Native Delivery Operating System for MCP</p>
+
+      <!-- YouTube walkthrough (16:9 glassmorphic player) -->
+      <div class="hero-video-card">
+        <div class="video-frame">
+          <iframe
+            id="hero-video"
+            class="video-iframe"
+            src=""
+            title="CadenceOS MCP Walkthrough"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <button class="btn btn-outline btn-video" onclick="openYouTubeFallback()" title="Watch on YouTube">
+          <span class="btn-icon">▶</span> Watch on YouTube (@mujzAgenticAIDelivery)
+        </button>
+      </div>
 
       <!-- Registry badges in hero -->
       <div class="badge-row" id="hero-badges"></div>
 
       <div class="hero-actions">
         <button class="btn btn-primary" onclick="copyNpxInit()">
-          <span class="btn-icon">&#128730;</span> Copy <code>npx @cadence-os/mcp init</code>
+          <span class="btn-icon">🚀</span> Copy <code>npx @cadence-os/mcp init</code>
         </button>
         <button class="btn btn-outline" onclick="showMcpConfig()">
-          <span class="btn-icon">&#128207;</span> mcpServers JSON
+          <span class="btn-icon">🔧</span> mcpServers JSON
         </button>
       </div>
     </div>
   </header>
 
+  <!-- ======================= CONFIG BUILDER (mcpServers + Tracker Bridges) ======================= -->
+  <section class="config-section" id="config-builder">
+    <div class="config-inner">
+      <h2 class="config-title">🔧 Interactive <code>mcpServers</code> + Tracker Bridge Config Builder</h2>
+      <p class="config-sub">
+        Pick your host, toggle the tracker bridges you want, and a live <code>mcpServers</code> JSON block is generated
+        with the exact environment variables injected. Click <strong>Copy Custom JSON</strong> to take it.
+      </p>
+
+      <!-- Host tabs -->
+      <div class="host-tabs" id="host-tabs">
+        <button class="host-tab active" data-host="claude-code" onclick="setHost('claude-code', this)">Claude Code</button>
+        <button class="host-tab" data-host="cursor" onclick="setHost('cursor', this)">Cursor</button>
+        <button class="host-tab" data-host="codex" onclick="setHost('codex', this)">OpenAI Codex</button>
+        <button class="host-tab" data-host="vscode" onclick="setHost('vscode', this)">VS Code / Windsurf</button>
+        <button class="host-tab" data-host="claude-desktop" onclick="setHost('claude-desktop', this)">Claude Desktop</button>
+        <button class="host-tab" data-host="streamable-http" onclick="setHost('streamable-http', this)">Streamable HTTP :3000</button>
+      </div>
+
+      <!-- Tracker bridge checkboxes -->
+      <div class="tracker-picker">
+        <h3 class="tracker-picker-title">Tracker Bridges</h3>
+        <div class="tracker-checks">
+          <label class="tracker-check"><input type="checkbox" data-tracker="jira" onchange="rebuildConfig()" /> Jira</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="azure-devops" onchange="rebuildConfig()" /> Azure DevOps</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="github" onchange="rebuildConfig()" /> GitHub</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="asana" onchange="rebuildConfig()" /> Asana</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="custom" onchange="rebuildConfig()" /> Custom Connector YAML</label>
+        </div>
+        <p class="tracker-hint">Credentials are read from env vars; with none set, <code>MockSandbox</code> is used for local dry-runs.</p>
+      </div>
+
+      <!-- Live JSON output -->
+      <div class="config-output">
+        <div class="config-output-header">
+          <span>Generated <code>mcpServers</code> JSON</span>
+          <button class="btn btn-sm btn-primary" onclick="copyConfigJson()">Copy Custom JSON 📋</button>
+        </div>
+        <pre class="config-json-wrap"><code id="config-json"></code></pre>
+      </div>
+
+      <div class="config-env-hint" id="config-env-hint"></div>
+    </div>
+  </section>
+
   <!-- Portal link banner -->
   <div class="portal-banner">
-    <strong>&#128293;</strong>
-    Live documentation portal: <a href="https://mujeebmohammed-gits.github.io/cadenceos/" target="_blank" rel="noopener">https://mujeebmohammed-gits.github.io/cadenceos/</a>
+    <strong>🔗</strong>
+    Live documentation portal:
+    <a href="https://mujeebmohammed-gits.github.io/cadenceos/" target="_blank" rel="noopener">https://mujeebmohammed-gits.github.io/cadenceos/</a>
   </div>
 
   <!-- ======================= NAV TABS ======================= -->
-  <nav class="tabs">
-    <button class="tab active" data-tab="tools">Tools Explorer</button>
-    <button class="tab" data-tab="workflows">End-to-End Workflows</button>
-    <button class="tab" data-tab="tracker">Tracker &amp; Exporter Setup</button>
-    <button class="tab" data-tab="guardrails">Enterprise Guardrails</button>
+  <nav class="tabs" id="main-tabs">
+    <button class="tab active" data-tab="tools" onclick="openTab('tools', this)">Tools Explorer</button>
+    <button class="tab" data-tab="workflows" onclick="openTab('workflows', this)">End-to-End Workflows</button>
+    <button class="tab" data-tab="tracker" onclick="openTab('tracker', this)">Tracker &amp; Exporter Setup</button>
+    <button class="tab" data-tab="guardrails" onclick="openTab('guardrails', this)">Enterprise Guardrails</button>
   </nav>
 
   <!-- ======================= TOOLS TAB ======================= -->
@@ -86,7 +185,7 @@
         </div>
         <div class="card-footer">
           <p><strong>Where to use:</strong> <span class="where-to-use"></span></p>
-          <button class="btn-copy-prompt" onclick="copyPrompt(this)">Copy Prompt &#128203;</button>
+          <button class="btn-copy-prompt" onclick="copyPrompt(this)">Copy Prompt 📋</button>
           <div class="prompt-text" style="display:none;"></div>
         </div>
       </article>
@@ -120,7 +219,7 @@
           <h3>Verification Checklist</h3>
           <ul class="checklist"></ul>
         </div>
-        <button class="btn-copy-prompt" onclick="copyWorkflowPrompt(this)">Copy Full Workflow Prompt &#128203;</button>
+        <button class="btn-copy-prompt" onclick="copyWorkflowPrompt(this)">Copy Full Workflow Prompt 📋</button>
         <div class="prompt-text" style="display:none;"></div>
       </article>
     </template>
@@ -149,7 +248,7 @@
         <div class="tracker-snippet">
           <h4>Example Shell Export</h4>
           <pre class="snippet-code"></pre>
-          <button class="btn-copy" onclick="copySnippet(this)">Copy &#128203;</button>
+          <button class="btn-copy" onclick="copySnippet(this)">Copy 📋</button>
         </div>
       </article>
     </template>
@@ -218,12 +317,37 @@
     <div class="modal-content">
       <h3>mcpServers JSON — Claude Code, Cursor, VS Code, Antigravity, Windsurf</h3>
       <pre id="mcp-json"></pre>
-      <button class="btn-copy" onclick="copyMcpConfig()">Copy &#128203;</button>
+      <button class="btn-copy" onclick="copyMcpConfig()">Copy 📋</button>
       <button class="btn-close" onclick="closeMcpModal()">Close</button>
       <h4>Streamable HTTP (enterprise mode, :3000)</h4>
       <pre><code>TRANSPORT=streamable-http node packages/server/dist/transports/streamable-http.js</code></pre>
     </div>
   </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="CadenceOS logo" class="footer-logo" draggable="false" />
+        <div class="footer-text">
+          <div class="footer-credit">CadenceOS/MCP by <strong>Mujeeb Mohammed</strong></div>
+          <div class="footer-socials">
+            <a href="https://linkedin.com/in/mujeebmohammed" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
+            <a href="https://github.com/MujeebMohammed-Gits" target="_blank" rel="noopener" aria-label="GitHub">⌂</a>
+            <a href="https://youtube.com/@mujzAgenticAIDelivery" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+            <a href="https://instagram.com/mujeebmohammed" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-badges" id="footer-badges"></div>
+    </div>
+    <div class="footer-note">
+      Built 100% from the CadenceOS MCP tool registry, Zod schemas, and repo docs. Zero invented tools or placeholder text.
+    </div>
+  </footer>
 
   <script src="app.js"></script>
 </body>

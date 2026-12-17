@@ -1,0 +1,3 @@
+- Use `dryRun: true` first to get a token and key before committing any mutating action.
+- Regenerate `site/data/capabilities.json` by running `node scripts/build-docs-data.js`.
+- Run `npm run eval` to execute the 4-tier evals suite.
