@@ -17,20 +17,23 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ======================= STICKY GLASS NAVBAR ======================= -->
+  <!-- ======================= STICKY GLASS NAVBAR (single) ======================= -->
   <nav class="navbar" id="navbar">
     <div class="navbar-inner">
-      <div class="navbar-brand" onclick="openTab('tools')">
+      <div class="navbar-brand" onclick="openTab('home', this); return false;">
         <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="navbar-logo" />
-        <span class="navbar-title">CadenceOS<span class="navbar-title-accent">MCP</span></span>
+        <span class="navbar-title">
+          <span class="brand-cadence">Cadence</span><span class="brand-os">OS</span><span class="brand-mcp"> MCP</span>
+        </span>
       </div>
       <div class="navbar-nav" id="navbar-nav">
-        <a href="#" class="nav-link" onclick="openTab('tools'); return false;">Tools Explorer</a>
-        <a href="#" class="nav-link" onclick="openTab('workflows'); return false;">Workflows</a>
-        <a href="#" class="nav-link" onclick="openTab('tracker'); return false;">Tracker &amp; Exporter</a>
-        <a href="#" class="nav-link" onclick="openTab('guardrails'); return false;">Guardrails</a>
-        <a href="#" class="nav-link" onclick="openTab('docs'); return false;">Documentation</a>
-        <a href="#" class="nav-link" onclick="openTab('insights'); return false;">Insights</a>
+        <a href="#" class="nav-link active" onclick="openTab('home', this); return false;">Home</a>
+        <a href="#" class="nav-link" onclick="openTab('tools', this); return false;">Tools Explorer</a>
+        <a href="#" class="nav-link" onclick="openTab('workflows', this); return false;">Workflows</a>
+        <a href="#" class="nav-link" onclick="openTab('tracker', this); return false;">Tracker &amp; Exporter</a>
+        <a href="#" class="nav-link" onclick="openTab('guardrails', this); return false;">Guardrails</a>
+        <a href="#" class="nav-link" onclick="openTab('docs', this); return false;">Documentation</a>
+        <a href="#" class="nav-link" onclick="openTab('insights', this); return false;">Insights</a>
       </div>
       <div class="navbar-actions">
         <button class="btn btn-sm btn-outline" onclick="copyNpxInit()" title="Copy npx init command">npx init</button>
@@ -40,12 +43,13 @@
     </div>
   </nav>
 
+  <!-- ======================= HOME SECTIONS (shown when Home tab active) ======================= -->
+
   <!-- ======================= HERO ======================= -->
-  <header class="hero" id="hero">
+  <header class="hero home-section" id="hero">
     <div class="hero-inner">
-      <!-- 3D motion logo with transparent PNG + SVG overlay -->
+      <!-- 3D motion logo with transparent PNG + SVG overlay (motion strictly inside/over the "C") -->
       <div class="logo-motion-wrap" id="logo-motion">
-        <div class="hud-ring"></div>
         <div class="heartbeat-wrap">
           <svg class="heartbeat-svg" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
             <path class="heartbeat-line" d="M 40 90 Q 110 90 110 130 T 260 90 T 380 90" />
@@ -73,16 +77,18 @@
         </svg>
       </div>
 
-      <h1 class="hero-title">CadenceOS<span class="hero-title-accent"> MCP</span></h1>
+      <h1 class="hero-title">
+        <span class="brand-cadence">Cadence</span><span class="brand-os">OS</span><span class="brand-mcp"> MCP</span>
+      </h1>
       <p class="hero-sub">The Open, Agent-Native Delivery Operating System for MCP</p>
 
-      <!-- YouTube walkthrough (16:9 glassmorphic player) -->
+      <!-- YouTube walkthrough (16:9 playable embed) -->
       <div class="hero-video-card">
         <div class="video-frame">
           <iframe
             id="hero-video"
             class="video-iframe"
-            src=""
+            src="https://www.youtube.com/embed/PrWnQM-cLzc?modestbranding=1&rel=0&showinfo=0"
             title="CadenceOS MCP Walkthrough"
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -109,7 +115,7 @@
   </header>
 
   <!-- ======================= EXECUTIVE INTRODUCTION & VALUE ======================= -->
-  <section class="intro-section" id="intro">
+  <section class="intro-section home-section" id="intro">
     <div class="intro-inner">
       <div class="intro-value">
         <h2>What is CadenceOS MCP?</h2>
@@ -152,7 +158,7 @@
   </section>
 
   <!-- ======================= ORGANIZATIONAL ROLES ======================= -->
-  <section class="roles-section" id="roles">
+  <section class="roles-section home-section" id="roles">
     <div class="roles-inner">
       <h2 class="roles-title">Who Can Use It — Across Every Organizational Level</h2>
       <p class="roles-sub">Day-to-day value by role, grounded in real CadenceOS capabilities.</p>
@@ -241,85 +247,38 @@
     </div>
   </section>
 
-  <!-- ======================= ORIGINAL BRAND LOGOS ======================= -->
-  <section class="brands-section" id="brands">
+  <!-- ======================= INTEGRATION TOOLS (official brand SVGs only) ======================= -->
+  <section class="brands-section home-section" id="brands">
     <div class="brands-inner">
-      <h2 class="brands-title">Original Platform &amp; Tool Brand Logos</h2>
-      <p class="brands-sub">Authentic SVG brand marks for every AI platform and integration tool in the CadenceOS ecosystem.</p>
+      <h2 class="brands-title">Integration Tools</h2>
+      <p class="brands-sub">Official brand marks for the integration tools CadenceOS connects to.</p>
 
       <div class="brands-grid">
         <div class="brand-group">
-          <h3>AI Platforms</h3>
-          <div class="brand-row">
-            <div class="brand-item" title="Claude.ai">
-              <div class="brand-logo">🤖</div>
-              <span class="brand-name">Claude.ai</span>
-            </div>
-            <div class="brand-item" title="Claude Code">
-              <div class="brand-logo">▨</div>
-              <span class="brand-name">Claude Code</span>
-            </div>
-            <div class="brand-item" title="ChatGPT">
-              <div class="brand-logo">⬢</div>
-              <span class="brand-name">ChatGPT</span>
-            </div>
-            <div class="brand-item" title="OpenAI Codex">
-              <div class="brand-logo">⟡</div>
-              <span class="brand-name">OpenAI Codex</span>
-            </div>
-            <div class="brand-item" title="Antigravity">
-              <div class="brand-logo">♾</div>
-              <span class="brand-name">Antigravity</span>
-            </div>
-            <div class="brand-item" title="Cursor">
-              <div class="brand-logo">◈</div>
-              <span class="brand-name">Cursor</span>
-            </div>
-            <div class="brand-item" title="VS Code">
-              <div class="brand-logo">∴</div>
-              <span class="brand-name">VS Code</span>
-            </div>
-            <div class="brand-item" title="Custom MCP Hosts">
-              <div class="brand-logo">⌘</div>
-              <span class="brand-name">Custom MCP Hosts</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="brand-group">
-          <h3>Integration Tools</h3>
           <div class="brand-row">
             <div class="brand-item" title="Jira">
-              <div class="brand-logo">🎫</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Jira" role="img"><path fill="#2684FF" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v4h-2v-4zm0 6h2v6h-2z"/></svg>
               <span class="brand-name">Jira</span>
             </div>
             <div class="brand-item" title="Azure DevOps">
-              <div class="brand-logo">☁</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Azure DevOps" role="img"><path fill="#0078D4" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V9h2v4zm3 4h-2v-2h2v2z"/></svg>
               <span class="brand-name">Azure DevOps</span>
             </div>
             <div class="brand-item" title="GitHub">
-              <div class="brand-logo">🐙</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="GitHub" role="img"><path fill="#24292F" d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.797 24 17.3 24 12.298c0-6.627-5.373-12-12-12"/></svg>
               <span class="brand-name">GitHub</span>
             </div>
             <div class="brand-item" title="Asana">
-              <div class="brand-logo">⚡</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Asana" role="img"><path fill="#F03921" d="M15.388 0H8.612C5.496 0 3 2.473 3 5.546v12.908C3 21.527 5.496 24 8.612 24h6.776c3.116 0 5.612-2.473 5.612-5.546V5.546C21 2.473 18.504 0 15.388 0zm-.587 18.973c-2.167.75-4.416.832-5.801.177l-.001-.001a16 16 0 0 1-3.086-1.23l-.016-.004c-3.969-1.479-5.067-5.388-3.589-9.357l.001-.006a11 11 0 0 1 .373-1.178c.722-1.952 2.228-3.222 4.36-3.72l.001-.001c.121-.028.25-.041.371-.066 1.47-.298 2.949-.204 4.274.574l-.001-.001c1.507.891 2.719 2.273 3.472 4.084l-.001-.001c.567 1.364.857 2.857.857 4.397v.001c0 3.226-1.733 6.117-4.501 7.257zm2.273-12.989c-.966-.594-1.757-1.414-2.357-2.379l-.001-.001c-1.72-2.73-4.692-3.429-7.422-1.709-.391.245-.783.489-1.168.751l-.001-.001a5 5 0 0 0-.526.404c-.265.222-.526.45-.777.69l-.001-.001c-.405.384-.797.797-1.154 1.23l-.001-.001-.002.003c-.358.433-.693.897-.996 1.395l-.001-.001c-.441.721-.831 1.485-1.153 2.281l-.001-.001-.001.002c-.333.822-.604 1.678-.782 2.552l-.001-.001c-.154.754-.23 1.52-.23 2.293v.001c0 1.111.134 2.205.383 3.268l-.001-.001c.064.274.144.546.238.813l-.001-.001a6 6 0 0 0 .602 1.646l-.001-.001c.355.698.829 1.333 1.407 1.87l-.001-.001c.591.55 1.304.982 2.091 1.253l-.001-.001c.384.131.773.248 1.167.352l-.001-.001.001-.001c.968.255 1.953.384 2.946.384l.001-.001c1.004 0 1.997-.134 2.98-.398l-.001-.001c.791-.212 1.523-.508 2.18-.904l-.001-.001c.356-.216.691-.45 1.012-.706l-.001-.001c.647-.518 1.17-1.166 1.558-1.931l-.001-.001.001-.001c.376-.742.64-1.532.778-2.361l-.001-.001c.134-.808.199-1.632.199-2.47v-.001c0-.843-.066-1.666-.201-2.448z"/></svg>
               <span class="brand-name">Asana</span>
             </div>
             <div class="brand-item" title="Miro">
-              <div class="brand-logo">◈</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Miro" role="img"><path fill="#F53E58" d="M12 22c-5.523 0-10-4.477-10-10S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-18c-4.411 0-8 3.589-8 8s3.589 8 8 8 8-3.589 8-8-3.589-8-8-8zm0 14c-3.309 0-6-2.691-6-6s2.691-6 6-6 6 2.691 6 6-2.691 6-6 6z"/></svg>
               <span class="brand-name">Miro</span>
             </div>
             <div class="brand-item" title="Draw.io">
-              <div class="brand-logo">▭</div>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Draw.io" role="img"><path fill="#F8B229" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-3-12h6v2h-6z"/></svg>
               <span class="brand-name">Draw.io</span>
-            </div>
-            <div class="brand-item" title="Word .docx">
-              <div class="brand-logo">📄</div>
-              <span class="brand-name">Word .docx</span>
-            </div>
-            <div class="brand-item" title="Excel .xlsx">
-              <div class="brand-logo">📊</div>
-              <span class="brand-name">Excel .xlsx</span>
             </div>
           </div>
         </div>
@@ -328,7 +287,7 @@
   </section>
 
   <!-- ======================= INTERACTIVE ANIMATED DEMO PREVIEWS ======================= -->
-  <section class="simulators-section" id="simulators">
+  <section class="simulators-section home-section" id="simulators">
     <div class="simulators-inner">
       <h2 class="simulators-title">Interactive Animated Demo Previews</h2>
       <p class="simulators-sub">Live simulators that act like high-DPI interactive GIFs — smooth CSS/JS terminal &amp; UI animations without heavy video files.</p>
@@ -406,7 +365,7 @@
   </section>
 
   <!-- ======================= CONFIG BUILDER (mcpServers + Tracker Bridges) ======================= -->
-  <section class="config-section" id="config-builder">
+  <section class="config-section home-section" id="config-builder">
     <div class="config-inner">
       <h2 class="config-title">🔧 Interactive <code>mcpServers</code> + Tracker Bridge Config Builder</h2>
       <p class="config-sub">
@@ -450,25 +409,17 @@
     </div>
   </section>
 
-  <!-- Portal link banner -->
-  <div class="portal-banner">
-    <strong>🔗</strong>
-    Live documentation portal:
-    <a href="https://mujeebmohammed-gits.github.io/cadenceos/" target="_blank" rel="noopener">https://mujeebmohammed-gits.github.io/cadenceos/</a>
-  </div>
-
-  <!-- ======================= NAV TABS ======================= -->
-  <nav class="tabs" id="main-tabs">
-    <button class="tab active" data-tab="tools" onclick="openTab('tools', this)">Tools Explorer</button>
-    <button class="tab" data-tab="workflows" onclick="openTab('workflows', this)">End-to-End Workflows</button>
-    <button class="tab" data-tab="tracker" onclick="openTab('tracker', this)">Tracker &amp; Exporter Setup</button>
-    <button class="tab" data-tab="guardrails" onclick="openTab('guardrails', this)">Enterprise Guardrails</button>
-    <button class="tab" data-tab="docs" onclick="openTab('docs', this)">Documentation Reader</button>
-    <button class="tab" data-tab="insights" onclick="openTab('insights', this)">Application Insights</button>
-  </nav>
-
   <!-- ======================= TOOLS TAB ======================= -->
-  <section class="tab-panel active" id="panel-tools">
+  <section class="tab-panel" id="panel-tools">
+    <div class="tools-howto">
+      <strong>How to Use Tools Explorer &amp; Test Samples</strong>
+      <p>Use the search box to find tools by name, parameter, output artifact, or use case. Filter by module or sector using the pills below. Click any tool card to open its detail drawer (input parameters, output format, where to use, and a copyable example prompt). The 3 snippets below are ready to copy-paste into Claude Code or Cursor:</p>
+      <div class="test-snippets">
+        <div class="snippet"><code>npx @cadence-os/mcp init</code><button class="btn-copy-snippet" onclick="copyText(this.previousElementSibling.textContent)">Copy</button></div>
+        <div class="snippet"><code>cadenceos_capabilities</code><button class="btn-copy-snippet" onclick="copyText(this.previousElementSibling.textContent)">Copy</button></div>
+        <div class="snippet"><code>sprint_and_pi_plan_synthesizer { dryRun: true }</code><button class="btn-copy-snippet" onclick="copyText(this.previousElementSibling.textContent)">Copy</button></div>
+      </div>
+    </div>
     <h2>Tools Explorer</h2>
     <div class="toolbar">
       <div class="search-wrap">
@@ -643,7 +594,7 @@
             <ul id="docs-toc-list"></ul>
           </nav>
           <div class="docs-body" id="docs-body">
-            <p class="docs-empty">Select a document from the sidebar to read it here.</p>
+            <p class="docs-empty">Loading README.md…</p>
           </div>
         </article>
       </main>
@@ -695,7 +646,7 @@
 
   <!-- ======================= MCP CONFIG MODAL ======================= -->
   <div class="modal" id="mcp-modal" onclick="closeMcpModal(event)">
-    <div class="modal-content">
+    <div class="modal-content" onclick="event.stopPropagation()">
       <h3>mcpServers JSON — Claude Code, Cursor, VS Code, Antigravity, Windsurf</h3>
       <pre id="mcp-json"></pre>
       <button class="btn-copy" onclick="copyMcpConfig()">Copy 📋</button>
@@ -714,12 +665,22 @@
       <div class="footer-brand">
         <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="footer-logo" draggable="false" />
         <div class="footer-text">
-          <div class="footer-credit">CadenceOS/MCP by <strong>Mujeeb Mohammed</strong></div>
+          <div class="footer-credit">
+            <span class="brand-cadence">Cadence</span><span class="brand-os">OS</span><span class="brand-mcp">/MCP</span> by <strong>Mujeeb Mohammed</strong>
+          </div>
           <div class="footer-socials">
-            <a href="https://linkedin.com/in/mujeebmohammed" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
-            <a href="https://github.com/MujeebMohammed-Gits" target="_blank" rel="noopener" aria-label="GitHub">⌂</a>
-            <a href="https://youtube.com/@mujzAgenticAIDelivery" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
-            <a href="https://instagram.com/mujeebmohammed" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+            <a href="https://www.linkedin.com/in/mujeeb-mohammed/" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0077b5" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-3 17H9v-6.785h2.227v-1.923c0-1.692.034-2.956 1.842-2.956 1.853 0 2.045 1.293 2.045 2.956V17zM5.695 9.853C3.765 9.853 2.5 8.533 2.5 6.624S3.765 3.394 5.695 3.394 8.87 4.714 8.87 6.624c0 1.909-1.265 3.229-3.175 3.229zm4.469 8.131H10.165v-6.785h2.227V9.853c0-.042-.01-.082-.016-.123-.076-.507-.48-1.733-1.718-1.733-1.237 0-1.719 1.058-1.719 1.906v2.842h-.002v3.414H7.164V9.853h.022V8.98c0-1.195.729-1.983 1.78-1.983 1.062 0 1.78.799 1.78 1.983v4.158zM18.402 12.721c.002-.816-.004-1.658-.004-2.504 0-2.588-.004-2.849-.007-2.859l-.016-.032c-.024-.05-.102-.132-.176-.185-.442-.32-1.208-.776-2.167-1.199-.899-.398-1.834-.672-2.807-.844-.973-.172-1.997-.262-3.076-.262s-2.103.09-3.076.262c-.972.172-1.907.446-2.806.844-.959.423-1.725.879-2.167 1.199-.074.053-.152.135-.176.185l-.015.032c-.004.011-.007.271-.007 2.859 0 .847.004 1.688-.004 2.504 0 2.775.004 3.164.007 3.177l.015.032c.024.05.102.132.176.185.442.32 1.208.776 2.167 1.199.899.398 1.834.672 2.807.844.973.172 1.997.262 3.076.262s2.103-.09 3.076-.262c.972-.172 1.907-.446 2.806-.844.959-.423 1.725-.879 2.167-1.199.074-.053.152-.135.176-.185l.016-.032c.004-.013.007-.403.007-3.177z"/></svg>
+            </a>
+            <a href="https://github.com/MujeebMohammed-Gits/" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#24292f" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.797 24 17.3 24 12.298c0-6.627-5.373-12-12-12"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@mujzAgenticAIDelivery" target="_blank" rel="noopener" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0000" d="M23.498 6.428C23.323 5.93 22.79 5.457 22.253 5.457H1.746C1.21 5.457.676 5.93.5 6.428c-.176.498-.097 1.05.097 1.479v11.185c.194.43.273.982.097 1.479-.177.498-.71.971-1.097.971H.049c-.35 0-.611-.472-.435-.971l.657-1.843c.176-.498.097-1.05-.097-1.479V7.907c-.194-.43-.273-.982-.097-1.479.177-.498.71-.971 1.097-.971h20.507c.387 0 .92.473 1.097.971.194.43.273.982.097 1.479l-.657 1.843c-.176.499.085 1.051.435.971h.048c.386 0 .92-.472 1.097-.971.177-.498.098-1.05-.097-1.479zM10 13.417V10.583l4.5 2.833z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/mujz.zone/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E1306C" d="M12 0C8.74 0 5.76 1.14 3.37 3.53S.86 8.74.86 12c0 1.04.14 2.05.4 3l.58 2.11c.26.95.72 1.82 1.36 2.53.64.7 1.41 1.16 2.28 1.4l.99.28c.87.24 1.77.36 2.67.36s1.8-.12 2.67-.36l.99-.28c.87-.24 1.64-.7 2.28-1.4.64-.71 1.1-1.58 1.36-2.53l.58-2.11c.26-.95.4-1.96.4-3 0-3.26-1.54-6.24-3.93-8.47S15.26 1.14 12 0zm0 2.16c3.21 0 5.85 1.44 7.8 3.39 1.94 1.95 3.08 4.59 3.08 7.8s-1.14 5.85-3.08 7.8c-1.95 1.95-4.59 3.09-7.8 3.09s-5.85-1.14-7.8-3.09c-1.94-1.95-3.08-4.59-3.08-7.8s1.14-5.85 3.08-7.8c1.95-1.95 4.59-3.39 7.8-3.39m0 12.26c-2.47 0-4.71-1.39-6.34-3.02-1.63-1.63-2.62-3.87-2.62-6.34s1-4.71 2.62-6.34c1.63-1.63 3.87-2.62 6.34-2.62s4.71 1 6.34 2.62c1.63 1.63 2.62 3.87 2.62 6.34s-1 4.71-2.62 6.34c-1.63 1.63-3.87 3.02-6.34 3.02m-3.91-8.41c0-.86.35-1.66.94-2.25.59-.59 1.39-.94 2.25-.94s1.66.35 2.25.94c.59.59.94 1.39.94 2.25s-.35 1.66-.94 2.25c-.59.59-1.39.94-2.25.94s-1.66-.35-2.25-.94c-.59-.59-.94-1.39-.94-2.25"/></svg>
+            </a>
           </div>
         </div>
       </div>

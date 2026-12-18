@@ -108,6 +108,11 @@ pre {
   margin-top: 0.75rem;
 }
 
+/* ======================= BRAND TITLE COLORS ======================= */
+.brand-cadence { color: #f8fafc; }
+.brand-os { color: #38bdf8; }
+.brand-mcp { color: #f8fafc; }
+
 /* ======================= GLASSMORPHISM UTILITIES ======================= */
 .glass {
   background: var(--glass);
@@ -116,7 +121,7 @@ pre {
   border: 1px solid var(--glass-border);
 }
 
-/* ======================= STICKY GLASS NAVBAR ======================= */
+/* ======================= STICKY GLASS NAVBAR (single) ======================= */
 .navbar {
   position: sticky;
   top: 0;
@@ -168,10 +173,6 @@ pre {
   color: var(--text);
 }
 
-.navbar-title-accent {
-  color: var(--cyan);
-}
-
 .navbar-nav {
   display: flex;
   gap: 0;
@@ -188,6 +189,11 @@ pre {
 }
 
 .nav-link:hover {
+  color: var(--cyan);
+  background: var(--bg-alt);
+}
+
+.nav-link.active {
   color: var(--cyan);
   background: var(--bg-alt);
 }
@@ -235,6 +241,10 @@ pre {
   .navbar-actions { gap: 0.5rem; }
 }
 
+/* ======================= HOME SECTION VISIBILITY ======================= */
+.home-section { display: block; }
+.home-section.hidden { display: none !important; }
+
 /* ======================= HERO ======================= */
 .hero {
   background: linear-gradient(135deg, #06080f 0%, #0b101a 60%, #12192b 100%);
@@ -255,7 +265,7 @@ pre {
 
 .hero-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
 
-/* 3D motion logo: perspective hover tilt, pulsing glow, HUD ring, heartbeat trace */
+/* 3D motion logo: perspective hover tilt, pulsing glow, heartbeat trace */
 .logo-motion-wrap {
   position: relative;
   display: inline-block;
@@ -266,21 +276,6 @@ pre {
 
 .logo-motion-wrap:hover {
   transform: perspective(600px) rotateX(-4deg) rotateY(4deg) scale(1.03);
-}
-
-.hud-ring {
-  position: absolute;
-  inset: -18%;
-  border: 1px dashed rgba(56, 189, 248, 0.35);
-  border-radius: 50%;
-  animation: ringRotate 14s linear infinite;
-  pointer-events: none;
-  z-index: 0;
-}
-
-@keyframes ringRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 .heartbeat-wrap {
@@ -382,10 +377,6 @@ pre {
   font-weight: 800;
   letter-spacing: -0.5px;
   margin-bottom: 0.5rem;
-  background: linear-gradient(to right, var(--cyan), var(--violet));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .hero-sub {
@@ -407,7 +398,8 @@ pre {
 .video-frame {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; /* 16:9 */
+  aspect-ratio: 16 / 9;
+  min-height: 420px;
   background: var(--bg-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -421,25 +413,6 @@ pre {
   width: 100%;
   height: 100%;
   border: 0;
-}
-
-/* ======================= PORTAL BANNER ======================= */
-.portal-banner {
-  background: var(--violet);
-  color: #000;
-  text-align: center;
-  padding: 0.6rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-.portal-banner a {
-  color: #000;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: rgba(0,0,0,0.5);
-  text-underline-offset: 2px;
 }
 
 /* ======================= BADGES ======================= */
@@ -601,17 +574,24 @@ pre {
 .role-tools li {
   color: var(--cyan);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   margin-bottom: 0.35rem;
-  padding: 0.25rem 0;
+  padding: 0.2rem 0.5rem;
   border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+  border-radius: 4px;
+  background: rgba(6, 8, 15, 0.4);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  display: inline-block;
+  width: 100%;
 }
 
 .role-tools li:last-child {
   border-bottom: none;
 }
 
-/* ======================= BRAND LOGOS ======================= */
+/* ======================= INTEGRATION TOOLS (official brand SVGs only) ======================= */
 .brands-section {
   padding: 3rem 1.5rem;
   background: var(--bg-alt);
@@ -658,6 +638,7 @@ pre {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+  justify-content: center;
 }
 
 .brand-item {
@@ -680,7 +661,6 @@ pre {
 }
 
 .brand-logo {
-  font-size: 1.75rem;
   width: 44px;
   height: 44px;
   display: flex;
@@ -689,6 +669,11 @@ pre {
   border-radius: 8px;
   background: var(--bg);
   border: 1px solid var(--border);
+}
+
+.brand-svg {
+  width: 26px;
+  height: 26px;
 }
 
 .brand-name {
@@ -850,13 +835,9 @@ pre {
   line-height: 1.5;
 }
 
-.sim-cmd {
-  color: var(--cyan);
-}
+.sim-cmd { color: var(--cyan); }
 
-.sim-output {
-  color: var(--text-muted);
-}
+.sim-output { color: var(--text-muted); }
 
 .sim-blink {
   color: var(--cyan);
@@ -1029,7 +1010,68 @@ pre {
 
 .config-env-hint strong { color: var(--violet); }
 
-/* ======================= TABS ======================= */
+/* ======================= TOOLS HOWTO BANNER ======================= */
+.tools-howto {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.tools-howto strong {
+  color: var(--cyan);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.tools-howto p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.test-snippets {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.snippet {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+
+.snippet code {
+  font-size: 0.8rem;
+  color: var(--cyan);
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+.btn-copy-snippet {
+  background: transparent;
+  border: 1px solid var(--violet);
+  color: var(--violet);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-copy-snippet:hover {
+  background: var(--violet);
+  color: #000;
+}
+
+/* ======================= TABS (sub-nav, kept for visual grouping) ======================= */
 .tabs {
   display: flex;
   justify-content: center;
@@ -2005,7 +2047,7 @@ pre {
 
 .toast.show { opacity: 1; transform: translateX(0); }
 
-/* ======================= FOOTER ======================= */
+/* ======================= FOOTER (center-aligned) ======================= */
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-alt);
@@ -2019,6 +2061,8 @@ pre {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  align-items: center;
+  text-align: center;
 }
 
 .footer-brand {

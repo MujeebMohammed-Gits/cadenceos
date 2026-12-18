@@ -19,7 +19,7 @@
           "site/index.html"
         ],
         "createdAt": "2026-12-17T01:19:45.136Z",
-        "reason": "Sanctioned design choices: brand palette cyan/violet + Inter font per user requirements"
+        "reason": "Sanctioned design choices: brand palette cyan #38bdf8 + violet #a855f7 gradient, dark-glow accents per user portal requirements"
       },
       {
         "rule": "site/styles.css",

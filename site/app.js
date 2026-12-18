@@ -208,9 +208,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     docsData = await res.json();
     renderDocsList();
+    // Auto-load the first document so the Docs tab is never empty
+    if (docsData.docs.length > 0) {
+      openDoc(docsData.docs[0].id);
+    }
   } catch (err) {
     console.error('Failed to load docs.json', err);
   }
+
+  // Close mcpServers modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeMcpModal();
+    }
+  });
 
   if (capabilities) {
     buildFlatTools();
@@ -397,19 +408,47 @@ function rebuildConfig() {
     });
   });
 
-  const mcpServers = {
-    cadenceos: {
-      command: 'npx',
-      args: ['-y', '@cadence-os/mcp'],
-    },
-  };
-  if (Object.keys(env).length > 0) {
-    mcpServers.cadenceos.env = env;
+  const pre = document.getElementById('config-json');
+  if (!pre) return;
+
+  const host = HOST_CONFIGS[currentHost];
+  let output = '';
+
+  if (host.kind === 'toml') {
+    // OpenAI Codex TOML format
+    let toml = '[mcp_servers.cadenceos]\ncommand = "npx"\nargs = ["-y", "@cadence-os/mcp"]\n';
+    if (Object.keys(env).length > 0) {
+      toml += '\n[mcp_servers.cadenceos.env]\n';
+      for (const [key, value] of Object.entries(env)) {
+        toml += `${key} = "${value}"\n`;
+      }
+    }
+    output = toml;
+  } else if (host.kind === 'shell') {
+    // Streamable HTTP :3000
+    output = 'TRANSPORT=streamable-http node packages/server/dist/transports/streamable-http.js\n';
+    if (Object.keys(env).length > 0) {
+      output += '\n# Set these environment variables before running:\n';
+      for (const [key, value] of Object.entries(env)) {
+        output += `export ${key}="${value}"\n`;
+      }
+    }
+  } else {
+    // JSON format for MCP hosts (Claude Code, Cursor, VS Code, Claude Desktop)
+    const mcpServers = {
+      cadenceos: {
+        command: 'npx',
+        args: ['-y', '@cadence-os/mcp'],
+      },
+    };
+    if (Object.keys(env).length > 0) {
+      mcpServers.cadenceos.env = env;
+    }
+    const cfg = { mcpServers };
+    output = JSON.stringify(cfg, null, 2);
   }
 
-  const cfg = { mcpServers };
-  const pre = document.getElementById('config-json');
-  if (pre) pre.textContent = JSON.stringify(cfg, null, 2);
+  pre.textContent = output;
 
   const hintEl = document.getElementById('config-env-hint');
   if (hintEl) {
@@ -1305,11 +1344,18 @@ function updateTrackerSimulator() {
 /* ------------------------------------------------------------------ */
 
 function openTab(tabId, btn) {
-  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  // Update navbar active state
+  document.querySelectorAll('.nav-link').forEach((t) => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.home-section').forEach((s) => s.classList.add('hidden'));
   if (btn) btn.classList.add('active');
-  const panel = document.getElementById('panel-' + tabId);
-  if (panel) panel.classList.add('active');
+
+  if (tabId === 'home') {
+    document.querySelectorAll('.home-section').forEach((s) => s.classList.remove('hidden'));
+  } else {
+    const panel = document.getElementById('panel-' + tabId);
+    if (panel) panel.classList.add('active');
+  }
 
   // Track telemetry
   telemetryIncrement('tab_switch');
@@ -1378,7 +1424,8 @@ function showMcpConfig() {
 function closeMcpModal(event) {
   const modal = document.getElementById('mcp-modal');
   if (!modal) return;
-  if (event && event.target === modal) {
+  // Close when called directly (Close button) or when clicking the backdrop
+  if (!event || event.target === modal) {
     modal.style.display = 'none';
   }
 }
