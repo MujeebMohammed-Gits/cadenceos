@@ -688,13 +688,19 @@ try {
   console.log(`  (logo copy skipped — source not found at ${jpgSrc})`);
 }
 
-// Process logo-transparent.png: convert dark pixels to true alpha transparency
+// Process logo-transparent.png: convert dark pixels to true alpha transparency.
+// GUARD: never overwrite or delete an existing site/assets/logo-transparent.png.
+// If it already exists in site/assets/, leave it untouched.
 const pngSrc = `${ROOT}/assets/logo-transparent.png`;
 const pngDst = `${ASSETS_DIR}/logo-transparent.png`;
-try {
-  makeLogoTransparent(pngSrc, pngDst);
-} catch (_) {
-  console.log(`  (logo transparency skipped — source not found at ${pngSrc})`);
+if (existsSync(pngDst)) {
+  console.log(`  Logo preserved: ${pngDst} already exists — skipping overwrite.`);
+} else {
+  try {
+    makeLogoTransparent(pngSrc, pngDst);
+  } catch (_) {
+    console.log(`  (logo transparency skipped — source not found at ${pngSrc})`);
+  }
 }
 
 console.log(`✓ Generated ${OUT_PATH}`);
