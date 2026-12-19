@@ -240,7 +240,7 @@ function makeLogoTransparent(srcPath, dstPath) {
       const g = pixels[idx + 1];
       const b = pixels[idx + 2];
 
-      if (r < 22 && g < 26 && b < 38) {
+      if (r < 25 && g < 30 && b < 45) {
         pixels[idx + 3] = 0; // alpha = 0
         modified = true;
       }

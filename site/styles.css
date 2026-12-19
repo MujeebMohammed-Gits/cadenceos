@@ -539,6 +539,7 @@ pre {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.5rem;
+  overflow: hidden;
   transition: all var(--transition);
 }
 
@@ -2053,9 +2054,11 @@ pre {
   max-width: 1000px;
   margin: 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  flex-direction: row;
+  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
   text-align: center;
 }
 
@@ -2068,7 +2071,7 @@ pre {
 }
 
 .footer-logo {
-  height: 56px;
+  height: 44px;
   width: auto;
   border-radius: 6px;
   filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
@@ -2085,13 +2088,13 @@ pre {
 
 .footer-socials {
   display: flex;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
+  gap: 12px;
+  margin-top: 0;
 }
 
 .footer-socials a {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -2102,8 +2105,8 @@ pre {
 }
 
 .footer-socials img {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: block;
 }
 
