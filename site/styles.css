@@ -36,6 +36,8 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
@@ -155,8 +157,9 @@ pre {
 }
 
 .navbar-logo {
-  width: 32px;
-  height: auto;
+  height: 56px;
+  width: auto;
+  object-fit: contain;
   border-radius: 6px;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
   transition: transform var(--transition);
@@ -309,8 +312,9 @@ pre {
 .hero-logo {
   position: relative;
   z-index: 2;
-  width: 130px;
-  height: auto;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
   border-radius: 8px;
   box-shadow: var(--shadow);
   margin-bottom: 1rem;
@@ -2044,6 +2048,11 @@ pre {
 
 .toast.show { opacity: 1; transform: translateX(0); }
 
+/* Page content grows to fill space so the sticky footer stays at the bottom on short tabs */
+.page-main {
+  flex: 1;
+}
+
 /* ======================= FOOTER (single clean 3-column row) ======================= */
 .site-footer {
   border: none;
@@ -2070,7 +2079,7 @@ pre {
 }
 
 .footer-logo {
-  height: 44px;
+  height: 84px;
   width: auto;
   object-fit: contain;
   border-radius: 0;
