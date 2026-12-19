@@ -225,8 +225,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   buildFlatTools();
-  renderModulePills();
-  renderSectorPills();
+  renderModuleDropdown();
+  renderSectorDropdown();
   renderTools();
   renderWorkflows();
   renderTrackers();
@@ -467,53 +467,51 @@ function copyConfigJson() {
 /* Module & sector filter pills                                       */
 /* ------------------------------------------------------------------ */
 
-function renderModulePills() {
-  const container = document.getElementById('module-pills');
-  if (!container) return;
-  const pills = [
-    { value: 'all', label: 'All Modules' },
-    ...capabilities.modules.map((m) => ({ value: String(m.number), label: `Module ${m.number}` })),
+function renderModuleDropdown() {
+  const select = document.getElementById('module-filter');
+  if (!select) return;
+  const options = [
+    { value: 'all', label: 'All Modules (16)' },
+    ...capabilities.modules.map((m) => ({ value: String(m.number), label: m.name })),
+    { value: 'core', label: 'Core Diagnostic' },
+    { value: 'bridges', label: 'Tracker Bridges' },
   ];
-  container.innerHTML = pills
+  select.innerHTML = options
     .map(
-      (p) =>
-        `<button class="pill ${currentFilter.module === p.value ? 'active' : ''}" data-filter="module" data-value="${p.value}">${p.label}</button>`
+      (o) =>
+        `<option value="${o.value}" ${currentFilter.module === o.value ? 'selected' : ''}>${o.label}</option>`
     )
     .join('');
-  attachPillHandlers(container);
+  select.addEventListener('change', (e) => {
+    currentFilter.module = e.target.value;
+    renderTools();
+    updateCount();
+  });
 }
 
-function renderSectorPills() {
-  const container = document.getElementById('sector-pills');
-  if (!container) return;
-  const pills = [
+function renderSectorDropdown() {
+  const select = document.getElementById('sector-filter');
+  if (!select) return;
+  const sectorLabels = {
+    public_gds: 'Public Sector (UK GDS)',
+    private_enterprise: 'Private Enterprise',
+    global_consulting: 'Global Consulting',
+    custom: 'Custom / Software Delivery',
+  };
+  const options = [
     { value: 'all', label: 'All Sectors' },
-    ...capabilities.targetSectors.map((s, i) => ({
-      value: capabilities.sectors[i],
-      label: s,
-    })),
+    ...capabilities.sectors.map((s) => ({ value: s, label: sectorLabels[s] || s })),
   ];
-  container.innerHTML = pills
+  select.innerHTML = options
     .map(
-      (p) =>
-        `<button class="pill ${currentFilter.sector === p.value ? 'active' : ''}" data-filter="sector" data-value="${p.value}">${p.label}</button>`
+      (o) =>
+        `<option value="${o.value}" ${currentFilter.sector === o.value ? 'selected' : ''}>${o.label}</option>`
     )
     .join('');
-  attachPillHandlers(container);
-}
-
-function attachPillHandlers(container) {
-  container.querySelectorAll('.pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
-      const value = btn.dataset.value;
-      container.querySelectorAll('.pill').forEach((b) => {
-        b.classList.toggle('active', b.dataset.value === value);
-      });
-      currentFilter[filter] = value;
-      renderTools();
-      updateCount();
-    });
+  select.addEventListener('change', (e) => {
+    currentFilter.sector = e.target.value;
+    renderTools();
+    updateCount();
   });
 }
 
@@ -523,12 +521,43 @@ function attachPillHandlers(container) {
 
 function setupSearch() {
   const input = document.getElementById('tool-search');
+  const btnSearch = document.getElementById('btn-search');
+  const btnReset = document.getElementById('btn-reset');
+  const moduleSelect = document.getElementById('module-filter');
+  const sectorSelect = document.getElementById('sector-filter');
   if (!input) return;
-  input.addEventListener('input', (e) => {
-    currentFilter.query = e.target.value.toLowerCase();
+
+  function doSearch() {
+    currentFilter.query = input.value.toLowerCase();
     renderTools();
     updateCount();
+  }
+
+  // Typing, Enter key, and Search button all trigger filtering
+  input.addEventListener('input', doSearch);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      doSearch();
+    }
   });
+  if (btnSearch) {
+    btnSearch.addEventListener('click', doSearch);
+  }
+
+  // Reset: clear search, reset dropdowns, re-render
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      input.value = '';
+      currentFilter.query = '';
+      currentFilter.module = 'all';
+      currentFilter.sector = 'all';
+      if (moduleSelect) moduleSelect.value = 'all';
+      if (sectorSelect) sectorSelect.value = 'all';
+      renderTools();
+      updateCount();
+    });
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -540,13 +569,21 @@ function renderTools() {
   if (!grid) return;
 
   const filtered = allTools.filter((tool) => {
-    if (currentFilter.module !== 'all' && String(tool.moduleNumber) !== currentFilter.module) return false;
+    if (currentFilter.module !== 'all') {
+      if (currentFilter.module === 'core') {
+        if (tool.moduleName !== 'Core Diagnostic') return false;
+      } else if (currentFilter.module === 'bridges') {
+        if (tool.moduleName !== 'Tracker Bridges') return false;
+      } else if (String(tool.moduleNumber) !== currentFilter.module) {
+        return false;
+      }
+    }
     if (currentFilter.sector !== 'all') {
       const sectorLabel = {
         public_gds: 'Public Sector',
         private_enterprise: 'Private Enterprise',
         global_consulting: 'Global Consulting',
-        custom: 'Custom',
+        custom: 'Software',
       }[currentFilter.sector];
       if (!tool.whereToUse.toLowerCase().includes(sectorLabel.toLowerCase())) return false;
     }
@@ -578,43 +615,46 @@ function renderTools() {
     const el = card.firstElementChild;
 
     el.dataset.tool = tool.name;
-    el.querySelector('.tool-name').textContent = tool.name;
-    const hitlTag = el.querySelector('.tag');
-    hitlTag.textContent = tool.hitl ? 'HITL' : 'READ-ONLY';
-    hitlTag.className = `tag ${tool.hitl ? 'hitl' : ''}`;
-    el.querySelector('.tool-purpose').textContent = tool.purpose;
-    el.querySelector('.meta-module').textContent = `Module ${tool.moduleNumber} — ${tool.moduleName}`;
-    el.querySelector('.meta-sector').textContent = tool.whereToUse.split(',')[0] || '—';
-    el.querySelector('.where-to-use').textContent = tool.whereToUse;
 
-    // Input parameters table
-    const tbody = el.querySelector('.param-table tbody');
+    // Header: module badge + wrapped tool name
+    const moduleBadge = el.querySelector('.module-badge');
+    if (tool.moduleName === 'Core Diagnostic') {
+      moduleBadge.textContent = 'Core Diagnostic';
+    } else if (tool.moduleName === 'Tracker Bridges') {
+      moduleBadge.textContent = 'Tracker Bridges';
+    } else {
+      moduleBadge.textContent = `Module ${tool.moduleNumber}`;
+    }
+    el.querySelector('.tool-name').textContent = tool.name;
+
+    // Wrapped purpose summary
+    el.querySelector('.tool-purpose').textContent = tool.purpose;
+
+    // Wrapped input parameter pills
+    const pillContainer = el.querySelector('.param-pills');
     if (tool.inputFields && tool.inputFields.length) {
-      tbody.innerHTML = tool.inputFields
+      pillContainer.innerHTML = tool.inputFields
         .map(
           (f) =>
-            `<tr><td><code>${f.name}</code></td><td>${f.required ? '<span style="color:var(--warning)">Yes</span>' : 'No'}</td><td><code>${f.type}</code></td><td>${f.description}</td></tr>`
+            `<span class="param-pill${f.required ? ' required' : ''}" title="${f.description}">${f.name.replace(/[`]/g, '')}${f.required ? '*' : ''}</span>`
         )
         .join('');
     } else {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted);font-size:0.8rem;">No parameters</td></tr>`;
+      pillContainer.innerHTML = `<span class="param-pill" style="opacity:0.6;">No parameters</span>`;
     }
 
-    // Output format
-    const outputList = el.querySelector('.output-list');
-    if (tool.outputFields && tool.outputFields.length) {
-      outputList.innerHTML = tool.outputFields.map((f) => `<li><code>${f.name}</code> — ${f.description}</li>`).join('');
-    } else {
-      outputList.innerHTML = `<li style="color:var(--text-muted);font-size:0.8rem;">See ToolResponse envelope</li>`;
-    }
+    // Artifact badge + where to use
+    const artifactBadge = el.querySelector('.artifact-badge');
+    artifactBadge.textContent = detectArtifact(tool);
+    el.querySelector('.where-to-use').textContent = tool.whereToUse;
 
     // Prompt text (hidden, copied on click)
     const promptDiv = el.querySelector('.prompt-text');
     promptDiv.textContent = tool.examplePrompt;
 
-    // Click card -> open drawer
+    // Click card -> open drawer (but not when clicking action buttons)
     el.addEventListener('click', (e) => {
-      if (e.target.closest('.btn-copy-prompt')) return;
+      if (e.target.closest('.btn-copy-prompt, .btn-inspect')) return;
       openDrawer(tool);
     });
 
@@ -622,17 +662,44 @@ function renderTools() {
   }
 }
 
+function detectArtifact(tool) {
+  const text = (tool.whereToUse + ' ' + (tool.outputFields || []).map((f) => f.name + ' ' + f.description).join(' ')).toLowerCase();
+  if (text.includes('docx')) return '.docx';
+  if (text.includes('xlsx') || text.includes('excel')) return '.xlsx';
+  if (text.includes('jira')) return 'Jira';
+  if (text.includes('ado') || text.includes('azure devops')) return 'ADO';
+  if (text.includes('github')) return 'GitHub';
+  if (text.includes('asana')) return 'Asana';
+  if (text.includes('json') || text.includes('mermaid') || text.includes('diagram')) return 'JSON';
+  return 'JSON';
+}
+
+function openDrawerFromCard(btn) {
+  const card = btn.closest('.tool-card');
+  const toolName = card?.dataset.tool;
+  const tool = allTools.find((t) => t.name === toolName);
+  if (tool) openDrawer(tool);
+}
+
 function updateCount() {
   const el = document.getElementById('tool-count');
   if (!el) return;
   const count = allTools.filter((tool) => {
-    if (currentFilter.module !== 'all' && String(tool.moduleNumber) !== currentFilter.module) return false;
+    if (currentFilter.module !== 'all') {
+      if (currentFilter.module === 'core') {
+        if (tool.moduleName !== 'Core Diagnostic') return false;
+      } else if (currentFilter.module === 'bridges') {
+        if (tool.moduleName !== 'Tracker Bridges') return false;
+      } else if (String(tool.moduleNumber) !== currentFilter.module) {
+        return false;
+      }
+    }
     if (currentFilter.sector !== 'all') {
       const sectorLabel = {
         public_gds: 'Public Sector',
         private_enterprise: 'Private Enterprise',
         global_consulting: 'Global Consulting',
-        custom: 'Custom',
+        custom: 'Software',
       }[currentFilter.sector];
       if (!tool.whereToUse.toLowerCase().includes(sectorLabel.toLowerCase())) return false;
     }
@@ -642,7 +709,8 @@ function updateCount() {
     }
     return true;
   }).length;
-  el.textContent = `${count} tool${count !== 1 ? 's' : ''}`;
+  const total = allTools.length;
+  el.textContent = `Showing ${count} of ${total} tools`;
 }
 
 /* ------------------------------------------------------------------ */

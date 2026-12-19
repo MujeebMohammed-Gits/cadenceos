@@ -421,45 +421,41 @@
       </div>
     </div>
     <h2>Tools Explorer</h2>
-    <div class="toolbar">
+    <div class="search-filter-bar">
       <div class="search-wrap">
-        <input type="search" id="tool-search" placeholder="Search tools by name, parameter, output artifact, or use case&hellip;" />
-        <span class="search-hint">Filters: tool name &middot; parameter &middot; artifact (.docx, .xlsx, .pdf, Mermaid, Jira, ADO, GitHub, Asana) &middot; use case</span>
+        <input type="search" id="tool-search" placeholder="Search by tool name, parameter, artifact (.docx, .xlsx, Jira), or use case..." />
+        <button type="button" id="btn-search" class="btn-search">Search</button>
       </div>
-      <div class="filter-pills">
-        <button class="pill active" data-filter="module" data-value="all">All Modules</button>
-        <button class="pill" data-filter="sector" data-value="all">All Sectors</button>
-      </div>
-      <div class="count" id="tool-count">0 tools</div>
+      <select id="module-filter">
+        <option value="all">All Modules (16)</option>
+      </select>
+      <select id="sector-filter">
+        <option value="all">All Sectors</option>
+        <option value="public_gds">Public Sector (UK GDS)</option>
+        <option value="private_enterprise">Private Enterprise</option>
+        <option value="global_consulting">Global Consulting</option>
+        <option value="custom">Custom / Software Delivery</option>
+      </select>
+      <button type="button" id="btn-reset" class="btn-reset">Reset</button>
+      <div class="count" id="tool-count">Showing 0 of 54 tools</div>
     </div>
-
-    <div class="module-pills" id="module-pills"></div>
-    <div class="sector-pills" id="sector-pills" style="display:none;"></div>
 
     <div class="tool-grid" id="tool-grid"></div>
 
     <template id="tool-card-template">
       <article class="tool-card" data-tool="">
         <div class="card-header">
+          <span class="module-badge"></span>
           <h3 class="tool-name"></h3>
-          <span class="tag hitl"></span>
         </div>
         <p class="tool-purpose"></p>
+        <div class="param-pills"></div>
         <div class="card-meta">
-          <span class="meta-item"><strong>Module:</strong> <span class="meta-module"></span></span>
-          <span class="meta-item"><strong>Sector:</strong> <span class="meta-sector"></span></span>
-        </div>
-        <div class="card-fields">
-          <h3>Input Parameters</h3>
-          <table class="param-table">
-            <thead><tr><th>Field</th><th>Required</th><th>Type</th><th>Description</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <h3>Output Format</h3>
-          <ul class="output-list"></ul>
+          <span class="artifact-badge"></span>
+          <span class="where-to-use"></span>
         </div>
         <div class="card-footer">
-          <p><strong>Where to use:</strong> <span class="where-to-use"></span></p>
+          <button class="btn-inspect" onclick="openDrawerFromCard(this)">Inspect Schema &amp; Copy Prompt &rarr;</button>
           <button class="btn-copy-prompt" onclick="copyPrompt(this)">Copy Prompt &#128187;</button>
           <div class="prompt-text" style="display:none;"></div>
         </div>
