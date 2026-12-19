@@ -172,8 +172,6 @@ let currentTracker = 'jira';
 /* ------------------------------------------------------------------ */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  renderBadges('hero-badges');
-  renderBadges('footer-badges');
   renderMcpConfig();
   setupTabs();
   setupSearch();
@@ -214,8 +212,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     docsData = window.__docsBundle || { docs: [] };
   }
 
-  renderBadges('hero-badges');
-  renderBadges('footer-badges');
   renderDocsList();
   if (docsData.docs.length > 0) {
     openDoc(docsData.docs[0].id);
@@ -342,27 +338,6 @@ function buildFlatTools() {
     },
   ];
   allTools.unshift(...extras);
-}
-
-/* ------------------------------------------------------------------ */
-/* Badges (hero + footer)                                             */
-/* ------------------------------------------------------------------ */
-
-function renderBadges(containerId) {
-  const container = document.getElementById(containerId);
-  if (!container || !capabilities) return;
-  const b = capabilities.badges;
-  const order = ['mcprush', 'glama', 'mcpRegistry', 'npm', 'github'];
-  container.innerHTML = order
-    .map((key) => {
-      const badge = b[key];
-      if (!badge) return '';
-      if (badge.badgeUrl) {
-        return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none;"><img src="${badge.badgeUrl}" alt="${badge.label}" loading="lazy" /></a>`;
-      }
-      return `<a href="${badge.link}" target="_blank" rel="noopener" style="text-decoration:none; color:var(--cyan); font-weight:600; border:1px solid var(--cyan); padding:0.35rem 0.75rem; border-radius:6px; font-size:0.85rem;">${badge.label}</a>`;
-    })
-    .join('');
 }
 
 /* ------------------------------------------------------------------ */

@@ -276,7 +276,7 @@ pre {
 }
 
 .logo-motion-wrap:hover {
-  transform: perspective(600px) rotateX(-4deg) rotateY(4deg) scale(1.03);
+  transform: perspective(800px) rotateX(-5deg) rotateY(5deg) scale(1.03);
 }
 
 .heartbeat-wrap {
@@ -662,19 +662,12 @@ pre {
 }
 
 .brand-logo {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 48px;
+  height: 48px;
   border-radius: 8px;
   background: var(--bg);
   border: 1px solid var(--border);
-}
-
-.brand-svg {
-  width: 26px;
-  height: 26px;
+  display: block;
 }
 
 .brand-name {
@@ -2075,8 +2068,8 @@ pre {
 }
 
 .footer-logo {
-  width: 100px;
-  height: auto;
+  height: 56px;
+  width: auto;
   border-radius: 6px;
   filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
 }
@@ -2097,17 +2090,21 @@ pre {
 }
 
 .footer-socials a {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
   background: var(--bg);
   border: 1px solid var(--border);
-  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
   transition: all var(--transition);
+}
+
+.footer-socials img {
+  width: 32px;
+  height: 32px;
+  display: block;
 }
 
 .footer-socials a:hover {
