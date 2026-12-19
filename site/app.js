@@ -29,7 +29,7 @@ const DOCS_URL = 'data/docs.json';
 
 // 1-line configurable YouTube video ID for the hero walkthrough player.
 const VIDEO_ID = 'PrWnQM-cLzc';
-const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${VIDEO_ID}`;
+const YOUTUBE_EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}`;
 const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
 
 /* ------------------------------------------------------------------ */
@@ -983,6 +983,9 @@ function openDoc(docId) {
     bodyEl.innerHTML = renderMarkdown(doc.content);
     // Syntax highlight code blocks
     document.querySelectorAll('pre code').forEach((block) => {
+      const langClass = block.className.match(/language-(\w+)/);
+      const language = langClass ? langClass[1] : '';
+      if (language === 'mermaid' || language === 'text' || language === 'nohighlight') return;
       hljs.highlightElement(block);
     });
     // Add copy buttons to code blocks
