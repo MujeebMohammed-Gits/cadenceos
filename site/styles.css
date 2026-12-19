@@ -171,6 +171,7 @@ pre {
   font-weight: 800;
   letter-spacing: -0.5px;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .navbar-nav {

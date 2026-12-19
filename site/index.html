@@ -36,8 +36,6 @@
         <a href="#" class="nav-link" onclick="openTab('insights', this); return false;">Insights</a>
       </div>
       <div class="navbar-actions">
-        <button class="btn btn-sm btn-outline" onclick="copyNpxInit()" title="Copy npx init command">npx init</button>
-        <button class="btn btn-sm btn-outline" onclick="showMcpConfig()" title="Show mcpServers JSON">mcpServers</button>
         <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" onclick="toggleMobileMenu()">☰</button>
       </div>
     </div>
@@ -257,27 +255,27 @@
         <div class="brand-group">
           <div class="brand-row">
             <div class="brand-item" title="Jira">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Jira" role="img"><path fill="#2684FF" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v4h-2v-4zm0 6h2v6h-2z"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Jira" role="img"><path fill="#0052CC" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/><path fill="#0052CC" d="M11 9h2v2h-2z"/><path fill="#0052CC" d="M11 13h2v4h-2z"/></svg>
               <span class="brand-name">Jira</span>
             </div>
             <div class="brand-item" title="Azure DevOps">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Azure DevOps" role="img"><path fill="#0078D4" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V9h2v4zm3 4h-2v-2h2v2z"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Azure DevOps" role="img"><path fill="#0078D7" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V9h2v4zm3 4h-2v-2h2v2z"/></svg>
               <span class="brand-name">Azure DevOps</span>
             </div>
             <div class="brand-item" title="GitHub">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="GitHub" role="img"><path fill="#24292F" d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.797 24 17.3 24 12.298c0-6.627-5.373-12-12-12"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="GitHub" role="img"><path fill="#FFFFFF" d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.797 24 17.3 24 12.298c0-6.627-5.373-12-12-12"/></svg>
               <span class="brand-name">GitHub</span>
             </div>
             <div class="brand-item" title="Asana">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Asana" role="img"><path fill="#F03921" d="M15.388 0H8.612C5.496 0 3 2.473 3 5.546v12.908C3 21.527 5.496 24 8.612 24h6.776c3.116 0 5.612-2.473 5.612-5.546V5.546C21 2.473 18.504 0 15.388 0zm-.587 18.973c-2.167.75-4.416.832-5.801.177l-.001-.001a16 16 0 0 1-3.086-1.23l-.016-.004c-3.969-1.479-5.067-5.388-3.589-9.357l.001-.006a11 11 0 0 1 .373-1.178c.722-1.952 2.228-3.222 4.36-3.72l.001-.001c.121-.028.25-.041.371-.066 1.47-.298 2.949-.204 4.274.574l-.001-.001c1.507.891 2.719 2.273 3.472 4.084l-.001-.001c.567 1.364.857 2.857.857 4.397v.001c0 3.226-1.733 6.117-4.501 7.257zm2.273-12.989c-.966-.594-1.757-1.414-2.357-2.379l-.001-.001c-1.72-2.73-4.692-3.429-7.422-1.709-.391.245-.783.489-1.168.751l-.001-.001a5 5 0 0 0-.526.404c-.265.222-.526.45-.777.69l-.001-.001c-.405.384-.797.797-1.154 1.23l-.001-.001-.002.003c-.358.433-.693.897-.996 1.395l-.001-.001c-.441.721-.831 1.485-1.153 2.281l-.001-.001-.001.002c-.333.822-.604 1.678-.782 2.552l-.001-.001c-.154.754-.23 1.52-.23 2.293v.001c0 1.111.134 2.205.383 3.268l-.001-.001c.064.274.144.546.238.813l-.001-.001a6 6 0 0 0 .602 1.646l-.001-.001c.355.698.829 1.333 1.407 1.87l-.001-.001c.591.55 1.304.982 2.091 1.253l-.001-.001c.384.131.773.248 1.167.352l-.001-.001.001-.001c.968.255 1.953.384 2.946.384l.001-.001c1.004 0 1.997-.134 2.98-.398l-.001-.001c.791-.212 1.523-.508 2.18-.904l-.001-.001c.356-.216.691-.45 1.012-.706l-.001-.001c.647-.518 1.17-1.166 1.558-1.931l-.001-.001.001-.001c.376-.742.64-1.532.778-2.361l-.001-.001c.134-.808.199-1.632.199-2.47v-.001c0-.843-.066-1.666-.201-2.448z"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Asana" role="img"><path fill="#F06A6A" d="M15.388 0H8.612C5.496 0 3 2.473 3 5.546v12.908C3 21.527 5.496 24 8.612 24h6.776c3.116 0 5.612-2.473 5.612-5.546V5.546C21 2.473 18.504 0 15.388 0z"/></svg>
               <span class="brand-name">Asana</span>
             </div>
             <div class="brand-item" title="Miro">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Miro" role="img"><path fill="#F53E58" d="M12 22c-5.523 0-10-4.477-10-10S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-18c-4.411 0-8 3.589-8 8s3.589 8 8 8 8-3.589 8-8-3.589-8-8-8zm0 14c-3.309 0-6-2.691-6-6s2.691-6 6-6 6 2.691 6 6-2.691 6-6 6z"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Miro" role="img"><path fill="#FFD02F" d="M12 22c-5.523 0-10-4.477-10-10S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-18c-4.411 0-8 3.589-8 8s3.589 8 8 8 8-3.589 8-8-3.589-8-8-8zm0 14c-3.309 0-6-2.691-6-6s2.691-6 6-6 6 2.691 6 6-2.691 6-6 6z"/><path fill="#FFD02F" d="M12 7a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0V8a1 1 0 0 0-1-1"/><path fill="#FFD02F" d="M12 12a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0-1-1"/><path fill="#FFD02F" d="M12 17a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0-1-1"/></svg>
               <span class="brand-name">Miro</span>
             </div>
             <div class="brand-item" title="Draw.io">
-              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Draw.io" role="img"><path fill="#F8B229" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-3-12h6v2h-6z"/></svg>
+              <svg class="brand-logo brand-svg" viewBox="0 0 24 24" aria-label="Draw.io" role="img"><path fill="#F08705" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z"/><path fill="#FFFFFF" d="M11 9h2v2h-2z"/><path fill="#FFFFFF" d="M11 13h2v4h-2z"/></svg>
               <span class="brand-name">Draw.io</span>
             </div>
           </div>
@@ -387,11 +385,11 @@
       <div class="tracker-picker">
         <h3 class="tracker-picker-title">Tracker Bridges</h3>
         <div class="tracker-checks">
-          <label class="tracker-check"><input type="checkbox" data-tracker="jira" onchange="rebuildConfig()" /> Jira</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="azure-devops" onchange="rebuildConfig()" /> Azure DevOps</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="github" onchange="rebuildConfig()" /> GitHub</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="asana" onchange="rebuildConfig()" /> Asana</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="custom" onchange="rebuildConfig()" /> Custom Connector YAML</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="jira" /> Jira</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="azure-devops" /> Azure DevOps</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="github" /> GitHub</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="asana" /> Asana</label>
+          <label class="tracker-check"><input type="checkbox" data-tracker="custom" /> Custom Connector YAML</label>
         </div>
         <p class="tracker-hint">Credentials are read from env vars; with none set, <code>MockSandbox</code> is used for local dry-runs.</p>
       </div>
@@ -686,12 +684,11 @@
       </div>
       <div class="footer-badges" id="footer-badges"></div>
     </div>
-    <div class="footer-note">
-      Built 100% from the CadenceOS MCP tool registry, Zod schemas, and repo docs. Zero invented tools or placeholder text.
-    </div>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="data/docs-bundle.js"></script>
+  <script src="data/capabilities-bundle.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

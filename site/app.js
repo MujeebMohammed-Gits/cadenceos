@@ -177,21 +177,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderMcpConfig();
   setupTabs();
   setupSearch();
-  setupModulePills(); // populated once capabilities loads
-  setupSectorPills(); // populated once capabilities loads
-  initConfigBuilder();
+  initConfigBuilder(); // builds initial config + wires tracker checkboxes
   initNavbar();
   initVideo();
   initSimulators();
   renderTelemetry();
 
-  // Load capabilities.json
+  // Load capabilities.json with resilient inline fallback (capabilities-bundle.js)
   try {
     const res = await fetch(DATA_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     capabilities = await res.json();
   } catch (err) {
-    console.error('Failed to load capabilities.json', err);
+    console.error('Failed to load capabilities.json, using fallback', err);
+    capabilities = window.__capabilitiesBundle || {
+      modules: [], workflows: [], trackerAdapters: [],
+      exporterFormats: [], diagramFormats: [], badges: {},
+    };
     const grid = document.getElementById('tool-grid');
     if (grid) {
       grid.innerHTML = `
@@ -202,18 +204,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Load docs.json
+  // Load docs.json with resilient inline fallback (docs-bundle.js — never hangs on fetch)
   try {
     const res = await fetch(DOCS_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     docsData = await res.json();
-    renderDocsList();
-    // Auto-load the first document so the Docs tab is never empty
-    if (docsData.docs.length > 0) {
-      openDoc(docsData.docs[0].id);
-    }
   } catch (err) {
-    console.error('Failed to load docs.json', err);
+    console.error('Failed to load docs.json, using fallback', err);
+    docsData = window.__docsBundle || { docs: [] };
+  }
+
+  renderBadges('hero-badges');
+  renderBadges('footer-badges');
+  renderDocsList();
+  if (docsData.docs.length > 0) {
+    openDoc(docsData.docs[0].id);
   }
 
   // Close mcpServers modal on Escape key
@@ -223,17 +228,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  if (capabilities) {
-    buildFlatTools();
-    renderModulePills();
-    renderSectorPills();
-    renderTools();
-    renderWorkflows();
-    renderTrackers();
-    renderFormats();
-    updateCount();
-    rebuildConfig();
-  }
+  buildFlatTools();
+  renderModulePills();
+  renderSectorPills();
+  renderTools();
+  renderWorkflows();
+  renderTrackers();
+  renderFormats();
+  updateCount();
+  rebuildConfig();
 });
 
 /* ------------------------------------------------------------------ */
@@ -381,6 +384,18 @@ function openYouTubeFallback() {
 
 function initConfigBuilder() {
   rebuildConfig();
+  initTrackerCheckboxes();
+}
+
+function initTrackerCheckboxes() {
+  document.querySelectorAll('.tracker-checks input[type="checkbox"]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const key = cb.dataset.tracker;
+      if (cb.checked) activeTrackers.add(key);
+      else activeTrackers.delete(key);
+      rebuildConfig();
+    });
+  });
 }
 
 function setHost(host, btn) {
@@ -452,9 +467,16 @@ function rebuildConfig() {
 
   const hintEl = document.getElementById('config-env-hint');
   if (hintEl) {
-    hintEl.innerHTML = hintLines.length
-      ? `<strong>Set these env vars in your host:</strong><br>${hintLines.join('<br>')}`
-      : '';
+    const active = Array.from(activeTrackers).map((k) => TRACKER_ENVS[k]?.name || k).join(', ') || 'None';
+    const inactive = Object.keys(TRACKER_ENVS)
+      .filter((k) => !activeTrackers.has(k))
+      .map((k) => TRACKER_ENVS[k]?.name || k)
+      .join(', ') || 'None';
+    hintEl.innerHTML = `
+    <strong>Active Tracker Bridges:</strong> ${active}<br>
+    <strong>MockSandbox Fallback:</strong> ${inactive}<br>
+    ${hintLines.length ? `<strong>Set these env vars:</strong><br>${hintLines.join('<br>')}` : ''}
+  `;
   }
 }
 
