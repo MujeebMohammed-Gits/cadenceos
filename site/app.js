@@ -1455,6 +1455,10 @@ function openTab(tabId, btn) {
     renderRegistryBadges();
     renderTelemetry();
   }
+  if (tabId === 'guardrails') {
+    updateDeliveryMatrix();
+    if (!auditEntries) buildAuditChain();
+  }
 
   // Close mobile menu if open
   const nav = document.getElementById('navbar-nav');
@@ -1534,6 +1538,353 @@ function copyMcpConfig() {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Guardrails tab — interactive widgets                               */
+/* ------------------------------------------------------------------ */
+
+// --- HITL lifecycle state -------------------------------------------
+
+let hitlToken = null;
+let hitlIdem = null;
+let hitlCommitted = false;
+
+function hitlDryRun() {
+  hitlToken = crypto.randomUUID();
+  hitlIdem = crypto.randomUUID();
+  hitlCommitted = false;
+
+  const tokenEl = document.getElementById('hitl-token');
+  const idemEl = document.getElementById('hitl-idem');
+  const stateEl = document.getElementById('hitl-state');
+  const resultEl = document.getElementById('hitl-result');
+  const payloadBox = document.getElementById('hitl-payload');
+  const payloadCode = document.getElementById('hitl-payload-code');
+
+  if (tokenEl) tokenEl.textContent = hitlToken;
+  if (idemEl) idemEl.textContent = hitlIdem;
+  if (stateEl) stateEl.classList.remove('hidden');
+  if (resultEl) {
+    resultEl.textContent = 'Preview issued — token + key pending confirmation';
+    resultEl.className = 'hitl-value hitl-result';
+    resultEl.style.color = 'var(--cyan)';
+  }
+  if (payloadBox) payloadBox.style.display = 'block';
+
+  const preview = {
+    dryRun: true,
+    confirmationToken: hitlToken,
+    idempotencyKey: hitlIdem,
+    preview: {
+      action: 'tracker_sync_work_items',
+      tracker: 'jira',
+      operation: 'create',
+      wouldCreate: 'PROJ-4042 "Fix login race condition"',
+      note: 'Nothing committed. Call with dryRun: false + both values to confirm.',
+    },
+  };
+  if (payloadCode) payloadCode.textContent = JSON.stringify(preview, null, 2);
+  try { hljs.highlightElement(payloadCode); } catch (_) {}
+
+  telemetryIncrement('hitl_dryrun');
+}
+
+function hitlCommit() {
+  const resultEl = document.getElementById('hitl-result');
+  const tokenEl = document.getElementById('hitl-token');
+  const idemEl = document.getElementById('hitl-idem');
+
+  if (!hitlToken || !hitlIdem) {
+    if (resultEl) {
+      resultEl.textContent = 'Error: no pending token — run dryRun: true preview first';
+      resultEl.style.color = '#ef4444';
+    }
+    telemetryIncrement('hitl_commit_fail');
+    return;
+  }
+
+  if (hitlCommitted) {
+    if (resultEl) {
+      resultEl.textContent = 'Error: token already consumed — fresh confirmation token required';
+      resultEl.style.color = '#ef4444';
+    }
+    telemetryIncrement('hitl_commit_replay');
+    return;
+  }
+
+  hitlCommitted = true;
+  const consumedToken = hitlToken;
+  const consumedIdem = hitlIdem;
+  hitlToken = null;
+  hitlIdem = null;
+
+  if (tokenEl) tokenEl.textContent = 'consumed';
+  if (idemEl) idemEl.textContent = 'consumed';
+  if (resultEl) {
+    resultEl.textContent = `Committed — token ${consumedToken.slice(0, 8)}… + key ${consumedIdem.slice(0, 8)}… consumed and deleted.`;
+    resultEl.style.color = '#22c55e';
+  }
+
+  telemetryIncrement('hitl_commit');
+}
+
+function hitlReplay() {
+  const resultEl = document.getElementById('hitl-result');
+
+  if (!hitlCommitted) {
+    if (resultEl) {
+      resultEl.textContent = 'Nothing committed yet — run preview + commit first';
+      resultEl.style.color = '#ef4444';
+    }
+    telemetryIncrement('hitl_replay_nothing');
+    return;
+  }
+
+  if (resultEl) {
+    resultEl.textContent = 'Replay REJECTED — "fresh confirmation token required" (HitlEnforcer: token already consumed)';
+    resultEl.style.color = '#ef4444';
+  }
+  telemetryIncrement('hitl_replay');
+}
+
+// --- DeliveryProfile terminology matrix ------------------------------
+
+const DELIVERY_TERMINOLOGY = {
+  scrum: {
+    timebox: 'Sprint',
+    planning: 'Sprint Planning',
+    review: 'Sprint Review',
+    retrospective: 'Sprint Retrospective',
+    daily: 'Daily Scrum',
+    artifact: 'Product Backlog Item',
+    cadence: 'Sprint Cadence',
+  },
+  kanban: {
+    timebox: 'Cadence',
+    planning: 'Replenishment Meeting',
+    review: 'Service Delivery Review',
+    retrospective: 'Operations Review',
+    daily: 'Daily Kanban',
+    artifact: 'Kanban Card',
+    cadence: 'Flow Cadence',
+  },
+  xp: {
+    timebox: 'Iteration',
+    planning: 'Iteration Planning',
+    review: 'Demo',
+    retrospective: 'Iteration Retrospective',
+    daily: 'Daily Stand-up',
+    artifact: 'User Story',
+    cadence: 'Iteration Cadence',
+  },
+  crystal: {
+    timebox: 'Delivery Cycle',
+    planning: 'Cycle Kickoff',
+    review: 'Cycle Review',
+    retrospective: 'Cycle Retrospective',
+    daily: 'Daily Check-in',
+    artifact: 'Work Item',
+    cadence: 'Delivery Cadence',
+  },
+  safe: {
+    timebox: 'Program Increment (PI)',
+    planning: 'PI Planning',
+    review: 'System Demo',
+    retrospective: 'Inspect & Adapt (I&A)',
+    daily: 'Daily Stand-up / ART Sync',
+    artifact: 'Feature',
+    cadence: 'PI Cadence',
+  },
+  less: {
+    timebox: 'Sprint',
+    planning: 'Sprint Planning (Multi-team)',
+    review: 'Overall Sprint Review',
+    retrospective: 'Overall Retrospective',
+    daily: 'Daily Scrum',
+    artifact: 'Product Backlog Item',
+    cadence: 'Common Sprint Cadence',
+  },
+  prince2: {
+    timebox: 'Stage',
+    planning: 'Stage Boundary',
+    review: 'End Stage Assessment',
+    retrospective: 'Lessons Learned',
+    daily: 'Daily Stand-up',
+    artifact: 'Work Package',
+    cadence: 'Stage Gate Cadence',
+  },
+  msp: {
+    timebox: 'Tranche',
+    planning: 'Tranche Boundary',
+    review: 'Benefits Review',
+    retrospective: 'Programme Review',
+    daily: 'Programme Daily',
+    artifact: 'Blueprint Component',
+    cadence: 'Tranche Cadence',
+  },
+  agilepm: {
+    timebox: 'Timebox',
+    planning: 'Timebox Planning',
+    review: 'Timebox Review',
+    retrospective: 'Timebox Retrospective',
+    daily: 'Daily Stand-up',
+    artifact: 'Timebox Deliverable',
+    cadence: 'MoSCoW Cadence',
+  },
+  itil4: {
+    timebox: 'Change Cycle',
+    planning: 'Change Enablement',
+    review: 'Post Implementation Review',
+    retrospective: 'Continual Improvement',
+    daily: 'Service Daily',
+    artifact: 'Change Record',
+    cadence: 'Service Value Stream Cadence',
+  },
+};
+
+const DELIVERY_CONCEPTS = ['timebox', 'planning', 'review', 'retrospective', 'daily', 'artifact', 'cadence'];
+
+function updateDeliveryMatrix() {
+  const sectorSel = document.getElementById('matrix-sector');
+  const methodSel = document.getElementById('matrix-methodology');
+  const body = document.getElementById('matrix-body');
+  if (!body) return;
+
+  const sector = sectorSel ? sectorSel.value : 'private_enterprise';
+  const methodology = methodSel ? methodSel.value : 'scrum';
+  const terms = DELIVERY_TERMINOLOGY[methodology] || {};
+
+  let html = '';
+  for (const concept of DELIVERY_CONCEPTS) {
+    const localized = terms[concept] || concept.charAt(0).toUpperCase() + concept.slice(1);
+    html += `
+      <tr>
+        <td><code>${concept}</code></td>
+        <td><code>${localized}</code></td>
+        <td style="color:var(--text-muted);font-size:0.8rem;">${methodology}</td>
+      </tr>
+    `;
+  }
+  body.innerHTML = html;
+}
+
+// --- SHA-256 AuditLogger chain inspector -----------------------------
+
+let auditEntries = null;
+
+function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  return crypto.subtle.digest('SHA-256', buf).then((hash) => {
+    const arr = new Uint8Array(hash);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+  });
+}
+
+async function buildAuditChain() {
+  const now = (i) => new Date(Date.now() - (3 - i) * 60000).toISOString();
+  const entries = [
+    {
+      id: 'aaaaaaaa-0000-0000-0000-000000000001',
+      timestamp: now(0),
+      actor: 'cli-local',
+      tool: 'tracker_sync_work_items',
+      input: { tracker: 'jira', operation: 'create', itemId: null },
+      dryRun: false,
+    },
+    {
+      id: 'bbbbbbbb-0000-0000-0000-000000000002',
+      timestamp: now(1),
+      actor: 'cli-local',
+      tool: 'tracker_post_status_comment',
+      input: { tracker: 'jira', itemId: 'PROJ-4042', comment: 'Standup summary posted' },
+      dryRun: false,
+    },
+    {
+      id: 'cccccccc-0000-0000-0000-000000000003',
+      timestamp: now(2),
+      actor: 'cli-local',
+      tool: 'document_exporter',
+      input: { format: 'pdf', outputPath: '/reports/sprint-7.pdf' },
+      dryRun: false,
+    },
+  ];
+
+  let previousHash = null;
+  for (const entry of entries) {
+    const inputHash = await sha256Hex(JSON.stringify(entry.input));
+    const hashInput = `${entry.timestamp}|${entry.actor}|${entry.tool}|${inputHash}|${previousHash ?? ''}`;
+    const chainHash = await sha256Hex(hashInput);
+    entry.inputHash = inputHash;
+    entry.previousHash = previousHash;
+    entry.chainHash = chainHash;
+    previousHash = chainHash;
+  }
+
+  auditEntries = entries;
+  renderAuditChain();
+}
+
+async function renderAuditChain() {
+  const list = document.getElementById('chain-entries-list');
+  const status = document.getElementById('chain-status');
+  const ok = document.getElementById('chain-ok');
+  const entries = document.getElementById('chain-entries');
+  const result = document.getElementById('chain-result');
+  if (!list || !auditEntries) return;
+
+  let html = '';
+  for (const e of auditEntries) {
+    const tampered = e.tampered;
+    html += `
+      <div class="chain-entry${tampered ? ' tampered' : ''}">
+        <span class="chain-index">#${auditEntries.indexOf(e) + 1}</span>
+        <span class="chain-detail">
+          <code>${e.tool}</code> by <code>${e.actor}</code>
+          &nbsp;•&nbsp; inputHash <code>${e.inputHash.slice(0, 12)}…</code>
+          &nbsp;•&nbsp; prevHash <code>${(e.previousHash ?? 'genesis').slice(0, 12)}…</code>
+        </span>
+      </div>
+    `;
+  }
+  list.innerHTML = html;
+
+  const valid = await verifyAuditChain();
+  if (ok) ok.textContent = `verifyChain() =&gt; ${valid}`;
+  if (entries) entries.textContent = `${auditEntries.length} entries chained`;
+  if (status) status.className = 'chain-status';
+  if (result) {
+    result.textContent = valid ? 'Chain intact — all hashes verified' : 'Chain broken — tampering detected at entry #2';
+    result.className = `chain-result ${valid ? 'ok' : 'broken'}`;
+  }
+}
+
+async function verifyAuditChain() {
+  if (!auditEntries) return false;
+  let expectedPrevious = null;
+  for (const entry of auditEntries) {
+    if (entry.previousHash !== (expectedPrevious ?? undefined)) return false;
+    const inputHash = entry.inputHash;
+    const hashInput = `${entry.timestamp}|${entry.actor}|${entry.tool}|${inputHash}|${entry.previousHash ?? ''}`;
+    const hash = await sha256Hex(hashInput);
+    expectedPrevious = hash;
+  }
+  return true;
+}
+
+async function tamperAuditChain() {
+  if (!auditEntries || auditEntries.length < 2) return;
+  auditEntries[1].tampered = true;
+  // Alter inputHash to simulate payload tamper
+  auditEntries[1].inputHash = '0000000000000000000000000000000000000000000000000000000000000000';
+  renderAuditChain();
+  telemetryIncrement('audit_tamper');
+}
+
+function resetAuditChain() {
+  auditEntries = null;
+  buildAuditChain();
+  telemetryIncrement('audit_reset');
+}
+
 // Expose inline-handler functions to window for HTML onclick attributes
 window.copyPrompt = copyPrompt;
 window.copyNpxInit = copyNpxInit;
@@ -1553,3 +1904,9 @@ window.openDoc = openDoc;
 window.setSim = setSim;
 window.setPlatform = setPlatform;
 window.setTracker = setTracker;
+window.hitlDryRun = hitlDryRun;
+window.hitlCommit = hitlCommit;
+window.hitlReplay = hitlReplay;
+window.updateDeliveryMatrix = updateDeliveryMatrix;
+window.tamperAuditChain = tamperAuditChain;
+window.resetAuditChain = resetAuditChain;

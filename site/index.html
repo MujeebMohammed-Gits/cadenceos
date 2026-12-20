@@ -534,40 +534,127 @@
   <section class="tab-panel" id="panel-guardrails">
     <div class="guardrails-content">
       <h2>Enterprise Guardrails &amp; Governance</h2>
+      <p class="guard-intro" style="color:var(--text-muted);margin-bottom:1.25rem;font-size:0.9rem;">
+        All controls below are grounded in the live codebase: <code>packages/core/src/delivery-profile.ts</code>,
+        <code>packages/server/src/security/audit-log.ts</code>, <code>packages/server/src/auth.ts</code>,
+        <code>packages/server/src/rbac.ts</code>, and <code>docs/ARCHITECTURE.md</code>.
+      </p>
+
+      <!-- Card 1: Interactive HITL lifecycle -->
       <div class="guard-card">
         <h3>1. HITL (Human-in-the-Loop) Confirmation Tokens</h3>
-        <p>Every mutating tool is wrapped in <code>HitlEnforcer</code>:</p>
+        <p>Every mutating tool is wrapped in <code>HitlEnforcer.enforce(guard)</code>:</p>
         <ol>
           <li><strong>Preview</strong> &mdash; call with <code>dryRun: true</code> &rarr; returns a single-use <code>confirmationToken</code> + <code>idempotencyKey</code> (both <code>crypto.randomUUID()</code>) plus a preview. Nothing is committed.</li>
           <li><strong>Confirm</strong> &mdash; call with <code>dryRun: false</code> + both values &rarr; they are consumed (deleted). Replay throws <code>"fresh confirmation token required"</code> / <code>"fresh idempotency key required"</code>.</li>
           <li><strong>Audit</strong> &mdash; every mutating call (dry or confirmed) is logged to the SHA-256 <code>AuditLogger</code>.</li>
         </ol>
+
+        <div class="hitl-sim">
+          <h4 style="color:var(--cyan);margin:1rem 0 0.75rem;font-size:0.95rem;">Try HITL Lifecycle</h4>
+          <div class="hitl-btns">
+            <button class="btn hitl-btn hitl-btn-preview" onclick="hitlDryRun()" title="Run dryRun: true preview">Run dryRun: true Preview</button>
+            <button class="btn hitl-btn hitl-btn-commit" onclick="hitlCommit()" title="Commit with dryRun: false">Commit with dryRun: false</button>
+            <button class="btn hitl-btn hitl-btn-replay" onclick="hitlReplay()" title="Simulate replay attack">Simulate Replay Attack</button>
+          </div>
+          <div class="hitl-state" id="hitl-state">
+            <div class="hitl-row"><span class="hitl-label">State:</span> <span class="hitl-value hitl-state-idle">Idle — no token issued</span></div>
+            <div class="hitl-row"><span class="hitl-label">confirmationToken:</span> <span class="hitl-value hitl-token" id="hitl-token">—</span></div>
+            <div class="hitl-row"><span class="hitl-label">idempotencyKey:</span> <span class="hitl-value hitl-token" id="hitl-idem">—</span></div>
+            <div class="hitl-row"><span class="hitl-label">Result:</span> <span class="hitl-value hitl-result" id="hitl-result">Awaiting action&hellip;</span></div>
+          </div>
+          <div class="hitl-payload" id="hitl-payload" style="display:none;">
+            <div class="hitl-payload-title">Preview payload</div>
+            <pre><code id="hitl-payload-code"></code></pre>
+          </div>
+        </div>
       </div>
+
+      <!-- Card 2: Interactive DeliveryProfile matrix -->
       <div class="guard-card">
         <h3>2. DeliveryProfile &mdash; Sector Terminology Localization</h3>
         <p><strong>Sectors:</strong> <code>public_gds</code>, <code>private_enterprise</code>, <code>global_consulting</code>, <code>custom</code></p>
         <p><strong>Methodologies:</strong> <code>scrum</code>, <code>kanban</code>, <code>xp</code>, <code>crystal</code>, <code>safe</code>, <code>less</code>, <code>prince2</code>, <code>msp</code>, <code>agilepm</code>, <code>itil4</code></p>
         <p><strong>Default:</strong> <code>private_enterprise</code> + <code>scrum</code></p>
-        <p><code>DeliveryProfileEngine.resolveTerminology(concept)</code> maps generic concepts (<code>timebox</code>, <code>planning</code>, <code>review</code>, <code>retrospective</code>, <code>daily</code>, <code>artifact</code>, <code>cadence</code>) to sector/methodology-specific terms.</p>
+        <p><code>DeliveryProfileEngine.resolveTerminology(concept)</code> maps generic concepts to sector/methodology-specific terms.</p>
+
+        <div class="delivery-matrix">
+          <div class="matrix-selectors">
+            <label class="matrix-label">Sector</label>
+            <select class="matrix-select" id="matrix-sector" onchange="updateDeliveryMatrix()">
+              <option value="public_gds">public_gds</option>
+              <option value="private_enterprise" selected>private_enterprise</option>
+              <option value="global_consulting">global_consulting</option>
+              <option value="custom">custom</option>
+            </select>
+            <label class="matrix-label">Methodology</label>
+            <select class="matrix-select" id="matrix-methodology" onchange="updateDeliveryMatrix()">
+              <option value="scrum" selected>scrum</option>
+              <option value="kanban">kanban</option>
+              <option value="xp">xp</option>
+              <option value="crystal">crystal</option>
+              <option value="safe">safe</option>
+              <option value="less">less</option>
+              <option value="prince2">prince2</option>
+              <option value="msp">msp</option>
+              <option value="agilepm">agilepm</option>
+              <option value="itil4">itil4</option>
+            </select>
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr><th>Generic concept</th><th>Localized term</th><th>Active methodology</th></tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
       </div>
+
+      <!-- Card 3: Interactive SHA-256 AuditLogger chain -->
       <div class="guard-card">
-        <h3>3. SHA-256 AuditLogger</h3>
+        <h3>3. SHA-256 AuditLogger &amp; Tamper-Detection Chain</h3>
         <p>Append-only, immutable hash chain on every mutating call:</p>
         <ul>
           <li>Entry: <code>{ id, timestamp, actor, tool, inputHash, outputHash?, idempotencyKey?, dryRun, workspaceId, previousHash? }</code></li>
           <li>Hash chain: <code>SHA-256(timestamp \| actor \| tool \| inputHash \| previousHash)</code></li>
           <li><code>verifyChain()</code> walks entries recomputing the chain; returns <code>false</code> on tampering.</li>
-          <li><code>CLI_ACTOR = "cli-local"</code> for stdio mode.</li>
+          <li><code>CLI_ACTOR = "cli-local"</code> for stdio mode; <code>X-Cadence-Actor</code> header / <code>MCP_HTTP_AUTH_TOKEN</code> for Streamable HTTP.</li>
         </ul>
+
+        <div class="audit-chain-widget">
+          <h4 style="color:var(--cyan);margin:1rem 0 0.75rem;font-size:0.95rem;">Audit Chain Inspector</h4>
+          <div class="chain-status" id="chain-status">
+            <span class="chain-ok" id="chain-ok">verifyChain() =&gt; true</span>
+            <span class="chain-sep"> | </span>
+            <span class="chain-entries" id="chain-entries">3 entries chained</span>
+          </div>
+          <div class="chain-entries-list" id="chain-entries-list"></div>
+          <div class="chain-controls" style="margin-top:1rem;">
+            <button class="btn hitl-btn hitl-btn-tamper" onclick="tamperAuditChain()" title="Alter entry #2 inputHash to break the chain">Simulate Payload Tamper</button>
+            <button class="btn hitl-btn hitl-btn-reset" onclick="resetAuditChain()" title="Restore original chain">Reset</button>
+          </div>
+          <div class="chain-result" id="chain-result" style="margin-top:0.75rem;"></div>
+        </div>
       </div>
+
+      <!-- Card 4: ToolResponse Envelope + Transport Security -->
       <div class="guard-card">
-        <h3>4. ToolResponse Envelope</h3>
+        <h3>4. ToolResponse Envelope &amp; Transport Security</h3>
         <pre><code>{
   ok: boolean,
   data?: &lt;tool-specific&gt;,
   error?: { code: string; message: string },
   meta: { tool: string; version: string; traceId: string; dryRun: boolean; tokensUsed: number }
 }</code></pre>
+        <h4 style="color:var(--cyan);margin:1.25rem 0 0.5rem;font-size:0.95rem;">Real security controls</h4>
+        <ul>
+          <li><strong>Strict Zod input validation</strong> on all tools via <code>z.object({…}).shape</code> schemas in <code>packages/server/</code> — every input is parsed before reaching the handler.</li>
+          <li><strong>MCP_HTTP_AUTH_TOKEN</strong> bearer authentication for Streamable HTTP mode; anonymous <code>cli-local</code> actor in stdio/CLI mode.</li>
+          <li><strong>MCP_ALLOWED_ORIGINS</strong> CORS enforcement for Streamable HTTP transport.</li>
+          <li><strong>MockSandbox zero-network fallback</strong> when tracker credentials are omitted &mdash; adapters degrade gracefully instead of failing open.</li>
+          <li><strong>Deterministic non-LLM execution guarantees</strong> &mdash; Tier 1 evals (PERT, EVM, CPM, Little's Law, Monte Carlo, DORA) run without LLM calls; outputs are reproducible given identical inputs.</li>
+          <li><strong>RBAC role requirements</strong> per tool (<code>viewer</code> / <code>editor</code> / <code>admin</code> / <code>owner</code>) enforced in <code>packages/server/src/rbac.ts</code>.</li>
+        </ul>
       </div>
     </div>
   </section>
