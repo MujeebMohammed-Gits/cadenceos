@@ -1841,14 +1841,14 @@ pre {
 
 .hitl-btn-preview { border-color: var(--cyan); color: var(--cyan); }
 .hitl-btn-commit { background: #22c55e; color: #002230; border-color: #22c55e; }
-.hitl-btn-replay { background: #ef4444; color: #ffffff; border-color: #ef4444; }
-.hitl-btn-tamper { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+.hitl-btn-replay { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+.hitl-btn-tamper { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
 .hitl-btn-reset { border-color: var(--cyan); color: var(--cyan); }
 
 .hitl-btn-preview:hover { background: var(--cyan); color: #002230; }
 .hitl-btn-commit:hover { background: #16a34a; color: #002230; }
-.hitl-btn-replay:hover { background: #dc2626; color: #fff; }
-.hitl-btn-tamper:hover { background: #dc2626; color: #fff; }
+.hitl-btn-replay:hover { background: #991b1b; color: #fff; }
+.hitl-btn-tamper:hover { background: #991b1b; color: #fff; }
 .hitl-btn-reset:hover { background: var(--cyan); color: #002230; }
 
 .hitl-state {
