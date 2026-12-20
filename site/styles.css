@@ -1506,6 +1506,9 @@ pre {
   border-radius: var(--radius);
   padding: 1.5rem;
   transition: all var(--transition);
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .workflow-card:hover {
@@ -1514,7 +1517,13 @@ pre {
   box-shadow: var(--shadow);
 }
 
-.wf-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.workflow-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 0.75rem;
+}
 .wf-badge {
   font-size: 0.75rem;
   font-weight: 700;
@@ -1531,6 +1540,8 @@ pre {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--cyan);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .wf-goal {
@@ -1582,17 +1593,60 @@ pre {
   list-style: none;
   font-size: 0.8rem;
   color: var(--text-muted);
+  margin: 0;
+  padding: 0;
 }
 
-.hitl-list li, .checklist li {
+.hitl-list li {
   padding: 0.3rem 0;
   border-bottom: 1px solid rgba(30, 41, 59, 0.2);
 }
 
-.hitl-list li:last-child, .checklist li:last-child { border-bottom: none; }
+.hitl-list li:last-child { border-bottom: none; }
 
 .hitl-list li::before { content: '↻ '; color: var(--violet); font-weight: 700; }
-.checklist li::before { content: '☐ '; color: var(--text-muted); }
+
+/* Verification checklist — structured flex rows, green check, cyan tool name */
+.checklist { display: flex; flex-direction: column; gap: 0; }
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: none;
+}
+.checklist-item:last-child { margin-bottom: 0; }
+.checklist-check {
+  color: #22c55e;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.checklist-text {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.checklist-text code { color: #38bdf8; }
+
+/* Step chain: contain long tool signatures inside the card */
+.workflow-step {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.workflow-step-code {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
 
 .btn-copy-prompt { width: auto; }
 

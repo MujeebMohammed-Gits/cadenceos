@@ -482,7 +482,7 @@ for (let i = 0; i < workflowHeaders.length; i++) {
   const checklist = checklistSeq
     .split('\n')
     .filter((l) => l.startsWith('- [ ]'))
-    .map((l) => l.replace('- [ ]', '').trim());
+    .map((l) => l.replace('- [ ]', '').replace(/`/g, '').trim());
 
   workflowsData.push({
     number: hdr.number,

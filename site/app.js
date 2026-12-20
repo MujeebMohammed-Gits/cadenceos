@@ -858,6 +858,26 @@ function toast(message) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Checklist formatting helpers                                       */
+/* ------------------------------------------------------------------ */
+
+// Render one verification-checklist item as a structured flex row:
+// green ✓ on the left, cyan monospace tool name + wrapped assertion on the right.
+// Raw markdown backticks are stripped (they are also stripped at build time in
+// scripts/build-docs-data.js); this is a defensive second pass.
+function formatChecklistItem(item) {
+  const clean = (item || '').replace(/`/g, '').trim();
+  // Pull the leading tool/code token (e.g. diagram_and_whiteboard_generator)
+  // out so it renders highlighted in cyan monospace.
+  const m = clean.match(/^([\w.]+(?:\([^)]*\))?)\s+(.*)$/s);
+  const check = '<span class="checklist-check">✓</span>';
+  if (m) {
+    return `<li class="checklist-item">${check}<span class="checklist-text"><code>${escapeHtml(m[1])}</code> ${escapeHtml(m[2])}</span></li>`;
+  }
+  return `<li class="checklist-item">${check}<span class="checklist-text">${escapeHtml(clean)}</span></li>`;
+}
+
+/* ------------------------------------------------------------------ */
 /* Workflows rendering                                                */
 /* ------------------------------------------------------------------ */
 
@@ -875,16 +895,18 @@ function renderWorkflows() {
     el.querySelector('.wf-title').textContent = wf.title;
     el.querySelector('.wf-goal').textContent = wf.goal;
 
-    // Step chain
+    // Step chain — wrapped signatures so long tool calls never bleed past the card edge
     const chain = el.querySelector('.step-chain');
     chain.innerHTML = wf.steps
       .map(
-        (s, i) =>
-          `<div class="step-item">
+        (s, i) => {
+          const signature = `${s.tool}${s.params ? ' ' + s.params : ''}`;
+          return `<div class="workflow-step step-item">
         <span class="step-num">${s.step}</span>
-        <span class="step-tool">${s.tool}</span>
+        <span class="workflow-step-code step-tool" title="${escapeHtml(String(s.params || ''))}">${escapeHtml(signature)}</span>
         ${i < wf.steps.length - 1 ? '<span style="color:var(--text-muted);font-size:0.7rem;">&#8594;</span>' : ''}
-      </div>`
+      </div>`;
+        }
       )
       .join('');
 
@@ -909,9 +931,9 @@ function renderWorkflows() {
       ? hitlSteps.map((s) => `<li>Confirm <code>${s.tool}</code> with dryRun: false + confirmationToken + idempotencyKey</li>`).join('')
       : `<li style="color:var(--text-muted)">No HITL-guarded mutating steps in this workflow.</li>`;
 
-    // Verification checklist
+    // Verification checklist — structured flex rows, green check, cyan tool name
     const checklist = el.querySelector('.checklist');
-    checklist.innerHTML = wf.checklist.map((item) => `<li>${item}</li>`).join('');
+    checklist.innerHTML = wf.checklist.map((item) => formatChecklistItem(item)).join('');
 
     // Prompt text (hidden)
     const promptDiv = el.querySelector('.prompt-text');
@@ -919,7 +941,7 @@ function renderWorkflows() {
 
     el.querySelector('.btn-copy-prompt').addEventListener('click', (e) => {
       e.stopPropagation();
-      copyWorkflowPrompt(btn);
+      copyWorkflowPrompt(el.querySelector('.btn-copy-prompt'));
     });
 
     grid.appendChild(el);

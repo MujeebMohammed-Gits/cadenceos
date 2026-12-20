@@ -1,5 +1,5 @@
 window.__capabilitiesBundle = {
-  "generatedAt": "2026-12-19T23:34:31.911Z",
+  "generatedAt": "2026-12-20T00:04:09.541Z",
   "source": {
     "readme": "C:\\AI Projects\\cadenceos/README.md",
     "capabilityMatrix": "C:\\AI Projects\\cadenceos/docs/COMPLETE_CAPABILITY_MATRIX.md",
@@ -3494,13 +3494,13 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Deconstruct this RFP tender with `rfp_tender_deconstructor` using sector `public_gds`. Then build a compliance matrix with `compliance_and_bid_matrix_builder` against our capability profile, emitting a GO/NO-GO recommendation. If GO, produce a three-point PERT WBS with `wbs_and_effort_estimator` (methodology: safe). Run full Earned Value Management (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) with `budget_and_evm_controller`. Generate a sector-tailored SOW with `sow_and_contract_generator`. Finally export the complete bid pack (WBS, EVM, SOW) to `.xlsx` via `document_exporter` — preview with `dryRun: true`, capture the confirmationToken + idempotencyKey, then confirm with `dryRun: false`.",
       "checklist": [
-        "`rfp_tender_deconstructor` returns `sections[]`, `mandatoryCriteria[]`, `evaluationCriteria[]`, `deadlines[]`, `estimatedEffortHours`, `confidence`",
-        "`compliance_and_bid_matrix_builder` returns `goNoGoRecommendation` of `\"GO\"` or `\"CONDITIONAL\"`, `score` 0-100, `matrix[]` with `met`/`gap`/`weight`",
-        "`wbs_and_effort_estimator` returns `wbs[]` with `pertEffort`, `confidenceRange`, `totalEffortHours`, `criticalPath[]`",
-        "`budget_and_evm_controller` returns `cpi`, `spi`, `eac`, `status` (`\"ON_TRACK\"\\|\"AT_RISK\"\\|\"OFF_TRACK\"`)",
-        "`sow_and_contract_generator` returns `sowMarkdown`, `clauses[]`, `acceptanceCriteria[]`, `changeControlProcedure`",
-        "`document_exporter` dry-run returns `confirmationToken` + `idempotencyKey`; confirmed run returns `filePath`, `size`, `format: \"xlsx\"`; `.xlsx` is valid ZIP with `workbook.xml`",
-        "`AuditLogger.verifyChain()` returns `true` after all mutating calls"
+        "rfp_tender_deconstructor returns sections[], mandatoryCriteria[], evaluationCriteria[], deadlines[], estimatedEffortHours, confidence",
+        "compliance_and_bid_matrix_builder returns goNoGoRecommendation of \"GO\" or \"CONDITIONAL\", score 0-100, matrix[] with met/gap/weight",
+        "wbs_and_effort_estimator returns wbs[] with pertEffort, confidenceRange, totalEffortHours, criticalPath[]",
+        "budget_and_evm_controller returns cpi, spi, eac, status (\"ON_TRACK\"\\|\"AT_RISK\"\\|\"OFF_TRACK\")",
+        "sow_and_contract_generator returns sowMarkdown, clauses[], acceptanceCriteria[], changeControlProcedure",
+        "document_exporter dry-run returns confirmationToken + idempotencyKey; confirmed run returns filePath, size, format: \"xlsx\"; .xlsx is valid ZIP with workbook.xml",
+        "AuditLogger.verifyChain() returns true after all mutating calls"
       ]
     },
     {
@@ -3546,11 +3546,11 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Run a GDS 14-point service standard audit on my delivery using `governance_and_compliance_auditor` with sector `public_gds`. Check compliance against `gds_14_point`, `iso_27001`, `soc2_type_ii`, and `wcag_2_2_aa`. For every FAIL or PARTIAL criterion, create a RAID entry with `raid_and_decision_log_manager` (type: \"risk\", impact × probability scored). Grade the assurance pack with `artifact_quality_and_compliance_evaluator` against all four frameworks. Then export the full remediation roadmap to `.docx` via `document_exporter` — preview with `dryRun: true`, capture confirmationToken + idempotencyKey, then confirm with `dryRun: false`.",
       "checklist": [
-        "`governance_and_compliance_auditor` returns `results[]` with `status: \"PASS\"\\|\"FAIL\"\\|\"PARTIAL\"\\|\"NOT_APPLICABLE\"`, `overallScore` 0-100, `gateRecommendation`",
-        "`raid_and_decision_log_manager` returns `raidLog`, `openRisks[]` with `score` (impact × probability), `decisions[]`",
-        "`artifact_quality_and_compliance_evaluator` returns `overallScore` 0-100, `grade: \"A\"\\|\"B\"\\|\"C\"\\|\"D\"\\|\"F\"`, `complianceResults[]` per framework",
-        "`document_exporter` dry-run returns tokens; confirmed run returns `filePath`, `size`, `format: \"docx\"`; `.docx` is valid ZIP with `word/document.xml`",
-        "`AuditLogger.verifyChain()` returns `true`"
+        "governance_and_compliance_auditor returns results[] with status: \"PASS\"\\|\"FAIL\"\\|\"PARTIAL\"\\|\"NOT_APPLICABLE\", overallScore 0-100, gateRecommendation",
+        "raid_and_decision_log_manager returns raidLog, openRisks[] with score (impact × probability), decisions[]",
+        "artifact_quality_and_compliance_evaluator returns overallScore 0-100, grade: \"A\"\\|\"B\"\\|\"C\"\\|\"D\"\\|\"F\", complianceResults[] per framework",
+        "document_exporter dry-run returns tokens; confirmed run returns filePath, size, format: \"docx\"; .docx is valid ZIP with word/document.xml",
+        "AuditLogger.verifyChain() returns true"
       ]
     },
     {
@@ -3591,13 +3591,13 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Decompose this PRD into Epics → Features → Vertical-Sliced User Stories with `epic_and_story_decomposer` (methodology: scrum). Write Gherkin acceptance criteria with `acceptance_criteria_and_bdd_writer`. List active tracker connectors with `tracker_list_active_connectors`. Query live work items from Jira with `tracker_query_work_items` (tracker: jira, query: JQL). Sync status changes with `tracker_sync_work_items` (operation: transition, itemId, payload) — preview with dryRun: true, then confirm with dryRun: false. Post a standup summary comment with `tracker_post_status_comment` — preview, then confirm.",
       "checklist": [
-        "`epic_and_story_decomposer` returns `epics[]`, `features[]`, `stories[]` (with `sizePoints`, `moscoW`), `subtasks[]`",
-        "`acceptance_criteria_and_bdd_writer` returns `gherkin[]` (given/when/then), `nfrTestabilityScore` 0-100, `automatable`",
-        "`tracker_list_active_connectors` returns `connectors[]` with `name`, `type`, `configured`",
-        "`tracker_query_work_items` returns tracker-specific items (Jira issues, ADO work items, GitHub issues, Asana tasks)",
-        "`tracker_sync_work_items` dry-run returns `confirmationToken` + `idempotencyKey`; confirmed run mutates the live tracker",
-        "`tracker_post_status_comment` dry-run returns tokens; confirmed run posts comment to ticket",
-        "`AuditLogger.verifyChain()` returns `true` after all sync/comment calls"
+        "epic_and_story_decomposer returns epics[], features[], stories[] (with sizePoints, moscoW), subtasks[]",
+        "acceptance_criteria_and_bdd_writer returns gherkin[] (given/when/then), nfrTestabilityScore 0-100, automatable",
+        "tracker_list_active_connectors returns connectors[] with name, type, configured",
+        "tracker_query_work_items returns tracker-specific items (Jira issues, ADO work items, GitHub issues, Asana tasks)",
+        "tracker_sync_work_items dry-run returns confirmationToken + idempotencyKey; confirmed run mutates the live tracker",
+        "tracker_post_status_comment dry-run returns tokens; confirmed run posts comment to ticket",
+        "AuditLogger.verifyChain() returns true after all sync/comment calls"
       ]
     },
     {
@@ -3648,15 +3648,15 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Map our idea-to-production value stream with `value_stream_mapper`. Run Little's Law bottleneck analysis with `bottleneck_and_waste_analyzer`. Compute flow metrics (cycle time P50/P85/P95, throughput, WIP, flow efficiency) with `flow_metrics_engine`. Run a seeded 10,000-trial Monte Carlo completion-date forecast with `monte_carlo_delivery_forecaster`. Compute DORA metrics (deployment frequency, lead time, change failure rate, MTTR, tier) with `dora_and_devops_metrics_aggregator`. Compile a board steering report with RAG status, milestone burnup, EVM health, and top RAIDs with `executive_steering_report_generator`. Generate a Draw.io VSM diagram with `diagram_and_whiteboard_generator` (format: drawio). Export the executive dashboard to `.docx` via `document_exporter` — preview with dryRun: true, then confirm with dryRun: false.",
       "checklist": [
-        "`value_stream_mapper` returns `totalLeadTimeHours`, `totalProcessTimeHours`, `pctCAndA`, `flowEfficiencyPct`, `steps[]`",
-        "`bottleneck_and_waste_analyzer` returns `bottleneckStepId`, `wasteTypes[]`, `littleLawValidation.consistent`, `recommendedWipLimits`",
-        "`flow_metrics_engine` returns `cycleTime.{p50,p85,p95,mean}`, `leadTime.{p50,p85,p95,mean}`, `throughput`, `wipCount`, `flowEfficiencyPct`, `agingWip[]`",
-        "`monte_carlo_delivery_forecaster` returns `p50/p70/p85/p95.{completionDate,itemCount}`, `coldStart`, `fallbackUsed`, `forecastSummary`",
-        "`dora_and_devops_metrics_aggregator` returns `doraTier: \"ELITE\"\\|\"HIGH\"\\|\"MEDIUM\"\\|\"LOW\"`, `changeFailureRatePct`, `mttrMinutes`",
-        "`executive_steering_report_generator` returns `ragStatus: \"RED\"\\|\"AMBER\"\\|\"GREEN\"`, `highlightReport`, `milestoneBurnup[]`, `evmHealth`",
-        "`diagram_and_whiteboard_generator` returns `validation.valid === true`, `content` (Draw.io XML), `fileName` ending in `.drawio`",
-        "`document_exporter` confirmed run returns `filePath`, `size`, `format`",
-        "`AuditLogger.verifyChain()` returns `true`"
+        "value_stream_mapper returns totalLeadTimeHours, totalProcessTimeHours, pctCAndA, flowEfficiencyPct, steps[]",
+        "bottleneck_and_waste_analyzer returns bottleneckStepId, wasteTypes[], littleLawValidation.consistent, recommendedWipLimits",
+        "flow_metrics_engine returns cycleTime.{p50,p85,p95,mean}, leadTime.{p50,p85,p95,mean}, throughput, wipCount, flowEfficiencyPct, agingWip[]",
+        "monte_carlo_delivery_forecaster returns p50/p70/p85/p95.{completionDate,itemCount}, coldStart, fallbackUsed, forecastSummary",
+        "dora_and_devops_metrics_aggregator returns doraTier: \"ELITE\"\\|\"HIGH\"\\|\"MEDIUM\"\\|\"LOW\", changeFailureRatePct, mttrMinutes",
+        "executive_steering_report_generator returns ragStatus: \"RED\"\\|\"AMBER\"\\|\"GREEN\", highlightReport, milestoneBurnup[], evmHealth",
+        "diagram_and_whiteboard_generator returns validation.valid === true, content (Draw.io XML), fileName ending in .drawio",
+        "document_exporter confirmed run returns filePath, size, format",
+        "AuditLogger.verifyChain() returns true"
       ]
     },
     {
@@ -3697,11 +3697,11 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Run CPM scheduling with `master_project_planner` to identify the critical path. Lay out a SAFe ART Program Board with `team_and_art_roadmap_planner`. Generate architecture diagrams in multiple formats with `diagram_and_whiteboard_generator`: Mermaid roadmap, Draw.io VSM, Miro board JSON, Lucidchart CSV. Export the complete blueprint pack (CPM schedule, program board, diagrams) to `.docx` via `document_exporter` — preview with dryRun: true, capture confirmationToken + idempotencyKey, then confirm with dryRun: false.",
       "checklist": [
-        "`master_project_planner` returns `criticalPath[]`, `taskSchedule[]` (with `es/ef/ls/lf`, `totalFloat`, `isCritical`), `compressionOptions[]`",
-        "`team_and_art_roadmap_planner` returns `programBoard[]`, `crossTeamDependencies[]`, `syncCadence`",
-        "`diagram_and_whiteboard_generator` returns `validation.valid === true` for each format; `content` matches format (Mermaid `graph TD`, Draw.io `mxfile` XML, Miro JSON, Lucidchart CSV, PlantUML `@startuml...@enduml`, Visio `VisioDocument` XML)",
-        "`document_exporter` confirmed run returns `filePath`, `size`, `format`",
-        "`AuditLogger.verifyChain()` returns `true`"
+        "master_project_planner returns criticalPath[], taskSchedule[] (with es/ef/ls/lf, totalFloat, isCritical), compressionOptions[]",
+        "team_and_art_roadmap_planner returns programBoard[], crossTeamDependencies[], syncCadence",
+        "diagram_and_whiteboard_generator returns validation.valid === true for each format; content matches format (Mermaid graph TD, Draw.io mxfile XML, Miro JSON, Lucidchart CSV, PlantUML @startuml...@enduml, Visio VisioDocument XML)",
+        "document_exporter confirmed run returns filePath, size, format",
+        "AuditLogger.verifyChain() returns true"
       ]
     },
     {
@@ -3742,12 +3742,12 @@ window.__capabilitiesBundle = {
       ],
       "prompt": "Correlate production incidents to backlog tech-debt items and DORA MTTR/CFR impact with `incident_and_problem_flow_correlator`. Classify the proposed change as ITIL 4 Standard / Normal / Emergency with `change_enablement_and_cab_assessor` (changeType, affectedServices, blastRadius, backoutPlanExists, cabApproval, changeWindow) — preview with dryRun: true. Log change risks as RAID entries with `raid_and_decision_log_manager`. Confirm the change assessment with `change_enablement_and_cab_assessor` using dryRun: false, confirmationToken, idempotencyKey. Grade the CAB pack with `artifact_quality_and_compliance_evaluator` against ISO 27001 and SOC 2. Export the CAB decision pack to `.docx` via `document_exporter` — preview with dryRun: true, then confirm with dryRun: false.",
       "checklist": [
-        "`incident_and_problem_flow_correlator` returns `correlations[]`, `rootCauseTrends[]`, `doraImpact.{mttrMinutes, cfrPct}`, `recommendedActions[]`",
-        "`change_enablement_and_cab_assessor` dry-run returns `confirmationToken` + `idempotencyKey`; confirmed run returns `changeCategory`, `cabReady`, `blastRadiusAssessment`, `backoutPlanValid`, `riskLevel`",
-        "`raid_and_decision_log_manager` returns `raidLog`, `openRisks[]` with `score`, `decisions[]`",
-        "`artifact_quality_and_compliance_evaluator` returns `overallScore` 0-100, `grade`, `complianceResults[]` per framework",
-        "`document_exporter` confirmed run returns `filePath`, `size`, `format: \"docx\"`",
-        "`AuditLogger.verifyChain()` returns `true` after all mutating calls (change assessment, RAID, export)"
+        "incident_and_problem_flow_correlator returns correlations[], rootCauseTrends[], doraImpact.{mttrMinutes, cfrPct}, recommendedActions[]",
+        "change_enablement_and_cab_assessor dry-run returns confirmationToken + idempotencyKey; confirmed run returns changeCategory, cabReady, blastRadiusAssessment, backoutPlanValid, riskLevel",
+        "raid_and_decision_log_manager returns raidLog, openRisks[] with score, decisions[]",
+        "artifact_quality_and_compliance_evaluator returns overallScore 0-100, grade, complianceResults[] per framework",
+        "document_exporter confirmed run returns filePath, size, format: \"docx\"",
+        "AuditLogger.verifyChain() returns true after all mutating calls (change assessment, RAID, export)"
       ]
     }
   ]
