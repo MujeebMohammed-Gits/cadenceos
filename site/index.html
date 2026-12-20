@@ -28,13 +28,13 @@
         </span>
       </div>
       <div class="navbar-nav" id="navbar-nav">
-        <a href="#" class="nav-link active" onclick="openTab('home', this); return false;">Home</a>
-        <a href="#" class="nav-link" onclick="openTab('tools', this); return false;">Tools Explorer</a>
-        <a href="#" class="nav-link" onclick="openTab('workflows', this); return false;">Workflows</a>
-        <a href="#" class="nav-link" onclick="openTab('tracker', this); return false;">Tracker &amp; Exporter</a>
-        <a href="#" class="nav-link" onclick="openTab('guardrails', this); return false;">Guardrails</a>
-        <a href="#" class="nav-link" onclick="openTab('docs', this); return false;">Documentation</a>
-        <a href="#" class="nav-link" onclick="openTab('insights', this); return false;">Insights</a>
+        <a href="#" class="nav-link active" data-tab="home" onclick="openTab('home', this); return false;">Home</a>
+        <a href="#" class="nav-link" data-tab="tools" onclick="openTab('tools', this); return false;">Tools Explorer</a>
+        <a href="#" class="nav-link" data-tab="workflows" onclick="openTab('workflows', this); return false;">Workflows</a>
+        <a href="#" class="nav-link" data-tab="tracker" onclick="openTab('tracker', this); return false;">Tracker &amp; Exporter</a>
+        <a href="#" class="nav-link" data-tab="guardrails" onclick="openTab('guardrails', this); return false;">Guardrails</a>
+        <a href="#" class="nav-link" data-tab="docs" onclick="openTab('docs', this); return false;">Documentation</a>
+        <a href="#" class="nav-link" data-tab="insights" onclick="openTab('insights', this); return false;">Insights</a>
       </div>
       <div class="navbar-actions">
         <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" onclick="toggleMobileMenu()">&#9776;</button>

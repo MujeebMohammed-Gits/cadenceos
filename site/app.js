@@ -172,8 +172,11 @@ let currentTracker = 'jira';
 /* ------------------------------------------------------------------ */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  renderMcpConfig();
+  // Tab listeners attach FIRST — before any fetch, Mermaid, or optional widget
+  // setup — so navigation always works even if an external CDN or fetch fails.
   setupTabs();
+
+  renderMcpConfig();
   setupSearch();
   initConfigBuilder(); // builds initial config + wires tracker checkboxes
   initNavbar();
@@ -1099,14 +1102,8 @@ function openDoc(docId) {
     });
   }
 
-  // Render live Mermaid diagrams (dark theme, initialized in index.html)
-  if (typeof mermaid !== 'undefined') {
-    try {
-      await mermaid.run({ querySelector: '.doc-viewer .mermaid' });
-    } catch (_) {
-      // mermaid.run may fail silently if no diagrams or DOM not ready
-    }
-  }
+  // Render live Mermaid diagrams (isolated, non-blocking — never crashes tab nav).
+  renderMermaidDiagrams();
 
   renderDocsList();
   telemetryIncrement('doc_open');
@@ -1114,6 +1111,24 @@ function openDoc(docId) {
   // Close mobile nav if open
   const nav = document.getElementById('navbar-nav');
   if (nav) nav.classList.remove('open');
+}
+
+/**
+ * Isolated, non-blocking Mermaid renderer.
+ * Wrapped in its own async function with try/catch and a typeof guard so that
+ * Mermaid (CDN-loaded) can never block or crash tab navigation — even if the
+ * CDN fails to load or a diagram is malformed.
+ */
+async function renderMermaidDiagrams() {
+  if (typeof window.mermaid === 'undefined') {
+    console.warn('Mermaid fallback: mermaid not loaded, skipping diagram render');
+    return;
+  }
+  try {
+    await window.mermaid.run({ querySelector: '.doc-viewer .mermaid' });
+  } catch (err) {
+    console.warn('Mermaid fallback:', err);
+  }
 }
 
 function scrollToHeading(headingId) {
@@ -1508,8 +1523,17 @@ function openTab(tabId, btn) {
 }
 
 function setupTabs() {
+  // Attach to sub-nav .tab elements (data-tab driven).
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', () => {
+      openTab(tab.dataset.tab, tab);
+    });
+  });
+  // Attach to top navbar .nav-link elements (data-tab driven) so tab switching
+  // always works even if inline onclick handlers are unavailable.
+  document.querySelectorAll('.nav-link').forEach((tab) => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
       openTab(tab.dataset.tab, tab);
     });
   });
