@@ -1,15 +1,29 @@
 {
   "name": "@cadence-os/mcp-skills",
-  "version": "0.1.0",
-  "publishConfig": { "access": "public" },
+  "version": "0.2.2",
+  "description": "CadenceOS portable Skill SOPs (progressive-disclosure SKILL.md definitions for all 16 modules)",
+  "author": "Mujeeb Mohammed",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git" },
-  "homepage": "https://github.com",
-  "bugs": { "url": "https://github.com" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://mujeebmohammed-gits.github.io/cadenceos/#",
+  "bugs": {
+    "url": "https://github.com"
+  },
   "keywords": ["mcp", "model-context-protocol", "cadenceos", "skills"],
   "files": ["dist", "src", "SKILL.md", "README.md"],
   "type": "module",
   "description": "CadenceOS portable Skill SOPs (progressive-disclosure SKILL.md definitions for all 16 modules)",
   "main": "./SKILL.md",
-  "scripts": {}
+  "scripts": {},
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }

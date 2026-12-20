@@ -1,11 +1,22 @@
 {
   "name": "@cadence-os/mcp-observability",
-  "version": "0.1.0",
-  "publishConfig": { "access": "public" },
+  "version": "0.2.2",
+  "description": "CadenceOS observability metrics, tracing, and real-time scorecard reporting",
+  "author": "Mujeeb Mohammed",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git" },
-  "homepage": "https://github.com",
-  "bugs": { "url": "https://github.com" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git",
+    "directory": "packages/observability"
+  },
+  "homepage": "https://mujeebmohammed-gits.github.io/cadenceos/#",
+  "bugs": {
+    "url": "https://github.com"
+  },
   "keywords": ["mcp", "model-context-protocol", "cadenceos", "observability"],
   "files": ["dist", "src", "SKILL.md", "README.md"],
   "main": "./dist/index.js",
@@ -21,8 +32,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.1.0"
+    "@cadence-os/mcp-core": "0.2.2"
   },
   "devDependencies": {},
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }

@@ -1,11 +1,22 @@
 {
   "name": "@cadence-os/mcp-exporters",
-  "version": "0.1.0",
-  "publishConfig": { "access": "public" },
+  "version": "0.2.2",
+  "description": "CadenceOS document exporters for DOCX, XLSX, PDF, Markdown, JSON, and CSV",
+  "author": "Mujeeb Mohammed",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git" },
-  "homepage": "https://github.com",
-  "bugs": { "url": "https://github.com" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MujeebMohammed-Gits/cadenceos.git",
+    "directory": "packages/exporters"
+  },
+  "homepage": "https://mujeebmohammed-gits.github.io/cadenceos/#",
+  "bugs": {
+    "url": "https://github.com"
+  },
   "keywords": ["mcp", "model-context-protocol", "cadenceos", "exporters"],
   "files": ["dist", "src", "SKILL.md", "README.md"],
   "main": "./dist/index.js",
@@ -21,12 +32,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.1.0",
+    "@cadence-os/mcp-core": "0.2.2",
     "docx": "^9.0.0",
     "exceljs": "^4.4.0",
     "pdf-lib": "^1.17.1",
     "zod": "^3.23.0"
   },
   "devDependencies": {},
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }
