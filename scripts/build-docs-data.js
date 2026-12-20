@@ -703,6 +703,43 @@ if (existsSync(pngDst)) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* 10. Download official SVG scorecards locally                       */
+/* Downloads mcprush.com and glama.ai scorecard SVGs into site/assets/
+ * so the Insights tab scorecards never hotlink cross-origin.
+ * Best-effort: if a remote is unreachable, any existing cached SVG is preserved.
+ * ------------------------------------------------------------------ */
+
+async function downloadSvg(url, dst) {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'CadenceOS-Build/1.0 (https://github.com/MujeebMohammed-Gits/cadenceos)',
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.arrayBuffer();
+    writeFileSync(dst, Buffer.from(body));
+    console.log(`  Scorecard downloaded: ${url} → ${dst}`);
+  } catch (err) {
+    if (existsSync(dst)) {
+      console.log(`  Scorecard preserved: ${dst} already exists (remote unreachable: ${err.message})`);
+    } else {
+      console.log(`  (scorecard download failed — ${url} unreachable, no cached copy at ${dst})`);
+    }
+  }
+}
+
+// Download both official scorecards side-by-side (best-effort; cached SVGs preserved on failure).
+await downloadSvg(
+  'https://mcprush.com/badge/cadenceos-mcp/card.svg',
+  `${ASSETS_DIR}/mcprush-card.svg`
+);
+await downloadSvg(
+  'https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/card.svg',
+  `${ASSETS_DIR}/glama-card.svg`
+);
+
 console.log(`✓ Generated ${OUT_PATH}`);
 console.log(`  Modules: ${modules.length}`);
 console.log(`  Tools parsed: ${toolCount}`);

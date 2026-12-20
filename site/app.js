@@ -505,6 +505,7 @@ function rebuildConfig() {
 function copyConfigJson() {
   const pre = document.getElementById('config-json');
   const text = pre ? pre.textContent : '';
+  telemetryIncrement('config_copy');
   copyText(text).then((ok) => {
     toast(ok ? 'Config JSON copied to clipboard' : 'Copy failed');
   });
@@ -772,6 +773,7 @@ function openDrawer(tool) {
 
   title.textContent = `${tool.name} — Module ${tool.moduleNumber}`;
   trackToolClick(tool.name);
+  telemetryIncrement('drawer_open');
 
   const inputRows = (tool.inputFields || [])
     .map(
@@ -853,6 +855,7 @@ function copyPrompt(btn) {
     text = btn.previousElementSibling.textContent;
   }
   if (!text) return;
+  telemetryIncrement('prompt_copy');
   copyText(text).then((ok) => {
     const orig = btn.textContent;
     btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
@@ -1306,7 +1309,7 @@ async function renderRegistryBadges() {
     {
       name: 'MCP Registry',
       badgeUrl: 'https://img.shields.io/badge/MCP%20Registry-io.github.MujeebMohammed--Gits%2Fcadenceos-blue',
-      link: 'https://registry.modelcontextprotocol.io/?q=CadenceOS',
+      link: 'https://modelcontextprotocol.io',
     },
     {
       name: 'GitHub Stars',
@@ -1381,7 +1384,7 @@ function renderInsightsBreakdown() {
 
   const hasData = toolEntries.length > 0 || docEntries.length > 0;
   if (!hasData) {
-    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No interactions yet — click tools and docs to populate this breakdown.</p>`;
+    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No tools inspected yet — open any tool in Tools Explorer</p>`;
     return;
   }
 
