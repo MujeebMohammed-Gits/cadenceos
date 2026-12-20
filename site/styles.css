@@ -2681,6 +2681,30 @@ pre {
   background: rgba(56, 189, 248, 0.08);
 }
 
+/* Responsive wrapper for GFM tables in the Docs viewer */
+.doc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+.doc-table-wrap table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.doc-table-wrap th,
+.doc-table-wrap td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
 /* Responsive table wrapper for narrow viewports */
 .docs-body table {
   display: block;

@@ -1124,12 +1124,16 @@ function openDoc(docId) {
   // Render markdown body
   if (bodyEl) {
     bodyEl.innerHTML = renderMarkdown(doc.content);
-    // Syntax highlight code blocks
-    document.querySelectorAll('pre code').forEach((block) => {
-      const langClass = block.className.match(/language-(\w+)/);
-      const language = langClass ? langClass[1] : '';
-      if (language === 'mermaid' || language === 'text' || language === 'nohighlight') return;
-      hljs.highlightElement(block);
+    // Syntax highlight code blocks — scoped to this doc, warning-free
+    highlightDocCodeBlocks(bodyEl);
+    // Wrap every rendered table in a responsive container so wide matrices
+    // (Complete Capability Matrix, parameter tables) scroll instead of overflow.
+    bodyEl.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement.classList.contains('doc-table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'doc-table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
     });
     // Add copy buttons to code blocks
     document.querySelectorAll('pre').forEach((pre) => {
@@ -1186,6 +1190,30 @@ function scrollToHeading(headingId) {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
+/**
+ * Syntax-highlight code blocks inside a single doc container, without the
+ * global `hljs.highlightAll()` noise:
+ *   - drops the invalid `language-undefined` class,
+ *   - resets `data-highlighted` so re-opening a doc never logs
+ *     "Element previously highlighted",
+ *   - skips missing/invalid languages ('mermaid', 'text', unknown) so
+ *     highlight.js never logs "Could not find the language 'undefined'".
+ */
+function highlightDocCodeBlocks(container) {
+  if (typeof window.hljs === 'undefined') return;
+  container.querySelectorAll('pre code').forEach((codeEl) => {
+    codeEl.classList.remove('language-undefined');
+    delete codeEl.dataset.highlighted;
+    const langClass = codeEl.className.match(/language-([\w-]+)/);
+    const lang = langClass ? langClass[1] : '';
+    if (!lang || lang === 'mermaid' || lang === 'text' || !window.hljs.getLanguage(lang)) {
+      codeEl.classList.add('nohighlight');
+      return;
+    }
+    window.hljs.highlightElement(codeEl);
+  });
+}
+
 function renderMarkdown(markdown) {
   let html = markdown;
 
@@ -1199,19 +1227,55 @@ function renderMarkdown(markdown) {
     return `<h${level} id="${id}">${content}</h${level}>`;
   });
 
+  // Split a table row ONLY on unescaped `|` delimiters that fall outside
+  // inline backtick spans. Pipes inside `` `code | like this` `` or escaped
+  // as `\|` never manufacture extra (broken) columns — e.g. union types
+  // like 'scrum' | 'kanban' | 'xp' stay in one cell. Trailing `\|` is
+  // unescaped back to `|` inside cell text.
+  function splitTableRow(row) {
+    const cells = [];
+    let current = '';
+    let inCode = false;
+    let escaped = false;
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (escaped) {
+        current += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        current += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '`') {
+        inCode = !inCode;
+        current += ch;
+        continue;
+      }
+      if (ch === '|' && !inCode) {
+        cells.push(current);
+        current = '';
+        continue;
+      }
+      current += ch;
+    }
+    cells.push(current);
+    return cells.map((c) => c.trim().replace(/\\\|/g, '|'));
+  }
+
   // GFM tables — header row, separator row (| --- | --- |), then data rows
   html = html.replace(
     /^\s*\|(.+)\|\s*\n\|(?:\s*:?-+:?\s*\|)+\s*\n((?:\s*\|.*\|\s*\n?)+)/gm,
     (_match, headerRow, bodyRows) => {
-      const headers = headerRow.split('|').map((h) => h.trim()).filter(Boolean);
+      const headers = splitTableRow(headerRow).filter(Boolean);
       const rows = bodyRows
         .trim()
         .split('\n')
+        .filter((line) => line.trim().startsWith('|'))
         .map((row) =>
-          row
-            .split('|')
-            .map((cell) => cell.trim())
-            .filter((_, i, arr) => i > 0 && i < arr.length - 1)
+          splitTableRow(row).filter((_, i, arr) => i > 0 && i < arr.length - 1)
         );
       let tableHtml = '<table><thead><tr>';
       tableHtml += headers.map((h) => `<th>${h}</th>`).join('');
