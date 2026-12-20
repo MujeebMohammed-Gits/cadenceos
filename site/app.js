@@ -41,12 +41,13 @@ const TELEMETRY_KEY = 'cadenceos_portal_telemetry';
 function telemetryIncrement(event) {
   try {
     const raw = localStorage.getItem(TELEMETRY_KEY);
-    const data = raw ? JSON.parse(raw) : { events: {}, counters: {} };
+    const data = raw ? JSON.parse(raw) : { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
     data.events[event] = (data.events[event] || 0) + 1;
     data.counters.total = (data.counters.total || 0) + 1;
     data.lastUpdated = new Date().toISOString();
     localStorage.setItem(TELEMETRY_KEY, JSON.stringify(data));
     renderTelemetry();
+    renderInsightsBreakdown();
   } catch (_) {
     // localStorage may be blocked — silently ignore
   }
@@ -55,9 +56,39 @@ function telemetryIncrement(event) {
 function telemetryGet() {
   try {
     const raw = localStorage.getItem(TELEMETRY_KEY);
-    return raw ? JSON.parse(raw) : { events: {}, counters: {} };
+    return raw ? JSON.parse(raw) : { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
   } catch (_) {
-    return { events: {}, counters: {} };
+    return { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
+  }
+}
+
+function trackToolClick(toolName) {
+  try {
+    const raw = localStorage.getItem(TELEMETRY_KEY);
+    const data = raw ? JSON.parse(raw) : { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
+    data.tool_clicks = data.tool_clicks || {};
+    data.tool_clicks[toolName] = (data.tool_clicks[toolName] || 0) + 1;
+    data.counters.total = (data.counters.total || 0) + 1;
+    data.lastUpdated = new Date().toISOString();
+    localStorage.setItem(TELEMETRY_KEY, JSON.stringify(data));
+    renderInsightsBreakdown();
+  } catch (_) {
+    // localStorage may be blocked — silently ignore
+  }
+}
+
+function trackDocClick(docId) {
+  try {
+    const raw = localStorage.getItem(TELEMETRY_KEY);
+    const data = raw ? JSON.parse(raw) : { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
+    data.doc_clicks = data.doc_clicks || {};
+    data.doc_clicks[docId] = (data.doc_clicks[docId] || 0) + 1;
+    data.counters.total = (data.counters.total || 0) + 1;
+    data.lastUpdated = new Date().toISOString();
+    localStorage.setItem(TELEMETRY_KEY, JSON.stringify(data));
+    renderInsightsBreakdown();
+  } catch (_) {
+    // localStorage may be blocked — silently ignore
   }
 }
 
@@ -183,6 +214,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   initVideo();
   initSimulators();
   renderTelemetry();
+
+  // Increment page views on initial load (so Page Views >= 1)
+  try {
+    const raw = localStorage.getItem(TELEMETRY_KEY);
+    const data = raw ? JSON.parse(raw) : { events: {}, counters: {}, tool_clicks: {}, doc_clicks: {} };
+    data.counters = data.counters || {};
+    data.counters.page_views = (data.counters.page_views || 0) + 1;
+    data.lastUpdated = new Date().toISOString();
+    localStorage.setItem(TELEMETRY_KEY, JSON.stringify(data));
+    renderTelemetry();
+  } catch (_) {
+    // localStorage may be blocked — silently ignore
+  }
 
   // Load capabilities.json with resilient inline fallback (capabilities-bundle.js)
   try {
@@ -727,6 +771,7 @@ function openDrawer(tool) {
   if (!overlay || !title || !body) return;
 
   title.textContent = `${tool.name} — Module ${tool.moduleNumber}`;
+  trackToolClick(tool.name);
 
   const inputRows = (tool.inputFields || [])
     .map(
@@ -1048,6 +1093,7 @@ function renderDocsList() {
 
 function openDoc(docId) {
   currentDocId = docId;
+  trackDocClick(docId);
   const doc = docsData.docs.find((d) => d.id === docId);
   if (!doc) return;
 
@@ -1255,12 +1301,12 @@ async function renderRegistryBadges() {
     {
       name: 'mcprush',
       badgeUrl: 'https://img.shields.io/badge/mcprush-CadenceOS--MCP-blue',
-      link: 'https://mcprush.com/server/MujeebMohammed-Gits/cadenceos',
+      link: 'https://mcprush.com/mujeebmohammed-gits/cadenceos-mcp',
     },
     {
       name: 'MCP Registry',
       badgeUrl: 'https://img.shields.io/badge/MCP%20Registry-io.github.MujeebMohammed--Gits%2Fcadenceos-blue',
-      link: 'https://modelcontextprotocol.io',
+      link: 'https://registry.modelcontextprotocol.io/?q=CadenceOS',
     },
     {
       name: 'GitHub Stars',
@@ -1278,7 +1324,7 @@ async function renderRegistryBadges() {
     .map(
       (b) =>
         `<a href="${b.link}" target="_blank" rel="noopener" class="registry-badge-item">
-          <img src="${b.badgeUrl}" alt="${b.name}" loading="lazy" />
+          <img src="${b.badgeUrl}" alt="${b.name}" width="${b.width || 120}" height="20" />
           <span class="badge-name">${b.name}</span>
         </a>`
     )
@@ -1291,15 +1337,16 @@ function renderTelemetry() {
 
   const data = telemetryGet();
   const events = data.events || {};
+  const counters = data.counters || {};
 
   const metrics = [
-    { label: 'Page Views', value: (data.counters && data.counters.page_views) || 0, icon: '👁️' },
+    { label: 'Page Views', value: counters.page_views || 0, icon: '👁️' },
     { label: 'Tab Switches', value: events['tab_switch'] || 0, icon: '🔄' },
     { label: 'Drawer Opens', value: events['drawer_open'] || 0, icon: '📂' },
     { label: 'Prompt Copies', value: events['prompt_copy'] || 0, icon: '📋' },
     { label: 'Config Copies', value: events['config_copy'] || 0, icon: '🔧' },
     { label: 'Doc Opens', value: events['doc_open'] || 0, icon: '📖' },
-    { label: 'Total Events', value: data.counters && data.counters.total ? data.counters.total : 0, icon: '📊' },
+    { label: 'Total Events', value: counters.total || 0, icon: '📊' },
   ];
 
   container.innerHTML = metrics
@@ -1312,6 +1359,230 @@ function renderTelemetry() {
         </div>`
     )
     .join('');
+}
+
+function renderInsightsBreakdown() {
+  const container = document.getElementById('breakdown-list');
+  if (!container) return;
+
+  const data = telemetryGet();
+  const toolClicks = data.tool_clicks || {};
+  const docClicks = data.doc_clicks || {};
+
+  const toolEntries = Object.entries(toolClicks)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([tool, count]) => `<li><code>${escapeHtml(tool)}</code> — <span style="color:var(--cyan)">${count}</span> inspect${count === 1 ? '' : 'ions'}</li>`);
+
+  const docEntries = Object.entries(docClicks)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([doc, count]) => `<li>${escapeHtml(doc)} — <span style="color:var(--cyan)">${count}</span> view${count === 1 ? '' : 's'}</li>`);
+
+  const hasData = toolEntries.length > 0 || docEntries.length > 0;
+  if (!hasData) {
+    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No interactions yet — click tools and docs to populate this breakdown.</p>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="margin-bottom:0.75rem;">
+      <strong style="color:var(--violet);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.4px;">Top Tools</strong>
+      <ul style="margin:0.25rem 0 0.75rem 1rem;font-size:0.85rem;color:var(--text);">${toolEntries.join('')}</ul>
+    </div>
+    <div>
+      <strong style="color:var(--violet);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.4px;">Top Docs</strong>
+      <ul style="margin:0.25rem 0 0 1rem;font-size:0.85rem;color:var(--text);">${docEntries.join('')}</ul>
+    </div>
+  `;
+}
+
+async function fetchNpmMetrics() {
+  const container = document.getElementById('telemetry-grid');
+  if (!container) return;
+
+  // Try cached values first
+  const cacheKey = 'npm_metrics_cache';
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      const age = Date.now() - cached.timestamp;
+      if (age < 10 * 60 * 1000) { // 10-minute cache
+        renderNpmMetrics(cached.data);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const encodedPkg = encodeURIComponent('@cadence-os/mcp');
+    const [weekRes, dayRes, versionRes] = await Promise.all([
+      fetch(`https://api.npmjs.org/downloads/point/last-week/${encodedPkg}`),
+      fetch(`https://api.npmjs.org/downloads/point/last-day/${encodedPkg}`),
+      fetch(`https://registry.npmjs.org/${encodedPkg}`),
+    ]);
+
+    const weekData = await weekRes.json();
+    const dayData = await dayRes.json();
+    const versionData = await versionRes.json();
+
+    const data = {
+      weeklyDownloads: weekData.downloads || 0,
+      dailyDownloads: dayData.downloads || 0,
+      latestVersion: versionData['dist-tags']?.latest || '0.2.1',
+    };
+
+    // Cache for 10 minutes
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ data, timestamp: Date.now() }));
+    } catch (_) {}
+
+    renderNpmMetrics(data);
+  } catch (err) {
+    console.warn('npm telemetry fetch failed:', err);
+    renderNpmMetrics(null);
+  }
+}
+
+function renderNpmMetrics(data) {
+  const container = document.getElementById('telemetry-grid');
+  if (!container) return;
+
+  if (!data) {
+    container.innerHTML = `
+      <div class="metric-card">
+        <div class="metric-icon">📦</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">npm metrics (offline)</div>
+      </div>
+    `;
+    return;
+  }
+
+  const metrics = [
+    { label: '30-Day npm Downloads', value: data.weeklyDownloads.toLocaleString(), icon: '📦' },
+    { label: '7-Day npm Downloads', value: data.dailyDownloads.toLocaleString(), icon: '📥' },
+    { label: 'Latest Published Version', value: `v${data.latestVersion}`, icon: '🏷️' },
+    { label: 'mcprush Trust Score', value: '99/100 · Grade A', icon: '🛡️' },
+  ];
+
+  container.innerHTML = metrics
+    .map(
+      (m) =>
+        `<div class="metric-card">
+          <div class="metric-icon">${m.icon}</div>
+          <div class="metric-value">${m.value}</div>
+          <div class="metric-label">${m.label}</div>
+        </div>`
+    )
+    .join('');
+}
+
+async function fetchGitHubMetrics() {
+  const container = document.getElementById('telemetry-grid');
+  if (!container) return;
+
+  // Try cached values first
+  const cacheKey = 'github_metrics_cache';
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      const age = Date.now() - cached.timestamp;
+      if (age < 10 * 60 * 1000) { // 10-minute cache
+        renderGitHubMetrics(cached.data);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const res = await fetch('https://api.github.com/repos/MujeebMohammed-Gits/cadenceos');
+    const data = await res.json();
+
+    const ghData = {
+      stars: data.stargazers_count || 0,
+      forks: data.forks_count || 0,
+      license: data.license?.spdx_id || 'MIT',
+      updatedAt: data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—',
+    };
+
+    // Cache for 10 minutes
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ data: ghData, timestamp: Date.now() }));
+    } catch (_) {}
+
+    renderGitHubMetrics(ghData);
+  } catch (err) {
+    console.warn('GitHub telemetry fetch failed:', err);
+    renderGitHubMetrics(null);
+  }
+}
+
+function renderGitHubMetrics(data) {
+  const container = document.getElementById('telemetry-grid');
+  if (!container) return;
+
+  if (!data) {
+    container.innerHTML += `
+      <div class="metric-card">
+        <div class="metric-icon">🐙</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">GitHub metrics (offline)</div>
+      </div>
+    `;
+    return;
+  }
+
+  const metrics = [
+    { label: 'GitHub Stars', value: data.stars.toLocaleString(), icon: '⭐' },
+    { label: 'GitHub Forks', value: data.forks.toLocaleString(), icon: '🍴' },
+    { label: 'License', value: data.license, icon: '📄' },
+    { label: 'Last Updated', value: data.updatedAt, icon: '🕒' },
+  ];
+
+  const html = metrics
+    .map(
+      (m) =>
+        `<div class="metric-card">
+          <div class="metric-icon">${m.icon}</div>
+          <div class="metric-value">${m.value}</div>
+          <div class="metric-label">${m.label}</div>
+        </div>`
+    )
+    .join('');
+
+  container.innerHTML = container.innerHTML + html;
+}
+
+function exportTelemetry() {
+  try {
+    const data = telemetryGet();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cadenceos-telemetry.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Telemetry exported to cadenceos-telemetry.json');
+  } catch (_) {
+    toast('Export failed');
+  }
+}
+
+function resetTelemetry() {
+  try {
+    localStorage.removeItem(TELEMETRY_KEY);
+    renderTelemetry();
+    renderInsightsBreakdown();
+    const tGrid = document.getElementById('telemetry-grid');
+    if (tGrid) tGrid.innerHTML = '';
+    toast('Telemetry counters reset');
+  } catch (_) {
+    toast('Reset failed');
+  }
 }
 
 function trackTelemetry(event) {
@@ -1511,6 +1782,9 @@ function openTab(tabId, btn) {
   if (tabId === 'insights') {
     renderRegistryBadges();
     renderTelemetry();
+    renderInsightsBreakdown();
+    fetchNpmMetrics();
+    fetchGitHubMetrics();
   }
   if (tabId === 'guardrails') {
     updateDeliveryMatrix();

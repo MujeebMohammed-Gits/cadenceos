@@ -22,19 +22,19 @@
   <nav class="navbar" id="navbar">
     <div class="navbar-inner">
       <div class="navbar-brand" onclick="openTab('home', this); return false;">
-        <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="navbar-logo" />
+        <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="navbar-logo" width="200" height="56" />
         <span class="navbar-title">
           <span class="brand-cadence">Cadence</span><span class="brand-os">OS</span><span class="brand-mcp"> MCP</span>
         </span>
       </div>
       <div class="navbar-nav" id="navbar-nav">
-        <a href="#" class="nav-link active" data-tab="home" onclick="openTab('home', this); return false;">Home</a>
-        <a href="#" class="nav-link" data-tab="tools" onclick="openTab('tools', this); return false;">Tools Explorer</a>
-        <a href="#" class="nav-link" data-tab="workflows" onclick="openTab('workflows', this); return false;">Workflows</a>
-        <a href="#" class="nav-link" data-tab="tracker" onclick="openTab('tracker', this); return false;">Tracker &amp; Exporter</a>
-        <a href="#" class="nav-link" data-tab="guardrails" onclick="openTab('guardrails', this); return false;">Guardrails</a>
-        <a href="#" class="nav-link" data-tab="docs" onclick="openTab('docs', this); return false;">Documentation</a>
-        <a href="#" class="nav-link" data-tab="insights" onclick="openTab('insights', this); return false;">Insights</a>
+        <a href="javascript:void(0)" class="nav-link active" data-tab="home" onclick="openTab('home', this); return false;">Home</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="tools" onclick="openTab('tools', this); return false;">Tools Explorer</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="workflows" onclick="openTab('workflows', this); return false;">Workflows</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="tracker" onclick="openTab('tracker', this); return false;">Tracker &amp; Exporter</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="guardrails" onclick="openTab('guardrails', this); return false;">Guardrails</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="docs" onclick="openTab('docs', this); return false;">Documentation</a>
+        <a href="javascript:void(0)" class="nav-link" data-tab="insights" onclick="openTab('insights', this); return false;">Insights</a>
       </div>
       <div class="navbar-actions">
         <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" onclick="toggleMobileMenu()">&#9776;</button>
@@ -56,7 +56,7 @@
             <path class="heartbeat-line" d="M 40 90 Q 110 90 110 130 T 260 90 T 380 90" />
           </svg>
         </div>
-        <img src="assets/logo-transparent.png" alt="CadenceOS &mdash; Agent-Native Operating System &bull; MCP" class="hero-logo" draggable="false" />
+        <img src="assets/logo-transparent.png" alt="CadenceOS &mdash; Agent-Native Operating System &bull; MCP" class="hero-logo" draggable="false" width="220" height="220" />
         <!-- SVG motion overlay locked to the "C" letter (cx=356, cy=322, 720x720 viewBox) -->
         <svg class="logo-svg-overlay" viewBox="0 0 720 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs>
@@ -693,6 +693,19 @@
       <h2 class="insights-title">Application Insights &amp; Registry Analytics</h2>
       <p class="insights-sub">Live registry badges, real-time download/quality counters, and client-side engagement telemetry.</p>
 
+      <!-- Live Registry Scorecard Grid (side-by-side official cards) -->
+      <div class="insights-card">
+        <h3 class="insights-card-title">Live Registry Scorecards</h3>
+        <div class="scorecard-grid">
+          <a href="https://mcprush.com/mujeebmohammed-gits/cadenceos-mcp" target="_blank" rel="noopener" class="scorecard-card">
+            <img width="380" height="200" src="https://mcprush.com" alt="Cadenceos MCP server" loading="lazy" />
+          </a>
+          <a href="https://glama.ai" target="_blank" rel="noopener" class="scorecard-card">
+            <img width="380" height="200" src="https://glama.ai" alt="CadenceOS MCP server – quality and maintenance score on Glama" loading="lazy" />
+          </a>
+        </div>
+      </div>
+
       <!-- Live Registry Badges -->
       <div class="insights-card">
         <h3 class="insights-card-title">Live Registry Badges &amp; Counters</h3>
@@ -703,17 +716,39 @@
           <a href="https://github.com/MujeebMohammed-Gits/cadenceos/pulse" target="_blank" rel="noopener" class="registry-link">&#128462; GitHub Traffic Insights</a>
           <a href="https://www.npmjs.com/package/@cadence-os/mcp" target="_blank" rel="noopener" class="registry-link">&#128199; npm Package Stats</a>
           <a href="https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos" target="_blank" rel="noopener" class="registry-link">&#128269; Glama Directory</a>
-          <a href="https://mcprush.com/server/MujeebMohammed-Gits/cadenceos" target="_blank" rel="noopener" class="registry-link">&#127944; mcprush Registry</a>
-          <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" class="registry-link">&#127963; Official MCP Registry</a>
+          <a href="https://mcprush.com/mujeebmohammed-gits/cadenceos-mcp" target="_blank" rel="noopener" class="registry-link">&#127944; mcprush Registry</a>
+          <a href="https://registry.modelcontextprotocol.io/?q=CadenceOS" target="_blank" rel="noopener" class="registry-link">&#127963; Official MCP Registry</a>
         </div>
       </div>
 
-      <!-- Client-Side Telemetry -->
+      <!-- Live npm & GitHub Telemetry -->
+      <div class="insights-card">
+        <h3 class="insights-card-title">Live npm &amp; GitHub Telemetry</h3>
+        <div class="telemetry-grid" id="telemetry-grid">
+          <!-- Populated by app.js from npmjs.org and github.com -->
+        </div>
+      </div>
+
+      <!-- Client-Side Engagement Telemetry -->
       <div class="insights-card">
         <h3 class="insights-card-title">Client-Side Engagement Telemetry</h3>
         <p class="insights-sub">Tracked in <code>localStorage</code> (optional GA4/Plausible measurement ID hook available). Metrics update live as you interact with the portal.</p>
         <div class="metrics-grid" id="metrics-grid">
           <!-- Populated by app.js from localStorage -->
+        </div>
+
+        <!-- Most-Inspected Tools & Docs Breakdown -->
+        <div class="insights-breakdown" id="insights-breakdown" style="margin-top:1.5rem;">
+          <h4 style="color:var(--cyan);margin:0 0 0.5rem;font-size:0.9rem;">Most-Inspected Tools &amp; Docs</h4>
+          <div class="breakdown-list" id="breakdown-list">
+            <!-- Populated by app.js from localStorage -->
+          </div>
+        </div>
+
+        <!-- Telemetry Actions -->
+        <div class="insights-actions" style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" onclick="exportTelemetry()" title="Export telemetry as JSON">&#128193; Export Telemetry JSON</button>
+          <button class="btn btn-sm btn-outline" onclick="resetTelemetry()" title="Reset all telemetry counters">&#128465; Reset Counters</button>
         </div>
       </div>
     </div>
@@ -753,7 +788,7 @@
       <div class="footer-left">
         Cadence<span class="os-blue">OS</span> MCP <em>by Mujeeb Mohammed</em>
       </div>
-      <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="footer-logo" draggable="false" />
+      <img src="assets/logo-transparent.png" alt="CadenceOS logo" class="footer-logo" draggable="false" width="200" height="84" />
       <div class="footer-right">
         <a href="https://www.linkedin.com/in/mujeeb-mohammed/" target="_blank" rel="noopener" aria-label="LinkedIn">
           <img src="assets/icons/linkedin.svg" width="28" height="28" alt="LinkedIn" />

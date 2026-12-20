@@ -2237,6 +2237,35 @@ pre {
   padding: 2rem;
 }
 
+/* Scorecard grid — side-by-side official registry cards */
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.scorecard-card {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-alt);
+  transition: all var(--transition);
+}
+
+.scorecard-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.scorecard-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ======================= APPLICATION INSIGHTS ======================= */
 .insights-inner {
   max-width: 1200px;
