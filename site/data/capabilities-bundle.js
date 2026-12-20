@@ -1,5 +1,5 @@
 window.__capabilitiesBundle = {
-  "generatedAt": "2026-12-20T01:39:23.591Z",
+  "generatedAt": "2026-12-20T01:54:05.707Z",
   "source": {
     "readme": "C:\\AI Projects\\cadenceos/README.md",
     "capabilityMatrix": "C:\\AI Projects\\cadenceos/docs/COMPLETE_CAPABILITY_MATRIX.md",

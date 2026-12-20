@@ -2040,8 +2040,9 @@ pre {
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 2rem;
-  height: calc(100vh - 200px);
-  max-height: 700px;
+  height: auto;
+  min-height: calc(100vh - 180px);
+  overflow: visible;
 }
 
 .docs-sidebar {
@@ -2049,6 +2050,10 @@ pre {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem;
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
 }
 
@@ -2091,6 +2096,9 @@ pre {
 .docs-content {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: auto;
 }
 
 .docs-header {
@@ -2487,6 +2495,8 @@ pre {
 
 /* ======================= FOOTER (single clean 3-column row) ======================= */
 .site-footer {
+  position: relative;
+  clear: both;
   border: none;
   border-top: none;
   background: var(--bg-alt);
@@ -2494,7 +2504,8 @@ pre {
   width: 100%;
   box-sizing: border-box;
   flex-shrink: 0;
-  margin-top: auto;
+  margin-top: 64px;
+  z-index: 10;
 }
 
 .footer-inner {
