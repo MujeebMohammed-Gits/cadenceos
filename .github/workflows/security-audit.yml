@@ -28,6 +28,9 @@ jobs:
       - name: Run npm audit (full tree, high)
         run: npm audit --audit-level=high
 
+      - name: Build workspace packages
+        run: npm run build
+
       - name: Type-check (tsc --noEmit)
         run: npx tsc --noEmit -p packages/core/tsconfig.json && npx tsc --noEmit -p packages/server/tsconfig.json
 
