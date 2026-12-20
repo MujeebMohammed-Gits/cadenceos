@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:38:49.763Z",
+  "generatedAt": "2026-12-20T17:05:32.535Z",
   "docs": [
     {
       "id": "readme",
@@ -153,7 +153,7 @@
           "id": "heading-29"
         }
       ],
-      "lastUpdated": "2026-12-20T15:38:49.759Z"
+      "lastUpdated": "2026-12-20T17:05:32.530Z"
     },
     {
       "id": "architecture",
@@ -207,7 +207,7 @@
           "id": "heading-9"
         }
       ],
-      "lastUpdated": "2026-12-20T15:38:49.760Z"
+      "lastUpdated": "2026-12-20T17:05:32.531Z"
     },
     {
       "id": "connectors",
@@ -271,7 +271,7 @@
           "id": "heading-11"
         }
       ],
-      "lastUpdated": "2026-12-20T15:38:49.761Z"
+      "lastUpdated": "2026-12-20T17:05:32.532Z"
     },
     {
       "id": "capability-matrix",
@@ -720,7 +720,7 @@
           "id": "heading-88"
         }
       ],
-      "lastUpdated": "2026-12-20T15:38:49.763Z"
+      "lastUpdated": "2026-12-20T17:05:32.534Z"
     },
     {
       "id": "end-to-end-workflows",
@@ -879,7 +879,7 @@
           "id": "heading-30"
         }
       ],
-      "lastUpdated": "2026-12-20T15:38:49.763Z"
+      "lastUpdated": "2026-12-20T17:05:32.535Z"
     }
   ]
 }

@@ -503,7 +503,20 @@
   <section class="tab-panel" id="panel-tracker">
     <div class="tracker-intro">
       <h2>Tracker &amp; Exporter Setup Guide</h2>
-      <p>Configure Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. CadenceOS instantiates an adapter only when its credentials are present; with no credentials set, <code>MockSandbox</code> is used so local dry-runs always work.</p>
+      <p>Configure Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. CadenceOS instantiates an adapter only when its required env vars are present; with no credentials set, <code>MockSandbox</code> is used so local dry-runs always work.</p>
+    </div>
+
+    <!-- Shell format switcher -->
+    <div class="shell-toggle">
+      <span class="shell-label">Shell format:</span>
+      <button class="shell-btn active" data-shell="bash" onclick="setShellFormat('bash', this)">Bash / Zsh (export)</button>
+      <button class="shell-btn" data-shell="ps1" onclick="setShellFormat('ps1', this)">PowerShell ($env:)</button>
+      <button class="shell-btn" data-shell="env" onclick="setShellFormat('env', this)">.env File</button>
+    </div>
+
+    <div class="callout mocksandbox-callout">
+      <strong>Connector architecture &amp; MockSandbox behavior</strong>
+      <p>CadenceOS dynamically activates a tracker adapter only when its required env vars are present. With no credentials configured, each adapter falls back to the deterministic <code>MockSandbox</code> — no network calls, no leaked tokens — so local dry-runs always work. Mutating bridge operations (<code>tracker_sync_work_items</code>, <code>tracker_post_status_comment</code>) still require a HITL <code>dryRun: true</code> preview token even in MockSandbox mode.</p>
     </div>
 
     <div class="tracker-grid" id="tracker-grid"></div>
@@ -527,9 +540,35 @@
       </article>
     </template>
 
+    <!-- Tracker Bridge MCP Operations -->
+    <div class="bridge-ops-section">
+      <h2>Tracker Bridge MCP Operations</h2>
+      <p class="bridge-intro">Four live bridge tools wrap Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. Read-only tools run without a token; mutating tools require a HITL <code>dryRun: true</code> preview token (confirmationToken + idempotencyKey) before confirmation.</p>
+      <div class="bridge-grid" id="bridge-grid"></div>
+    </div>
+
     <div class="exporter-section">
       <h2>Document Exporters &amp; Diagram Formats</h2>
       <div class="format-grid" id="format-grid"></div>
+    </div>
+
+    <!-- Live Format Sample & Tool Call Preview -->
+    <div class="format-preview-panel" id="format-preview-panel" style="display:none;">
+      <div class="preview-header">
+        <h3 id="preview-format-title">Select a format</h3>
+        <span class="preview-group" id="preview-group"></span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-tool">
+          <h4>MCP tool invocation</h4>
+          <pre class="preview-tool-code" id="preview-tool-code"></pre>
+          <button class="btn-copy btn-copy-prompt" id="btn-copy-prompt" onclick="copySamplePrompt(this)">Copy Sample Prompt &#128187;</button>
+        </div>
+        <div class="preview-sample">
+          <h4>Sample output</h4>
+          <pre class="preview-sample-code" id="preview-sample-code"></pre>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -1,5 +1,5 @@
 window.__capabilitiesBundle = {
-  "generatedAt": "2026-12-20T15:38:49.747Z",
+  "generatedAt": "2026-12-20T17:05:32.518Z",
   "source": {
     "readme": "C:\\AI Projects\\cadenceos/README.md",
     "capabilityMatrix": "C:\\AI Projects\\cadenceos/docs/COMPLETE_CAPABILITY_MATRIX.md",
@@ -3415,42 +3415,49 @@ window.__capabilitiesBundle = {
     {
       "format": "mermaid",
       "extension": ".mmd",
+      "library": "Mermaid.js",
       "description": "Mermaid.js graph TD",
       "validation": "Balanced brackets"
     },
     {
       "format": "plantuml",
       "extension": ".iuml",
+      "library": "PlantUML",
       "description": "PlantUML @startuml...@enduml",
       "validation": "Start/end markers"
     },
     {
       "format": "drawio",
       "extension": ".drawio",
+      "library": "Draw.io (mxfile XML)",
       "description": "Draw.io mxfile XML",
       "validation": "Valid mxfile root"
     },
     {
       "format": "vsdx",
       "extension": ".vsdx",
+      "library": "Visio XML",
       "description": "Visio XML skeleton",
       "validation": "VisioDocument root"
     },
     {
       "format": "miro",
       "extension": ".miro.json",
+      "library": "Miro REST",
       "description": "Miro board JSON",
       "validation": "Board + widgets"
     },
     {
       "format": "mural",
       "extension": ".mural.json",
+      "library": "Mural REST",
       "description": "Mural board JSON",
       "validation": "Title + nodes"
     },
     {
       "format": "lucidchart",
       "extension": ".lucidchart.csv",
+      "library": "Lucidchart CSV",
       "description": "Lucidchart CSV import",
       "validation": "Header row"
     }

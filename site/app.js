@@ -197,6 +197,8 @@ let currentDocId = null;
 let currentSim = 'platforms';
 let currentPlatform = 'claude-code';
 let currentTracker = 'jira';
+let currentShell = 'bash'; // 'bash' | 'ps1' | 'env'
+let selectedFormat = null; // { format, group, library, extension, description, validation }
 
 /* ------------------------------------------------------------------ */
 /* Initialization                                                     */
@@ -279,6 +281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderWorkflows();
   renderTrackers();
   renderFormats();
+  renderTrackerBridgeOps();
   updateCount();
   rebuildConfig();
 });
@@ -887,6 +890,7 @@ function copySnippet(btn) {
   copyText(pre.textContent).then((ok) => {
     const orig = btn.textContent;
     btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
+    telemetryIncrement('configCopies');
     setTimeout(() => {
       btn.textContent = orig;
     }, 1500);
@@ -1016,13 +1020,39 @@ function renderTrackers() {
     Asana: 'Asana tasks, projects, and workspaces via REST API.',
     'Custom REST/GraphQL': 'User-defined REST or GraphQL endpoints via ConnectorSpec JSON files.',
   };
-  const envExampleMap = {
-    Jira: 'export JIRA_BASE_URL="https://your-site.atlassian.net/rest/api/3"\nexport JIRA_API_TOKEN="your-atlassian-api-token"\nexport JIRA_EMAIL="you@company.com"  # optional, with API token',
-    'Azure DevOps': 'export AZDO_ORG_URL="https://dev.azure.com/your-org"\nexport AZDO_PAT="your-personal-access-token"\nexport AZDO_PROJECT="default"  # optional',
-    GitHub: 'export GITHUB_TOKEN="ghp_your-token"\nexport GITHUB_OWNER="your-org"  # optional\nexport GITHUB_BASE_URL="https://api.github.com"  # optional',
-    Asana: 'export ASANA_TOKEN="your-asana-pat"\nexport ASANA_WORKSPACE_GID="your-workspace-gid"  # optional\nexport ASANA_BASE_URL="https://app.asana.com/api/1.0"  # optional',
-    'Custom REST/GraphQL': 'export CADENCEOS_CUSTOM_CONNECTORS="/path/to/connector1.json,/path/to/connector2.json"',
+  const envExampleMapShell = {
+    Jira: {
+      bash: 'export JIRA_BASE_URL="https://your-site.atlassian.net/rest/api/3"\nexport JIRA_API_TOKEN="your-atlassian-api-token"\nexport JIRA_EMAIL="you@company.com"  # optional, with API token',
+      ps1: '$env:JIRA_BASE_URL="https://your-site.atlassian.net/rest/api/3"\n$env:JIRA_API_TOKEN="your-atlassian-api-token"\n$env:JIRA_EMAIL="you@company.com"  # optional, with API token',
+      env: 'JIRA_BASE_URL="https://your-site.atlassian.net/rest/api/3"\nJIRA_API_TOKEN="your-atlassian-api-token"\nJIRA_EMAIL="you@company.com"  # optional, with API token',
+    },
+    'Azure DevOps': {
+      bash: 'export AZDO_ORG_URL="https://dev.azure.com/your-org"\nexport AZDO_PAT="your-personal-access-token"\nexport AZDO_PROJECT="default"  # optional',
+      ps1: '$env:AZDO_ORG_URL="https://dev.azure.com/your-org"\n$env:AZDO_PAT="your-personal-access-token"\n$env:AZDO_PROJECT="default"  # optional',
+      env: 'AZDO_ORG_URL="https://dev.azure.com/your-org"\nAZDO_PAT="your-personal-access-token"\nAZDO_PROJECT="default"  # optional',
+    },
+    GitHub: {
+      bash: 'export GITHUB_TOKEN="ghp_your-token"\nexport GITHUB_OWNER="your-org"  # optional\nexport GITHUB_BASE_URL="https://api.github.com"  # optional',
+      ps1: '$env:GITHUB_TOKEN="ghp_your-token"\n$env:GITHUB_OWNER="your-org"  # optional\n$env:GITHUB_BASE_URL="https://api.github.com"  # optional',
+      env: 'GITHUB_TOKEN="ghp_your-token"\nGITHUB_OWNER="your-org"  # optional\nGITHUB_BASE_URL="https://api.github.com"  # optional',
+    },
+    Asana: {
+      bash: 'export ASANA_TOKEN="your-asana-pat"\nexport ASANA_WORKSPACE_GID="your-workspace-gid"  # optional\nexport ASANA_BASE_URL="https://app.asana.com/api/1.0"  # optional',
+      ps1: '$env:ASANA_TOKEN="your-asana-pat"\n$env:ASANA_WORKSPACE_GID="your-workspace-gid"  # optional\n$env:ASANA_BASE_URL="https://app.asana.com/api/1.0"  # optional',
+      env: 'ASANA_TOKEN="your-asana-pat"\nASANA_WORKSPACE_GID="your-workspace-gid"  # optional\nASANA_BASE_URL="https://app.asana.com/api/1.0"  # optional',
+    },
+    'Custom REST/GraphQL': {
+      bash: 'export CADENCEOS_CUSTOM_CONNECTORS="/path/to/connector1.json,/path/to/connector2.json"',
+      ps1: '$env:CADENCEOS_CUSTOM_CONNECTORS="/path/to/connector1.json,/path/to/connector2.json"',
+      env: 'CADENCEOS_CUSTOM_CONNECTORS="/path/to/connector1.json,/path/to/connector2.json"',
+    },
   };
+
+  function shellSnippet(adapterName) {
+    const byShell = envExampleMapShell[adapterName];
+    if (!byShell) return '# No credentials needed — MockSandbox fallback is used';
+    return byShell[currentShell] || byShell['bash'] || '# No credentials needed — MockSandbox fallback is used';
+  }
 
   grid.innerHTML = '';
   for (const adapter of capabilities.trackerAdapters) {
@@ -1044,7 +1074,7 @@ function renderTrackers() {
     }
 
     const snippet = el.querySelector('.snippet-code');
-    snippet.textContent = envExampleMap[adapter.name] || '# No credentials needed — MockSandbox fallback is used';
+    snippet.textContent = shellSnippet(adapter.name);
 
     el.querySelector('.btn-copy').addEventListener('click', () => copySnippet(el.querySelector('.btn-copy')));
 
@@ -1068,7 +1098,7 @@ function renderFormats() {
   grid.innerHTML = items
     .map(
       (item) =>
-        `<div class="format-card">
+        `<div class="format-card ${selectedFormat && selectedFormat.format === item.format ? 'active' : ''}" onclick="selectFormat('${item.format}', this)">
       <h3>${item.format}</h3>
       <p>${item.group}</p>
       <p>Extension: <code>${item.extension}</code></p>
@@ -1077,6 +1107,194 @@ function renderFormats() {
     </div>`
     )
     .join('');
+
+  if (selectedFormat) renderFormatPreview(selectedFormat);
+}
+
+function selectFormat(format, btn) {
+  const item = [
+    ...capabilities.exporterFormats,
+    ...capabilities.diagramFormats,
+  ].find((f) => f.format === format);
+  if (!item) return;
+  selectedFormat = item;
+  document.querySelectorAll('.format-card').forEach((c) => {
+    c.classList.toggle('active', c.querySelector('h3').textContent === format);
+  });
+  const panel = document.getElementById('format-preview-panel');
+  if (panel) panel.style.display = 'block';
+  renderFormatPreview(item);
+  telemetryIncrement('format_select');
+}
+
+function renderFormatPreview(item) {
+  const titleEl = document.getElementById('preview-format-title');
+  const groupEl = document.getElementById('preview-group');
+  const toolCodeEl = document.getElementById('preview-tool-code');
+  const sampleCodeEl = document.getElementById('preview-sample-code');
+  const copyBtn = document.getElementById('btn-copy-prompt');
+
+  if (titleEl) titleEl.textContent = item.format.toUpperCase();
+  if (groupEl) {
+    groupEl.textContent = item.group;
+    groupEl.style.color = item.group.startsWith('Exporter') ? 'var(--cyan)' : 'var(--violet)';
+  }
+
+  const isDiagram = item.group.startsWith('Diagram');
+  const toolName = isDiagram ? 'diagram_and_whiteboard_generator' : 'document_exporter';
+  const toolCall = isDiagram
+    ? `${toolName} { diagramType: "workflow", sourceData: { nodes: [...], edges: [...] }, format: "${item.format}", workspaceId: "<uuid>", dryRun: true }`
+    : `${toolName} { format: "${item.format}", content: { title: "SOW", sections: [{ heading: "Deliverables", body: "..." }] }, fileName: "sow.${item.extension.slice(1)}", workspaceId: "<uuid>", dryRun: true }`;
+
+  if (toolCodeEl) toolCodeEl.textContent = toolCall;
+
+  const sample = formatSample(item);
+  if (sampleCodeEl) sampleCodeEl.textContent = sample;
+
+  if (copyBtn) {
+    copyBtn.onclick = () => copySamplePrompt(copyBtn);
+  }
+}
+
+function formatSample(item) {
+  const samples = {
+    docx: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>SOW — Cloud Migration</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Deliverables: discovery, build, handover.</w:t></w:r></w:p>
+  </w:body>
+</w:document>`,
+    xlsx: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheets><sheet name="EVM" sheetId="1" state="visible"/></sheets>
+  <sheetData>
+    <row r="1"><c r="A1"><v>CV</v></c><c r="B1"><v>12500</v></c></row>
+  </sheetData>
+</workbook>`,
+    pdf: `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+%%EOF`,
+    markdown: `# Status Report\n\n## Milestone\n- Kickoff: complete\n- Build: in progress\n- Handover: pending\n`,
+    json: `{\n  "ok": true,\n  "data": {\n    "format": "json",\n    "exportedAt": "2026-12-20T00:00:00Z"\n  },\n  "meta": { "dryRun": true }\n}`,
+    csv: `id,title,status\n1,Sprint planning,Done\n2,Design review,In Progress\n3,QA sign-off,Pending\n`,
+    mermaid: `graph TD\n  A[Kickoff] --> B[Discovery]\n  B --> C[Build]\n  C --> D[Handover]\n  style A fill:#0f1524,stroke:#38bdf8\n  style D fill:#0f1524,stroke:#a855f7`,
+    plantuml: `@startuml\n  "Kickoff" --> "Discovery"\n  "Discovery" --> "Build"\n  "Build" --> "Handover"\n@enduml`,
+    drawio: `<mxfile host="app.diagrams.net">\n  <diagram name="Page-1">\n    <mxGraphModel>\n      <root>\n        <mxCell id="0"/>\n        <mxCell id="1" parent="0"/>\n      </root>\n    </mxGraphModel>\n  </diagram>\n</mxfile>`,
+    vsdx: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<VisioDocument xmlns="http://schemas.microsoft.com/office/visio/2012/main">
+  <Pages><Page><Sheet name="Page-1"/></Page></Pages>
+</VisioDocument>`,
+    miro: `{\n  "board": { "name": "VSM Board" },\n  "widgets": [\n    { "type": "sticky_note", "text": "Start" },\n    { "type": "shape", "text": "Build" }\n  ],\n  "connections": []\n}`,
+    mural: `{\n  "title": "Value Stream Map",\n  "nodes": [\n    { "id": "n1", "label": "Idea" },\n    { "id": "n2", "label": "Production" }\n  ],\n  "edges": [ { "from": "n1", "to": "n2" } ]\n}`,
+    lucidchart: `id,label,x,y,status,from,to\n1,Kickoff,0,0,active,\n2,Discovery,200,0,active,1\n3,Build,400,0,active,2`,
+  };
+  return samples[item.format] || `// Sample output for ${item.format}`;
+}
+
+function copySamplePrompt(btn) {
+  const code = document.getElementById('preview-tool-code');
+  if (!code) return;
+  copyText(code.textContent).then((ok) => {
+    const orig = btn.textContent;
+    btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
+    telemetryIncrement('sampleCopies');
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 1500);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Tracker Bridge MCP Operations                                      */
+/* ------------------------------------------------------------------ */
+
+const BRIDGE_OPS = [
+  {
+    name: 'tracker_list_active_connectors',
+    mutating: false,
+    hitl: false,
+    desc: 'Lists which tracker adapters are configured and ready. Read-only — no state changes.',
+    input: '{}',
+    params: 'No parameters — returns { ok: true, connectors: [{ name, type, configured }] }',
+    example: 'tracker_list_active_connectors',
+  },
+  {
+    name: 'tracker_query_work_items',
+    mutating: false,
+    hitl: false,
+    desc: 'Queries live issues/PRs/work items from Jira (JQL), Azure DevOps (WIQL), GitHub (issues), Asana (tasks), or custom endpoints. Read-only.',
+    input: '{ tracker: "jira", query: "project = CAD AND status = Open", maxResults: 25 }',
+    params: 'connector / tracker (jira | azure-devops | github | asana | custom:<spec>), query (JQL / WIQL / search term), maxResults',
+    example: 'tracker_query_work_items { tracker: "jira", query: "project = CAD AND status = Open", maxResults: 25 }',
+  },
+  {
+    name: 'tracker_sync_work_items',
+    mutating: true,
+    hitl: true,
+    desc: 'Creates/updates/transitions/deletes live tickets across trackers. HITL-guarded — requires a dryRun: true preview token (confirmationToken + idempotencyKey) before confirmation.',
+    input: '{ tracker: "jira", operation: "create", payload: { summary: "Blocker", description: "..." }, dryRun: true }',
+    params: 'tracker, operation (create | update | transition | delete), itemId (for update/transition/delete), payload, dryRun (default true), confirmationToken, idempotencyKey',
+    example: 'tracker_sync_work_items { tracker: "jira", operation: "create", payload: { ... }, dryRun: true }',
+  },
+  {
+    name: 'tracker_post_status_comment',
+    mutating: true,
+    hitl: true,
+    desc: 'Posts a comment back to a ticket/PR (standup summary, CAB readiness, DoD audit). HITL-guarded — requires a dryRun: true preview token.',
+    input: '{ tracker: "jira", itemId: "PROJ-123", comment: "Standup summary...", dryRun: true }',
+    params: 'tracker, itemId (ticket/PR id to comment on), comment (comment body), dryRun (default true), confirmationToken, idempotencyKey',
+    example: 'tracker_post_status_comment { tracker: "jira", itemId: "PROJ-123", comment: "Standup summary...", dryRun: true }',
+  },
+];
+
+function renderTrackerBridgeOps() {
+  const grid = document.getElementById('bridge-grid');
+  if (!grid || !capabilities) return;
+
+  grid.innerHTML = BRIDGE_OPS.map((op) => {
+    const statusChip = op.mutating ? 'MUTATING' : 'READ-ONLY';
+    const statusColor = op.mutating ? 'var(--warning)' : 'var(--success)';
+    const hitlChip = op.hitl
+      ? `<span class="bridge-chip hitl-chip" style="background:rgba(234,179,8,0.15);color:var(--warning);border:1px solid rgba(234,179,8,0.35)">HITL dryRun required</span>`
+      : '<span class="bridge-chip" style="color:var(--text-muted)">No HITL token</span>';
+    return `
+      <div class="bridge-card">
+        <div class="bridge-header">
+          <code class="bridge-tool">${op.name}</code>
+          <span class="bridge-status" style="color:${statusColor}">${statusChip}</span>
+          ${hitlChip}
+        </div>
+        <p class="bridge-desc">${op.desc}</p>
+        <div class="bridge-params">
+          <strong>Params:</strong> <code>${escapeHtml(op.params)}</code>
+        </div>
+        <div class="bridge-example">
+          <strong>Example:</strong>
+          <pre class="bridge-pre">${escapeHtml(op.example)}</pre>
+          <button class="btn-copy btn-copy-prompt" onclick="copyBridgePrompt(this)">Copy Example Tool Prompt &#128187;</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function copyBridgePrompt(btn) {
+  const pre = btn.closest('.bridge-example').querySelector('.bridge-pre');
+  if (!pre) return;
+  copyText(pre.textContent).then((ok) => {
+    const orig = btn.textContent;
+    btn.textContent = ok ? 'Copied! ✅' : 'Copy failed';
+    telemetryIncrement('bridgeCopies');
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 1500);
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -1768,6 +1986,15 @@ function updatePlatformSimulator() {
   bodyEl.innerHTML = html;
 }
 
+function setShellFormat(shell, btn) {
+  currentShell = shell;
+  document.querySelectorAll('.shell-btn').forEach((t) => {
+    t.classList.toggle('active', t.dataset.shell === shell);
+  });
+  renderTrackers();
+  telemetryIncrement('tab_switch');
+}
+
 function setTracker(tracker, btn) {
   currentTracker = tracker;
   document.querySelectorAll('.track-tab').forEach((t) => {
@@ -2322,6 +2549,10 @@ window.openDoc = openDoc;
 window.setSim = setSim;
 window.setPlatform = setPlatform;
 window.setTracker = setTracker;
+window.setShellFormat = setShellFormat;
+window.selectFormat = selectFormat;
+window.copySamplePrompt = copySamplePrompt;
+window.copyBridgePrompt = copyBridgePrompt;
 window.hitlDryRun = hitlDryRun;
 window.hitlCommit = hitlCommit;
 window.hitlReplay = hitlReplay;
