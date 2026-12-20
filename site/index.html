@@ -387,11 +387,11 @@
       <div class="tracker-picker">
         <h3 class="tracker-picker-title">Tracker Bridges</h3>
         <div class="tracker-checks">
-          <label class="tracker-check"><input type="checkbox" data-tracker="jira" /> Jira</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="azure-devops" /> Azure DevOps</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="github" /> GitHub</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="asana" /> Asana</label>
-          <label class="tracker-check"><input type="checkbox" data-tracker="custom" /> Custom Connector YAML</label>
+          <label class="tracker-check" for="tracker-jira"><input type="checkbox" id="tracker-jira" name="tracker-jira" data-tracker="jira" /> Jira</label>
+          <label class="tracker-check" for="tracker-azure-devops"><input type="checkbox" id="tracker-azure-devops" name="tracker-azure-devops" data-tracker="azure-devops" /> Azure DevOps</label>
+          <label class="tracker-check" for="tracker-github"><input type="checkbox" id="tracker-github" name="tracker-github" data-tracker="github" /> GitHub</label>
+          <label class="tracker-check" for="tracker-asana"><input type="checkbox" id="tracker-asana" name="tracker-asana" data-tracker="asana" /> Asana</label>
+          <label class="tracker-check" for="tracker-custom"><input type="checkbox" id="tracker-custom" name="tracker-custom" data-tracker="custom" /> Custom Connector YAML</label>
         </div>
         <p class="tracker-hint">Credentials are read from env vars; with none set, <code>MockSandbox</code> is used for local dry-runs.</p>
       </div>
@@ -423,13 +423,16 @@
     <h2>Tools Explorer</h2>
     <div class="search-filter-bar">
       <div class="search-wrap">
-        <input type="search" id="tool-search" placeholder="Search by tool name, parameter, artifact (.docx, .xlsx, Jira), or use case..." />
+        <label for="tool-search" class="sr-only">Search tools</label>
+        <input type="search" id="tool-search" name="tool-search" placeholder="Search by tool name, parameter, artifact (.docx, .xlsx, Jira), or use case..." />
         <button type="button" id="btn-search" class="btn-search">Search</button>
       </div>
-      <select id="module-filter">
+      <label for="module-filter" class="sr-only">Module filter</label>
+      <select id="module-filter" name="module-filter">
         <option value="all">All Modules (16)</option>
       </select>
-      <select id="sector-filter">
+      <label for="sector-filter" class="sr-only">Sector filter</label>
+      <select id="sector-filter" name="sector-filter">
         <option value="all">All Sectors</option>
         <option value="public_gds">Public Sector (UK GDS)</option>
         <option value="private_enterprise">Private Enterprise</option>
@@ -580,15 +583,15 @@
 
         <div class="delivery-matrix">
           <div class="matrix-selectors">
-            <label class="matrix-label">Sector</label>
-            <select class="matrix-select" id="matrix-sector" onchange="updateDeliveryMatrix()">
+            <label class="matrix-label" for="matrix-sector">Sector</label>
+            <select class="matrix-select" id="matrix-sector" name="matrix-sector" onchange="updateDeliveryMatrix()">
               <option value="public_gds">public_gds</option>
               <option value="private_enterprise" selected>private_enterprise</option>
               <option value="global_consulting">global_consulting</option>
               <option value="custom">custom</option>
             </select>
-            <label class="matrix-label">Methodology</label>
-            <select class="matrix-select" id="matrix-methodology" onchange="updateDeliveryMatrix()">
+            <label class="matrix-label" for="matrix-methodology">Methodology</label>
+            <select class="matrix-select" id="matrix-methodology" name="matrix-methodology" onchange="updateDeliveryMatrix()">
               <option value="scrum" selected>scrum</option>
               <option value="kanban">kanban</option>
               <option value="xp">xp</option>
@@ -676,7 +679,7 @@
             <h4>Contents</h4>
             <ul id="docs-toc-list"></ul>
           </nav>
-          <div class="docs-body" id="docs-body">
+          <div class="docs-body doc-viewer" id="docs-body">
             <p class="docs-empty">Loading README.md&hellip;</p>
           </div>
         </article>
@@ -769,6 +772,8 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: false, theme: 'dark' });</script>
   <script src="data/docs-bundle.js"></script>
   <script src="data/capabilities-bundle.js"></script>
   <script src="app.js"></script>

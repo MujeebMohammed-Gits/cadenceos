@@ -1099,6 +1099,15 @@ function openDoc(docId) {
     });
   }
 
+  // Render live Mermaid diagrams (dark theme, initialized in index.html)
+  if (typeof mermaid !== 'undefined') {
+    try {
+      await mermaid.run({ querySelector: '.doc-viewer .mermaid' });
+    } catch (_) {
+      // mermaid.run may fail silently if no diagrams or DOM not ready
+    }
+  }
+
   renderDocsList();
   telemetryIncrement('doc_open');
 
@@ -1115,12 +1124,39 @@ function scrollToHeading(headingId) {
 function renderMarkdown(markdown) {
   let html = markdown;
 
+  // Rewrite relative image paths (e.g. README's ./assets/logo.jpg) to the transparent logo
+  html = html.replace(/\.\/assets\/logo\.jpg/g, './assets/logo-transparent.png');
+
   // Headings
   html = html.replace(/^#{1,6}\s+(.+)$/gm, (match, content) => {
     const level = match.match(/^#+/)[0].length;
     const id = content.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
     return `<h${level} id="${id}">${content}</h${level}>`;
   });
+
+  // GFM tables — header row, separator row (| --- | --- |), then data rows
+  html = html.replace(
+    /^\s*\|(.+)\|\s*\n\|(?:\s*:?-+:?\s*\|)+\s*\n((?:\s*\|.*\|\s*\n?)+)/gm,
+    (_match, headerRow, bodyRows) => {
+      const headers = headerRow.split('|').map((h) => h.trim()).filter(Boolean);
+      const rows = bodyRows
+        .trim()
+        .split('\n')
+        .map((row) =>
+          row
+            .split('|')
+            .map((cell) => cell.trim())
+            .filter((_, i, arr) => i > 0 && i < arr.length - 1)
+        );
+      let tableHtml = '<table><thead><tr>';
+      tableHtml += headers.map((h) => `<th>${h}</th>`).join('');
+      tableHtml += '</tr></thead><tbody>';
+      tableHtml +=
+        rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('') +
+        '</tbody></table>';
+      return tableHtml;
+    }
+  );
 
   // Bold
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -1160,6 +1196,12 @@ function renderMarkdown(markdown) {
       return `<p>${p}</p>`;
     })
     .join('');
+
+  // Convert mermaid code blocks into div containers for client-side rendering
+  html = html.replace(
+    /<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g,
+    (_match, code) => `<div class="mermaid">${code}</div>`
+  );
 
   return html;
 }
