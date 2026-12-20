@@ -214,6 +214,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initVideo();
   initSimulators();
   renderTelemetry();
+  bustScorecardsCache();
 
   // Increment page views on initial load (so Page Views >= 1)
   try {
@@ -1287,19 +1288,9 @@ async function renderRegistryBadges() {
   // Live badge URLs from real endpoints
   const badges = [
     {
-      name: 'npm Downloads',
-      badgeUrl: 'https://img.shields.io/npm/dm/@cadence-os/mcp?color=blue&label=npm%20downloads',
+      name: 'npm Monthly Downloads',
+      badgeUrl: 'https://img.shields.io/npm/dm/@cadence-os/mcp?color=blue&label=npm%20monthly%20downloads',
       link: 'https://www.npmjs.com/package/@cadence-os/mcp',
-    },
-    {
-      name: 'npm Total',
-      badgeUrl: 'https://img.shields.io/npm/dt/@cadence-os/mcp?color=green&label=npm%20total',
-      link: 'https://www.npmjs.com/package/@cadence-os/mcp',
-    },
-    {
-      name: 'Glama Score',
-      badgeUrl: 'https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/score.svg',
-      link: 'https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos',
     },
     {
       name: 'mcprush',
@@ -1375,29 +1366,38 @@ function renderInsightsBreakdown() {
   const toolEntries = Object.entries(toolClicks)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
-    .map(([tool, count]) => `<li><code>${escapeHtml(tool)}</code> — <span style="color:var(--cyan)">${count}</span> inspect${count === 1 ? '' : 'ions'}</li>`);
+    .map(([tool, count], i) => `<li>${i + 1}. <code>${escapeHtml(tool)}</code> — <span style="color:var(--cyan)">${count}</span> view${count === 1 ? '' : 's'}</li>`);
 
   const docEntries = Object.entries(docClicks)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
-    .map(([doc, count]) => `<li>${escapeHtml(doc)} — <span style="color:var(--cyan)">${count}</span> view${count === 1 ? '' : 's'}</li>`);
+    .map(([doc, count], i) => `<li>${i + 1}. ${escapeHtml(doc)} — <span style="color:var(--cyan)">${count}</span> view${count === 1 ? '' : 's'}</li>`);
 
-  const hasData = toolEntries.length > 0 || docEntries.length > 0;
-  if (!hasData) {
-    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No tools inspected yet — open any tool in Tools Explorer</p>`;
+  const hasTools = toolEntries.length > 0;
+  const hasDocs = docEntries.length > 0;
+
+  if (!hasTools && !hasDocs) {
+    container.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No tools inspected yet — click any tool in Tools Explorer to track views</p>`;
     return;
   }
 
-  container.innerHTML = `
-    <div style="margin-bottom:0.75rem;">
-      <strong style="color:var(--violet);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.4px;">Top Tools</strong>
-      <ul style="margin:0.25rem 0 0.75rem 1rem;font-size:0.85rem;color:var(--text);">${toolEntries.join('')}</ul>
-    </div>
-    <div>
+  let html = `<div style="margin-bottom:0.75rem;">
+    <strong style="color:var(--violet);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.4px;">Top Tools</strong>`;
+  if (hasTools) {
+    html += `<ul style="margin:0.25rem 0 0.75rem 1rem;font-size:0.85rem;color:var(--text);">${toolEntries.join('')}</ul>`;
+  } else {
+    html += `<p style="margin:0.25rem 0 0.75rem 1rem;font-size:0.85rem;color:var(--text-muted);">No tools inspected yet — click any tool in Tools Explorer to track views</p>`;
+  }
+  html += `</div>`;
+
+  if (hasDocs) {
+    html += `<div>
       <strong style="color:var(--violet);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.4px;">Top Docs</strong>
       <ul style="margin:0.25rem 0 0 1rem;font-size:0.85rem;color:var(--text);">${docEntries.join('')}</ul>
-    </div>
-  `;
+    </div>`;
+  }
+
+  container.innerHTML = html;
 }
 
 async function fetchNpmMetrics() {
@@ -1586,6 +1586,17 @@ function resetTelemetry() {
   } catch (_) {
     toast('Reset failed');
   }
+}
+
+function bustScorecardsCache() {
+  const stamp = Date.now();
+  ['mcprush-scorecard-img', 'glama-scorecard-img'].forEach((id) => {
+    const img = document.getElementById(id);
+    if (img && img.src) {
+      const sep = img.src.includes('?') ? '&' : '?';
+      img.src = `${img.src}${sep}t=${stamp}`;
+    }
+  });
 }
 
 function trackTelemetry(event) {
