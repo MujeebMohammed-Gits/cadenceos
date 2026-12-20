@@ -12,13 +12,13 @@ function makeDeps(auditLogger = new AuditLogger()) {
 }
 
 const objectives = [
-  { id: "11111111-1111-1111-1111-111111111111", outcome: "Improve conversion", successMetric: "Conversion +10%" },
-  { id: "22222222-2222-2222-2222-222222222222", outcome: "Reduce churn", successMetric: "Churn -5%" },
+  { id: "11111111-1111-4111-8111-111111111111", outcome: "Improve conversion", successMetric: "Conversion +10%" },
+  { id: "22222222-2222-4222-8222-222222222222", outcome: "Reduce churn", successMetric: "Churn -5%" },
 ];
 const initiatives = [
-  { id: "33333333-3333-3333-3333-333333333333", objectiveId: "11111111-1111-1111-1111-111111111111", effort: 4, value: 20 }, // score 5
-  { id: "44444444-4444-4444-4444-444444444444", objectiveId: "11111111-1111-1111-1111-111111111111", effort: 8, value: 12 }, // score 1.5
-  { id: "55555555-5555-5555-5555-555555555555", objectiveId: "22222222-2222-2222-2222-222222222222", effort: 2, value: 6 }, // score 3
+  { id: "33333333-3333-4333-8333-333333333333", objectiveId: "11111111-1111-4111-8111-111111111111", effort: 4, value: 20 }, // score 5
+  { id: "44444444-4444-4444-8444-444444444444", objectiveId: "11111111-1111-4111-8111-111111111111", effort: 8, value: 12 }, // score 1.5
+  { id: "55555555-5555-4555-8555-555555555555", objectiveId: "22222222-2222-4222-8222-222222222222", effort: 2, value: 6 }, // score 3
 ];
 
 describe("product_roadmap_builder", () => {
@@ -51,11 +51,11 @@ describe("product_roadmap_builder", () => {
     const later = roadmap.find((h) => h.horizon === "Later")!;
 
     // Highest-ROI initiative lands in Now; lowest-ROI lands in Later.
-    expect(now.items.map((i) => i.initiativeId)).toContain("33333333-3333-3333-3333-333333333333");
-    expect(later.items.map((i) => i.initiativeId)).toContain("44444444-4444-4444-4444-444444444444");
+    expect(now.items.map((i) => i.initiativeId)).toContain("33333333-3333-4333-8333-333333333333");
+    expect(later.items.map((i) => i.initiativeId)).toContain("44444444-4444-4444-8444-444444444444");
 
     // Outcomes pulled from linked objectives.
-    expect(now.items.find((i) => i.initiativeId === "33333333-3333-3333-3333-333333333333")?.outcome).toBe("Improve conversion");
+    expect(now.items.find((i) => i.initiativeId === "33333333-3333-4333-8333-333333333333")?.outcome).toBe("Improve conversion");
 
     // Each horizon carries the objectives' success metrics.
     roadmap.forEach((h) => {

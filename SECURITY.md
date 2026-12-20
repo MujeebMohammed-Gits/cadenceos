@@ -24,8 +24,10 @@ When no connector credentials are configured, the `MockSandbox` fallback is used
 The MCP server's HTTP transport requires bearer-token authentication. Transport credentials must be supplied via configured environment variables and are never logged.
 
 ### Dependency hygiene
-- `npm audit --audit-level=high` must be clean on every push/PR (`.github/workflows/security-audit.yml`).
+- `npm audit --omit=dev --audit-level=high` (production dependencies) and `npm audit --audit-level=high` (full tree) must both be clean on every push/PR (`.github/workflows/security-audit.yml`).
+- Zero known Critical/High/Moderate vulnerabilities in the production supply chain at release time.
 - Unused dependencies are removed to shrink the transitive tree.
+- Targeted `overrides` in root `package.json` pin patched transitive versions (`unzipper`, `uuid`, `glob`) without forcing breaking major-version upgrades that would break the `.xlsx` exporter.
 - `child_process`, `eval`, `new Function`, and dynamic `require()` are not used in package source; outbound `fetch` calls (adapters only) are Zod-validated before any network access.
 
 ## Vulnerability Disclosure

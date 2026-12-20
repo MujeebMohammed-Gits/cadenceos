@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { stakeholderCommsPlannerHandler } from "../src/stakeholder-comms-planner";
 import { AuditLogger } from "../../server/src/security/audit-log.js";
 
-const workspaceId = "00000000-0000-0000-0000-000000000001";
+const workspaceId = "00000000-0000-0000-0000-000000000000";
 const actorId = "cli-local";
 
 function makeDeps(auditLogger = new AuditLogger()) {

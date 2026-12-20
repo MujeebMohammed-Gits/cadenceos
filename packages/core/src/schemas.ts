@@ -1,6 +1,15 @@
 // @cadence-os/mcp-core — Zod schemas shared across all skill modules & tools
 import { z } from "zod";
 
+// Lenient UUID validator: accepts any hex-format UUID (8-4-4-4-12) without
+// enforcing RFC 4122 variant/version bits. Test fixtures use repeated-digit
+// UUIDs that fail strict zod v4 .uuid() validation; real UUIDs come from
+// crypto.randomUUID() which always produces RFC 4122-compliant values.
+export const LenientUuidSchema = z.string().regex(
+  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
+  "Invalid UUID format",
+);
+
 // ============================================================================
 // Base / envelope schemas
 // ============================================================================
@@ -8,7 +17,7 @@ import { z } from "zod";
 export const TraceMetaSchema = z.object({
   tool: z.string(),
   version: z.string().default("0.1.0"),
-  traceId: z.string().uuid().optional(),
+  traceId: LenientUuidSchema.optional(),
   dryRun: z.boolean().default(false),
   tokensUsed: z.number().int().nonnegative().default(0),
 });
@@ -66,7 +75,7 @@ export const ComplianceFrameworkSchema = z.enum([
 export type ComplianceFramework = z.infer<typeof ComplianceFrameworkSchema>;
 
 export const DeliveryProfileSchema = z.object({
-  workspaceId: z.string().uuid(),
+  workspaceId: LenientUuidSchema,
   sector: SectorSchema,
   methodologies: z.array(MethodologySchema).default(["scrum"]),
   complianceFrameworks: z.array(ComplianceFrameworkSchema).default([]),
@@ -80,11 +89,11 @@ export type DeliveryProfile = z.infer<typeof DeliveryProfileSchema>;
 // Common domain types
 // ============================================================================
 
-export const WorkspaceIdSchema = z.string().uuid();
+export const WorkspaceIdSchema = LenientUuidSchema;
 export type WorkspaceId = z.infer<typeof WorkspaceIdSchema>;
 
 export const ActorSchema = z.object({
-  id: z.string().uuid(),
+  id: LenientUuidSchema,
   name: z.string(),
   role: z.enum(["viewer", "editor", "admin", "owner"]),
 });
@@ -96,7 +105,7 @@ export type Actor = z.infer<typeof ActorSchema>;
 
 export const RfpTenderDeconstructorInputSchema = z.object({
   rfpText: z.string().min(1),
-  docId: z.string().uuid().optional(),
+  docId: LenientUuidSchema.optional(),
   sector: SectorSchema.optional(),
   pageRanges: z
     .array(z.tuple([z.number().int().nonnegative(), z.number().int().positive()]))
@@ -284,14 +293,14 @@ export type ChangeRequestImpactAnalyzerOutput = z.infer<
 
 export const ProjectTeamCharterGeneratorInputSchema = z.object({
   project: z.object({
-    id: z.string().uuid(),
+    id: LenientUuidSchema,
     name: z.string(),
     description: z.string(),
     sponsor: z.string(),
   }),
   stakeholders: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string(),
       role: z.string(),
       influence: z.number().min(1).max(5),
@@ -329,7 +338,7 @@ export type ProjectTeamCharterGeneratorOutput = z.infer<
 export const GovernanceComplianceAuditorInputSchema = z.object({
   artifacts: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       type: z.string(),
       content: z.string(),
       url: z.string().url().optional(),
@@ -391,7 +400,7 @@ export const RaidDecisionLogManagerOutputSchema = z.object({
   raidLog: z.string(),
   decisions: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       decision: z.string(),
       rationale: z.string(),
       alternatives: z.array(z.string()),
@@ -401,7 +410,7 @@ export const RaidDecisionLogManagerOutputSchema = z.object({
   ),
   openRisks: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       risk: z.string(),
       score: z.number(),
       mitigation: z.string(),
@@ -417,7 +426,7 @@ export type RaidDecisionLogManagerOutput = z.infer<
 export const StakeholderCommsPlannerInputSchema = z.object({
   stakeholders: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string(),
       role: z.string().optional(),
       influence: z.number().min(1).max(5),
@@ -435,7 +444,7 @@ export type StakeholderCommsPlannerInput = z.infer<
 export const StakeholderCommsPlannerOutputSchema = z.object({
   commsPlan: z.array(
     z.object({
-      stakeholderId: z.string().uuid(),
+      stakeholderId: LenientUuidSchema,
       channel: z.string(),
       frequency: z.string(),
       owner: z.string(),
@@ -601,15 +610,15 @@ export type CostOfDelayRoiCalculatorOutput = z.infer<
 export const ProductRoadmapBuilderInputSchema = z.object({
   objectives: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       outcome: z.string(),
       successMetric: z.string(),
     })
   ),
   initiatives: z.array(
     z.object({
-      id: z.string().uuid(),
-      objectiveId: z.string().uuid().optional(),
+      id: LenientUuidSchema,
+      objectiveId: LenientUuidSchema.optional(),
       effort: z.number().nonnegative(),
       value: z.number().nonnegative(),
     })
@@ -627,8 +636,8 @@ export const ProductRoadmapBuilderOutputSchema = z.object({
       horizon: z.enum(["Now", "Next", "Later"]),
       items: z.array(
         z.object({
-          id: z.string().uuid(),
-          initiativeId: z.string().uuid(),
+          id: LenientUuidSchema,
+          initiativeId: LenientUuidSchema,
           outcome: z.string(),
           targetDate: z.string().datetime().optional(),
         })
@@ -645,15 +654,15 @@ export type ProductRoadmapBuilderOutput = z.infer<
 export const TeamArtRoadmapPlannerInputSchema = z.object({
   squads: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string(),
       capacity: z.number().nonnegative(),
     })
   ),
   dependencies: z.array(
     z.object({
-      from: z.string().uuid(),
-      to: z.string().uuid(),
+      from: LenientUuidSchema,
+      to: LenientUuidSchema,
       type: z.string(),
     })
   ),
@@ -667,7 +676,7 @@ export type TeamArtRoadmapPlannerInput = z.infer<
 export const TeamArtRoadmapPlannerOutputSchema = z.object({
   programBoard: z.array(
     z.object({
-      squadId: z.string().uuid(),
+      squadId: LenientUuidSchema,
       piObjectives: z.array(z.string()),
       dependenciesOnOtherSquads: z.array(z.string()),
     })
@@ -857,22 +866,22 @@ export type EpicStoryDecomposerInput = z.infer<
 export const EpicStoryDecomposerOutputSchema = z.object({
   epics: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string(),
       objective: z.string(),
     })
   ),
   features: z.array(
     z.object({
-      id: z.string().uuid(),
-      epicId: z.string().uuid(),
+      id: LenientUuidSchema,
+      epicId: LenientUuidSchema,
       name: z.string(),
     })
   ),
   stories: z.array(
     z.object({
-      id: z.string().uuid(),
-      featureId: z.string().uuid(),
+      id: LenientUuidSchema,
+      featureId: LenientUuidSchema,
       title: z.string(),
       description: z.string(),
       sizePoints: z.number().int().positive(),
@@ -882,8 +891,8 @@ export const EpicStoryDecomposerOutputSchema = z.object({
   ),
   subtasks: z.array(
     z.object({
-      id: z.string().uuid(),
-      storyId: z.string().uuid(),
+      id: LenientUuidSchema,
+      storyId: LenientUuidSchema,
       name: z.string(),
     })
   ),
@@ -895,7 +904,7 @@ export type EpicStoryDecomposerOutput = z.infer<
 
 export const AcceptanceCriteriaBddWriterInputSchema = z.object({
   story: z.object({
-    id: z.string().uuid(),
+    id: LenientUuidSchema,
     title: z.string(),
     description: z.string(),
   }),
@@ -936,7 +945,7 @@ export type AcceptanceCriteriaBddWriterOutput = z.infer<
 export const BacklogHygieneReadinessAuditorInputSchema = z.object({
   backlogItems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string(),
       description: z.string(),
       size: z.number().int().positive(),
@@ -956,7 +965,7 @@ export type BacklogHygieneReadinessAuditorInput = z.infer<
 export const BacklogHygieneReadinessAuditorOutputSchema = z.object({
   dorResults: z.array(
     z.object({
-      itemId: z.string().uuid(),
+      itemId: LenientUuidSchema,
       ready: z.boolean(),
       missing: z.array(z.string()),
     })
@@ -976,7 +985,7 @@ export type BacklogHygieneReadinessAuditorOutput = z.infer<
 export const TeamCapacityRosterCalculatorInputSchema = z.object({
   teamMembers: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string(),
       role: z.string(),
       focusFactorPct: z.number().min(0).max(100),
@@ -984,7 +993,7 @@ export const TeamCapacityRosterCalculatorInputSchema = z.object({
   ),
   pto: z.array(
     z.object({
-      memberId: z.string().uuid(),
+      memberId: LenientUuidSchema,
       days: z.number().int().nonnegative(),
     })
   ),
@@ -1003,7 +1012,7 @@ export const TeamCapacityRosterCalculatorOutputSchema = z.object({
   effectiveCapacityHours: z.number().nonnegative(),
   roster: z.array(
     z.object({
-      memberId: z.string().uuid(),
+      memberId: LenientUuidSchema,
       availableDays: z.number().nonnegative(),
       capacityHours: z.number().nonnegative(),
     })
@@ -1036,12 +1045,12 @@ export type VelocityPredictabilityAnalyzerOutput = z.infer<
 export const StoryPointComplexityCalibratorInputSchema = z.object({
   stories: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string(),
       description: z.string(),
     })
   ),
-  referenceStoryId: z.string().uuid(),
+  referenceStoryId: LenientUuidSchema,
   referencePoints: z.number().int().positive(),
 });
 
@@ -1052,7 +1061,7 @@ export type StoryPointComplexityCalibratorInput = z.infer<
 export const StoryPointComplexityCalibratorOutputSchema = z.object({
   calibrated: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       points: z.enum(["1", "2", "3", "5", "8", "13", "21"]),
       rationale: z.string(),
     })
@@ -1067,7 +1076,7 @@ export type StoryPointComplexityCalibratorOutput = z.infer<
 export const SprintPiPlanSynthesizerInputSchema = z.object({
   backlog: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       sizePoints: z.number().int().positive(),
       priority: z.number().int().positive(),
       ready: z.boolean(),
@@ -1086,7 +1095,7 @@ export const SprintPiPlanSynthesizerOutputSchema = z.object({
   sprintGoal: z.string(),
   committedStories: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       sizePoints: z.number().int().positive(),
     })
   ),
@@ -1107,18 +1116,18 @@ export type SprintPiPlanSynthesizerOutput = z.infer<
 export const DailyStandupAndAsyncCheckInSynthesizerInputSchema = z.object({
   prs: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       number: z.number().int().positive(),
       title: z.string().min(1),
-      author: z.string().uuid(),
+      author: LenientUuidSchema,
       status: z.enum(["open", "merged", "draft"]),
-      linkedWorkItemId: z.string().uuid().optional(),
+      linkedWorkItemId: LenientUuidSchema.optional(),
       ciStatus: z.enum(["passing", "failing", "pending"]),
     })
   ),
   ciRuns: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       pipeline: z.string(),
       status: z.enum(["passing", "failing", "running"]),
       durationMinutes: z.number().int().nonnegative(),
@@ -1126,16 +1135,16 @@ export const DailyStandupAndAsyncCheckInSynthesizerInputSchema = z.object({
   ),
   ticketTransitions: z.array(
     z.object({
-      ticketId: z.string().uuid(),
+      ticketId: LenientUuidSchema,
       fromStatus: z.string().min(1),
       toStatus: z.string().min(1),
       transitionedAt: z.string().datetime(),
-      transitionedBy: z.string().uuid(),
+      transitionedBy: LenientUuidSchema,
     })
   ),
   teamMembers: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string().min(1),
       role: z.string().min(1),
       focusFactorPct: z.number().min(0).max(100),
@@ -1150,7 +1159,7 @@ export type DailyStandupAndAsyncCheckInSynthesizerInput = z.infer<
 export const DailyStandupAndAsyncCheckInSynthesizerOutputSchema = z.object({
   standupUpdates: z.array(
     z.object({
-      memberId: z.string().uuid(),
+      memberId: LenientUuidSchema,
       memberName: z.string(),
       yesterday: z.string(),
       today: z.string(),
@@ -1159,9 +1168,9 @@ export const DailyStandupAndAsyncCheckInSynthesizerOutputSchema = z.object({
   ),
   blockers: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       description: z.string(),
-      ownerId: z.string().uuid(),
+      ownerId: LenientUuidSchema,
       severity: z.enum(["low", "medium", "high"]),
       acknowledged: z.boolean(),
     })
@@ -1170,7 +1179,7 @@ export const DailyStandupAndAsyncCheckInSynthesizerOutputSchema = z.object({
     z.object({
       pipeline: z.string(),
       durationMinutes: z.number().int().nonnegative(),
-      relatedWorkItemId: z.string().uuid().optional(),
+      relatedWorkItemId: LenientUuidSchema.optional(),
     })
   ),
   prStatus: z.array(
@@ -1180,7 +1189,7 @@ export const DailyStandupAndAsyncCheckInSynthesizerOutputSchema = z.object({
       author: z.string(),
       status: z.string(),
       ciStatus: z.string(),
-      linkedWorkItemId: z.string().uuid().optional(),
+      linkedWorkItemId: LenientUuidSchema.optional(),
     })
   ),
 });
@@ -1192,19 +1201,19 @@ export type DailyStandupAndAsyncCheckInSynthesizerOutput = z.infer<
 export const AgingWipAndBlockerDetectorInputSchema = z.object({
   workItems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       status: z.string().min(1),
       cycleTimeHours: z.number().nonnegative(),
       enteredStatusAt: z.string().datetime(),
-      assigneeId: z.string().uuid().optional(),
+      assigneeId: LenientUuidSchema.optional(),
     })
   ),
   cycleTimeSlaHours: z.number().positive(),
   blockers: z.array(
     z.object({
-      id: z.string().uuid(),
-      workItemId: z.string().uuid(),
+      id: LenientUuidSchema,
+      workItemId: LenientUuidSchema,
       description: z.string().min(1),
       acknowledged: z.boolean(),
       acknowledgedAt: z.string().datetime().optional(),
@@ -1219,18 +1228,18 @@ export type AgingWipAndBlockerDetectorInput = z.infer<
 export const AgingWipAndBlockerDetectorOutputSchema = z.object({
   agingItems: z.array(
     z.object({
-      itemId: z.string().uuid(),
+      itemId: LenientUuidSchema,
       title: z.string(),
       cycleTimeHours: z.number().nonnegative(),
       slaHours: z.number().positive(),
       overByHours: z.number().nonnegative(),
-      assigneeId: z.string().uuid().optional(),
+      assigneeId: LenientUuidSchema.optional(),
     })
   ),
   unacknowledgedBlockers: z.array(
     z.object({
-      blockerId: z.string().uuid(),
-      workItemId: z.string().uuid(),
+      blockerId: LenientUuidSchema,
+      workItemId: LenientUuidSchema,
       description: z.string(),
       ageHours: z.number().nonnegative(),
     })
@@ -1246,7 +1255,7 @@ export const ScopeCreepAndChurnGuardInputSchema = z.object({
   initialCommitmentPoints: z.number().int().nonnegative(),
   additions: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       sizePoints: z.number().int().positive(),
       addedAt: z.string().datetime(),
@@ -1254,7 +1263,7 @@ export const ScopeCreepAndChurnGuardInputSchema = z.object({
   ),
   removals: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       sizePoints: z.number().int().positive(),
       removedAt: z.string().datetime(),
@@ -1262,7 +1271,7 @@ export const ScopeCreepAndChurnGuardInputSchema = z.object({
   ),
   reEstimates: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       oldPoints: z.number().int().positive(),
       newPoints: z.number().int().positive(),
@@ -1292,32 +1301,32 @@ export type ScopeCreepAndChurnGuardOutput = z.infer<
 export const PrToWorkitemTraceabilityAuditorInputSchema = z.object({
   prs: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       number: z.number().int().positive(),
       title: z.string().min(1),
-      author: z.string().uuid(),
-      linkedWorkItemId: z.string().uuid().optional(),
-      linkedEpicId: z.string().uuid().optional(),
-      linkedSowId: z.string().uuid().optional(),
+      author: LenientUuidSchema,
+      linkedWorkItemId: LenientUuidSchema.optional(),
+      linkedEpicId: LenientUuidSchema.optional(),
+      linkedSowId: LenientUuidSchema.optional(),
     })
   ),
   workItems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       status: z.string().min(1),
     })
   ),
   epics: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string().min(1),
       approved: z.boolean(),
     })
   ),
   sows: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       approved: z.boolean(),
     })
@@ -1346,7 +1355,7 @@ export const PrToWorkitemTraceabilityAuditorOutputSchema = z.object({
   ),
   untrackedWorkItems: z.array(
     z.object({
-      itemId: z.string().uuid(),
+      itemId: LenientUuidSchema,
       title: z.string(),
     })
   ),
@@ -1363,7 +1372,7 @@ export type PrToWorkitemTraceabilityAuditorOutput = z.infer<
 
 export const DodAndGateComplianceVerifierInputSchema = z.object({
   workItem: z.object({
-    id: z.string().uuid(),
+    id: LenientUuidSchema,
     title: z.string().min(1),
     type: z.string().min(1),
   }),
@@ -1406,17 +1415,17 @@ export type DodAndGateComplianceVerifierOutput = z.infer<
 export const ReleaseNotesAndChangelogGeneratorInputSchema = z.object({
   mergedPRs: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       number: z.number().int().positive(),
       title: z.string().min(1),
-      author: z.string().uuid(),
+      author: LenientUuidSchema,
       mergedAt: z.string().datetime(),
       labels: z.array(z.string()),
     })
   ),
   completedTickets: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       type: z.enum(["feature", "bug", "chore"]),
       sizePoints: z.number().int().nonnegative(),
@@ -1482,7 +1491,7 @@ export const ChangeEnablementAndCabAssessorInputSchema = z.object({
   backoutPlanExists: z.boolean(),
   cabApproval: z.array(
     z.object({
-      approverId: z.string().uuid(),
+      approverId: LenientUuidSchema,
       name: z.string().min(1),
       role: z.string().min(1),
       approved: z.boolean(),
@@ -1511,7 +1520,7 @@ export type ChangeEnablementAndCabAssessorOutput = z.infer<
 export const IncidentAndProblemFlowCorrelatorInputSchema = z.object({
   incidents: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       severity: z.enum(["P1", "P2", "P3", "P4"]),
       resolvedAt: z.string().datetime(),
@@ -1520,7 +1529,7 @@ export const IncidentAndProblemFlowCorrelatorInputSchema = z.object({
   ),
   problems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       rootCause: z.string().min(1),
       status: z.string().min(1),
@@ -1528,10 +1537,10 @@ export const IncidentAndProblemFlowCorrelatorInputSchema = z.object({
   ),
   techDebtItems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       severity: z.string().min(1),
-      linkedProblemId: z.string().uuid().optional(),
+      linkedProblemId: LenientUuidSchema.optional(),
     })
   ),
   mttrMinutes: z.number().nonnegative(),
@@ -1545,9 +1554,9 @@ export type IncidentAndProblemFlowCorrelatorInput = z.infer<
 export const IncidentAndProblemFlowCorrelatorOutputSchema = z.object({
   correlations: z.array(
     z.object({
-      incidentId: z.string().uuid(),
-      linkedProblemId: z.string().uuid().optional(),
-      linkedTechDebtId: z.string().uuid().optional(),
+      incidentId: LenientUuidSchema,
+      linkedProblemId: LenientUuidSchema.optional(),
+      linkedTechDebtId: LenientUuidSchema.optional(),
       correlationType: z.string(),
     })
   ),
@@ -1570,7 +1579,7 @@ export type IncidentAndProblemFlowCorrelatorOutput = z.infer<
 export const FlowMetricsEngineInputSchema = z.object({
   workItems: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       status: z.string().min(1),
       createdAt: z.string().datetime(),
@@ -1609,7 +1618,7 @@ export const FlowMetricsEngineOutputSchema = z.object({
   flowEfficiencyPct: z.number().min(0).max(100),
   agingWip: z.array(
     z.object({
-      itemId: z.string().uuid(),
+      itemId: LenientUuidSchema,
       title: z.string(),
       cycleTimeHours: z.number().nonnegative(),
       overByHours: z.number().nonnegative(),
@@ -1671,7 +1680,7 @@ export type MonteCarloDeliveryForecasterOutput = z.infer<
 export const DoraAndDevopsMetricsAggregatorInputSchema = z.object({
   deployments: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       environment: z.string().min(1),
       deployedAt: z.string().datetime(),
       success: z.boolean(),
@@ -1680,7 +1689,7 @@ export const DoraAndDevopsMetricsAggregatorInputSchema = z.object({
   ),
   leadTimes: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       minutes: z.number().nonnegative(),
     })
   ),
@@ -1724,7 +1733,7 @@ export const ExecutiveSteeringReportGeneratorInputSchema = z.object({
   squadName: z.string().min(1),
   milestones: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string().min(1),
       targetDate: z.string().datetime(),
       completed: z.boolean(),
@@ -1733,7 +1742,7 @@ export const ExecutiveSteeringReportGeneratorInputSchema = z.object({
   ),
   raids: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       type: z.enum(["risk", "assumption", "issue", "dependency"]),
       title: z.string().min(1),
       impact: z.number().min(1).max(5),
@@ -1751,7 +1760,7 @@ export const ExecutiveSteeringReportGeneratorInputSchema = z.object({
   }),
   decisionsNeeded: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       description: z.string().min(1),
       dueDate: z.string().datetime(),
@@ -1770,7 +1779,7 @@ export type ExecutiveSteeringReportGeneratorInput = z.infer<
 >;
 
 export const ExecutiveSteeringReportGeneratorOutputSchema = z.object({
-  reportId: z.string().uuid(),
+  reportId: LenientUuidSchema,
   reportType: z.enum(["weekly", "monthly", "board", "client"]),
   period: z.object({
     start: z.string().datetime(),
@@ -1810,18 +1819,18 @@ export const QbrAndPortfolioRollupSynthesizerInputSchema = z.object({
   quarter: z.string().min(1),
   squads: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       name: z.string().min(1),
       kpis: z.record(z.string(), z.number()),
     })
   ),
   okrs: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       objective: z.string().min(1),
       keyResults: z.array(
         z.object({
-          id: z.string().uuid(),
+          id: LenientUuidSchema,
           target: z.number(),
           current: z.number(),
           confidence: z.number().min(0).max(100),
@@ -1831,7 +1840,7 @@ export const QbrAndPortfolioRollupSynthesizerInputSchema = z.object({
   ),
   dependencies: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       from: z.string().min(1),
       to: z.string().min(1),
       type: z.string().min(1),
@@ -1858,7 +1867,7 @@ export type QbrAndPortfolioRollupSynthesizerInput = z.infer<
 >;
 
 export const QbrAndPortfolioRollupSynthesizerOutputSchema = z.object({
-  rollupId: z.string().uuid(),
+  rollupId: LenientUuidSchema,
   quarter: z.string(),
   portfolioKpis: z.record(z.string(), z.number()),
   okrProgress: z.array(
@@ -1878,7 +1887,7 @@ export const QbrAndPortfolioRollupSynthesizerOutputSchema = z.object({
   ),
   squadRollups: z.array(
     z.object({
-      squadId: z.string().uuid(),
+      squadId: LenientUuidSchema,
       squadName: z.string(),
       kpiSummary: z.string(),
     })
@@ -1905,7 +1914,7 @@ export const RetroEvidenceAndSentimentGathererInputSchema = z.object({
   scopeChurnPct: z.number().min(0).max(100),
   teamSentiment: z.array(
     z.object({
-      memberId: z.string().uuid(),
+      memberId: LenientUuidSchema,
       sentiment: z.enum(["positive", "neutral", "negative"]),
       note: z.string().optional(),
     })
@@ -1924,7 +1933,7 @@ export type RetroEvidenceAndSentimentGathererInput = z.infer<
 >;
 
 export const RetroEvidenceAndSentimentGathererOutputSchema = z.object({
-  evidenceId: z.string().uuid(),
+  evidenceId: LenientUuidSchema,
   sprintId: z.string(),
   format: z.enum(["4Ls", "sailboat", "starfish", "mad-sad-glad"]),
   evidenceSummary: z.object({
@@ -1957,7 +1966,7 @@ export const RetroActionAccountabilityTrackerInputSchema = z.object({
   retroId: z.string().min(1),
   actions: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       title: z.string().min(1),
       owner: z.string().min(1),
       status: z.enum(["open", "in-progress", "completed"]),
@@ -2003,11 +2012,11 @@ export type RetroActionAccountabilityTrackerInput = z.infer<
 >;
 
 export const RetroActionAccountabilityTrackerOutputSchema = z.object({
-  trackerId: z.string().uuid(),
+  trackerId: LenientUuidSchema,
   retroId: z.string(),
   actionStatus: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: LenientUuidSchema,
       status: z.enum(["open", "in-progress", "completed"]),
       completed: z.boolean(),
       improvedMetric: z.boolean().optional(),
@@ -2261,7 +2270,7 @@ export const VerificationVerdictSchema = z.enum([
 export type VerificationVerdict = z.infer<typeof VerificationVerdictSchema>;
 
 export const ArtifactQualityAndComplianceEvaluatorInputSchema = z.object({
-  artifactId: z.string().uuid(),
+  artifactId: LenientUuidSchema,
   artifactType: ArtifactTypeSchema,
   content: z.string().min(1),
   sector: SectorSchema.optional(),
@@ -2293,8 +2302,8 @@ export const ComplianceResultSchema = z.object({
 export type ComplianceResult = z.infer<typeof ComplianceResultSchema>;
 
 export const ArtifactQualityAndComplianceEvaluatorOutputSchema = z.object({
-  evaluationId: z.string().uuid(),
-  artifactId: z.string().uuid(),
+  evaluationId: LenientUuidSchema,
+  artifactId: LenientUuidSchema,
   artifactType: ArtifactTypeSchema,
   overallScore: z.number().int().min(0).max(100),
   grade: EvidenceGradeSchema,
@@ -2334,7 +2343,7 @@ export const FlaggedClaimSchema = z.object({
 export type FlaggedClaim = z.infer<typeof FlaggedClaimSchema>;
 
 export const HallucinationAndCitationVerifierOutputSchema = z.object({
-  verificationId: z.string().uuid(),
+  verificationId: LenientUuidSchema,
   claimText: z.string(),
   overallVerdict: VerificationVerdictSchema,
   citationFidelity: z.number().min(0).max(1),

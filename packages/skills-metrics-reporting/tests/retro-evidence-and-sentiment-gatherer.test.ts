@@ -17,9 +17,9 @@ const input = {
   incidentCount: 2,
   scopeChurnPct: 25,
   teamSentiment: [
-    { memberId: "11111111-1111-1111-1111-111111111111", sentiment: "positive", note: "Good momentum" },
-    { memberId: "22222222-2222-2222-2222-222222222222", sentiment: "negative", note: "Blocked by dep" },
-    { memberId: "33333333-3333-3333-3333-333333333333", sentiment: "neutral", note: "" },
+    { memberId: "11111111-1111-4111-8111-111111111111", sentiment: "positive", note: "Good momentum" },
+    { memberId: "22222222-2222-4222-8222-222222222222", sentiment: "negative", note: "Blocked by dep" },
+    { memberId: "33333333-3333-4333-8333-333333333333", sentiment: "neutral", note: "" },
   ],
   format: "4Ls",
   workspaceId: "00000000-0000-0000-0000-000000000000",

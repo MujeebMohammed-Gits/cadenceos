@@ -11,10 +11,10 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   stories: [
-    { id: "11111111-1111-1111-1111-111111111111", title: "Login button", description: "A simple button to log the user in" },
-    { id: "22222222-2222-2222-2222-222222222222", title: "Complex reporting dashboard", description: "A full reporting dashboard with filters, exports, charts, real-time data, user preferences, and audit trails" },
+    { id: "11111111-1111-4111-8111-111111111111", title: "Login button", description: "A simple button to log the user in" },
+    { id: "22222222-2222-4222-8222-222222222222", title: "Complex reporting dashboard", description: "A full reporting dashboard with filters, exports, charts, real-time data, user preferences, and audit trails" },
   ],
-  referenceStoryId: "11111111-1111-1111-1111-111111111111",
+  referenceStoryId: "11111111-1111-4111-8111-111111111111",
   referencePoints: 3,
 };
 

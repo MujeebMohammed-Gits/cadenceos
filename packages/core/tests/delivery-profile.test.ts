@@ -11,7 +11,7 @@ describe("DeliveryProfileEngine", () => {
 
   it("accepts custom sector + frameworks", () => {
     const engine = new DeliveryProfileEngine({
-      workspaceId: "11111111-1111-1111-1111-111111111111",
+      workspaceId: "11111111-1111-4111-8111-111111111111",
       sector: "public_gds",
       complianceFrameworks: ["gds_14_point", "iso_27001"],
     });

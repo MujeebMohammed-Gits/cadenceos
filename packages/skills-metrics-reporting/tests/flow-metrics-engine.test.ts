@@ -12,9 +12,9 @@ function makeDeps(auditLogger = new AuditLogger()) {
 const baseTime = new Date("2026-01-05T00:00:00Z").toISOString();
 const input = {
   workItems: [
-    { id: "11111111-1111-1111-1111-111111111111", title: "Item A", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T02:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 2 },
-    { id: "22222222-2222-2222-2222-222222222222", title: "Item B", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T04:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 4 },
-    { id: "33333333-3333-3333-3333-333333333333", title: "Item C", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T06:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 6 },
+    { id: "11111111-1111-4111-8111-111111111111", title: "Item A", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T02:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 2 },
+    { id: "22222222-2222-4222-8222-222222222222", title: "Item B", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T04:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 4 },
+    { id: "33333333-3333-4333-8333-333333333333", title: "Item C", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T06:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 6 },
     { id: "44444444-4444-4444-4444-444444444444", title: "Item D", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T08:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 8 },
     { id: "55555555-5555-5555-5555-555555555555", title: "Item E", status: "Done", createdAt: baseTime, startedAt: baseTime, completedAt: new Date("2026-01-05T10:00:00Z").toISOString(), enteredStatusAt: baseTime, cycleTimeHours: 10 },
     { id: "66666666-6666-6666-6666-666666666666", title: "Item F", status: "In Progress", createdAt: baseTime, enteredStatusAt: baseTime },

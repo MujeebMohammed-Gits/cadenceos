@@ -12,12 +12,12 @@ function makeDeps(auditLogger = new AuditLogger()) {
 const input = {
   quarter: "Q1 2026",
   squads: [
-    { id: "11111111-1111-1111-1111-111111111111", name: "Squad Alpha", kpis: { velocity: 30, quality: 90 } },
-    { id: "22222222-2222-2222-2222-222222222222", name: "Squad Bravo", kpis: { velocity: 25, quality: 85 } },
+    { id: "11111111-1111-4111-8111-111111111111", name: "Squad Alpha", kpis: { velocity: 30, quality: 90 } },
+    { id: "22222222-2222-4222-8222-222222222222", name: "Squad Bravo", kpis: { velocity: 25, quality: 85 } },
   ],
   okrs: [
     {
-      id: "33333333-3333-3333-3333-333333333333",
+      id: "33333333-3333-4333-8333-333333333333",
       objective: "Improve delivery speed",
       keyResults: [
         { id: "44444444-4444-4444-4444-444444444444", target: 50, current: 40, confidence: 80 },

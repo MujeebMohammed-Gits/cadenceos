@@ -12,13 +12,13 @@ function makeDeps(auditLogger = new AuditLogger()) {
 const input = {
   initialCommitmentPoints: 40,
   additions: [
-    { id: "33333333-3333-3333-3333-333333333333", title: "Extra feature", sizePoints: 5, addedAt: new Date().toISOString() },
+    { id: "33333333-3333-4333-8333-333333333333", title: "Extra feature", sizePoints: 5, addedAt: new Date().toISOString() },
   ],
   removals: [
-    { id: "44444444-4444-4444-4444-444444444444", title: "Dropped task", sizePoints: 3, removedAt: new Date().toISOString() },
+    { id: "44444444-4444-4444-8444-444444444444", title: "Dropped task", sizePoints: 3, removedAt: new Date().toISOString() },
   ],
   reEstimates: [
-    { id: "55555555-5555-5555-5555-555555555555", title: "Re-estimated", oldPoints: 5, newPoints: 8, reEstimatedAt: new Date().toISOString() },
+    { id: "55555555-5555-4555-8555-555555555555", title: "Re-estimated", oldPoints: 5, newPoints: 8, reEstimatedAt: new Date().toISOString() },
   ],
 };
 

@@ -11,10 +11,10 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   teamMembers: [
-    { id: "11111111-1111-1111-1111-111111111111", name: "Alice", role: "dev", focusFactorPct: 80 },
-    { id: "22222222-2222-2222-2222-222222222222", name: "Bob", role: "qa", focusFactorPct: 90 },
+    { id: "11111111-1111-4111-8111-111111111111", name: "Alice", role: "dev", focusFactorPct: 80 },
+    { id: "22222222-2222-4222-8222-222222222222", name: "Bob", role: "qa", focusFactorPct: 90 },
   ],
-  pto: [{ memberId: "11111111-1111-1111-1111-111111111111", days: 1 }],
+  pto: [{ memberId: "11111111-1111-4111-8111-111111111111", days: 1 }],
   holidays: ["2026-01-01T00:00:00Z"],
   baUTaxPct: 20,
   rampUpPct: 10,

@@ -11,9 +11,9 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   backlog: [
-    { id: "11111111-1111-1111-1111-111111111111", sizePoints: 5, priority: 1, ready: true },
-    { id: "22222222-2222-2222-2222-222222222222", sizePoints: 8, priority: 2, ready: true },
-    { id: "33333333-3333-3333-3333-333333333333", sizePoints: 13, priority: 3, ready: true },
+    { id: "11111111-1111-4111-8111-111111111111", sizePoints: 5, priority: 1, ready: true },
+    { id: "22222222-2222-4222-8222-222222222222", sizePoints: 8, priority: 2, ready: true },
+    { id: "33333333-3333-4333-8333-333333333333", sizePoints: 13, priority: 3, ready: true },
   ],
   capacityHours: 10,
   sprintGoal: "Deliver core checkout flow",
@@ -42,7 +42,7 @@ describe("sprint_and_pi_plan_synthesizer", () => {
     expect(out.committedPoints).toBe(8);
     expect(out.capacityUtilizationPct).toBeGreaterThanOrEqual(0);
     expect(out.capacityUtilizationPct).toBeLessThanOrEqual(100);
-    expect(out.carryOver).toContain("33333333-3333-3333-3333-333333333333");
+    expect(out.carryOver).toContain("33333333-3333-4333-8333-333333333333");
 
     expect(auditLogger.verifyChain()).toBe(true);
   });

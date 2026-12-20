@@ -12,8 +12,8 @@ function makeDeps(auditLogger = new AuditLogger()) {
 const input = {
   retroId: "Retro Sprint 12",
   actions: [
-    { id: "11111111-1111-1111-1111-111111111111", title: "Automate PR reviews", owner: "alice", status: "completed", dueDate: new Date("2026-01-10T00:00:00Z").toISOString(), completedAt: new Date("2026-01-09T00:00:00Z").toISOString(), linkedMetric: "prReviewLatencyHours", baselineValue: 72, currentValue: 36 },
-    { id: "22222222-2222-2222-2222-222222222222", title: "Reduce WIP", owner: "bob", status: "open", dueDate: new Date("2026-01-20T00:00:00Z").toISOString(), linkedMetric: "wipCount", baselineValue: 10, currentValue: 10 },
+    { id: "11111111-1111-4111-8111-111111111111", title: "Automate PR reviews", owner: "alice", status: "completed", dueDate: new Date("2026-01-10T00:00:00Z").toISOString(), completedAt: new Date("2026-01-09T00:00:00Z").toISOString(), linkedMetric: "prReviewLatencyHours", baselineValue: 72, currentValue: 36 },
+    { id: "22222222-2222-4222-8222-222222222222", title: "Reduce WIP", owner: "bob", status: "open", dueDate: new Date("2026-01-20T00:00:00Z").toISOString(), linkedMetric: "wipCount", baselineValue: 10, currentValue: 10 },
   ],
   previousFlowMetrics: { flowEfficiencyPct: 40, cycleTimeP95Hours: 120, throughput: 8 },
   currentFlowMetrics: { flowEfficiencyPct: 55, cycleTimeP95Hours: 100, throughput: 10 },
@@ -42,7 +42,7 @@ describe("retro_action_accountability_tracker", () => {
     expect(out.trackerId).toBeDefined();
     expect(out.retroId).toBe("Retro Sprint 12");
     expect(out.actionStatus.length).toBe(2);
-    const done = out.actionStatus.find((a) => a.id === "11111111-1111-1111-1111-111111111111");
+    const done = out.actionStatus.find((a) => a.id === "11111111-1111-4111-8111-111111111111");
     expect(done!.completed).toBe(true);
     expect(done!.improvedMetric).toBe(true);
     expect(done!.improvementPct).toBe(-50);

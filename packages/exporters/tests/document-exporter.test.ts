@@ -4,7 +4,7 @@ import { documentExporterHandler } from "../src/document-exporter";
 import { AuditLogger } from "../../server/src/security/audit-log.js";
 import { HitlEnforcer } from "../src/hitl";
 
-const workspaceId = "00000000-0000-0000-0000-000000000001";
+const workspaceId = "00000000-0000-0000-0000-000000000000";
 const actorId = "cli-local";
 
 function makeDeps(auditLogger = new AuditLogger()) {

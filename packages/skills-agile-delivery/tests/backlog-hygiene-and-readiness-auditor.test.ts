@@ -11,8 +11,8 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   backlogItems: [
-    { id: "11111111-1111-1111-1111-111111111111", title: "Login screen", description: "User login", size: 3, ac: true, priority: 1, estimate: 8, owner: "alice" },
-    { id: "22222222-2222-2222-2222-222222222222", title: "Login screen", description: "User login", size: 1, ac: false, priority: 1, estimate: 0, owner: "" },
+    { id: "11111111-1111-4111-8111-111111111111", title: "Login screen", description: "User login", size: 3, ac: true, priority: 1, estimate: 8, owner: "alice" },
+    { id: "22222222-2222-4222-8222-222222222222", title: "Login screen", description: "User login", size: 1, ac: false, priority: 1, estimate: 0, owner: "" },
   ],
   dorChecklist: ["title is defined", "acceptance criteria are defined"],
 };

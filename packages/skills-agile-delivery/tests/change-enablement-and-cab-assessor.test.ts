@@ -15,8 +15,8 @@ const input = {
   blastRadius: "regional",
   backoutPlanExists: true,
   cabApproval: [
-    { approverId: "33333333-3333-3333-3333-333333333333", name: "Approver 1", role: "manager", approved: true },
-    { approverId: "44444444-4444-4444-4444-444444444444", name: "Approver 2", role: "lead", approved: false },
+    { approverId: "33333333-3333-4333-8333-333333333333", name: "Approver 1", role: "manager", approved: true },
+    { approverId: "44444444-4444-4444-8444-444444444444", name: "Approver 2", role: "lead", approved: false },
   ],
   changeWindow: "Saturday 02:00-04:00 UTC",
 };

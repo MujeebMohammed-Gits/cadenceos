@@ -11,15 +11,15 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   incidents: [
-    { id: "11111111-1111-1111-1111-111111111111", title: "Payment timeout", severity: "P1", resolvedAt: new Date().toISOString(), createdAt: new Date(Date.now() - 300 * 60 * 1000).toISOString() },
-    { id: "22222222-2222-2222-2222-222222222222", title: "Payment timeout", severity: "P2", resolvedAt: new Date().toISOString(), createdAt: new Date(Date.now() - 200 * 60 * 1000).toISOString() },
+    { id: "11111111-1111-4111-8111-111111111111", title: "Payment timeout", severity: "P1", resolvedAt: new Date().toISOString(), createdAt: new Date(Date.now() - 300 * 60 * 1000).toISOString() },
+    { id: "22222222-2222-4222-8222-222222222222", title: "Payment timeout", severity: "P2", resolvedAt: new Date().toISOString(), createdAt: new Date(Date.now() - 200 * 60 * 1000).toISOString() },
   ],
   problems: [
-    { id: "33333333-3333-3333-3333-333333333333", title: "Payment gateway root cause", rootCause: "payment timeout", status: "open" },
-    { id: "44444444-4444-4444-4444-444444444444", title: "Payment latency issue", rootCause: "payment timeout", status: "open" },
+    { id: "33333333-3333-4333-8333-333333333333", title: "Payment gateway root cause", rootCause: "payment timeout", status: "open" },
+    { id: "44444444-4444-4444-8444-444444444444", title: "Payment latency issue", rootCause: "payment timeout", status: "open" },
   ],
   techDebtItems: [
-    { id: "44444444-4444-4444-4444-444444444444", title: "Legacy payment client", severity: "high", linkedProblemId: "33333333-3333-3333-3333-333333333333" },
+    { id: "44444444-4444-4444-8444-444444444444", title: "Legacy payment client", severity: "high", linkedProblemId: "33333333-3333-4333-8333-333333333333" },
   ],
   mttrMinutes: 300,
   cfrPct: 20,
@@ -43,8 +43,8 @@ describe("incident_and_problem_flow_correlator", () => {
 
     const out = confirmed.data!.result;
     expect(out.correlations.length).toBe(2);
-    expect(out.correlations[0].linkedProblemId).toBe("33333333-3333-3333-3333-333333333333");
-    expect(out.correlations[0].linkedTechDebtId).toBe("44444444-4444-4444-4444-444444444444");
+    expect(out.correlations[0].linkedProblemId).toBe("33333333-3333-4333-8333-333333333333");
+    expect(out.correlations[0].linkedTechDebtId).toBe("44444444-4444-4444-8444-444444444444");
     expect(out.rootCauseTrends.length).toBe(1);
     expect(out.rootCauseTrends[0]).toContain("payment timeout");
     expect(out.doraImpact.mttrMinutes).toBe(300);

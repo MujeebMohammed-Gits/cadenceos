@@ -12,10 +12,10 @@ function makeDeps(auditLogger = new AuditLogger()) {
 }
 
 const squads = [
-  { id: "11111111-1111-1111-1111-111111111111", name: "Squad A", capacity: 20 },
-  { id: "22222222-2222-2222-2222-222222222222", name: "Squad B", capacity: 10 },
+  { id: "11111111-1111-4111-8111-111111111111", name: "Squad A", capacity: 20 },
+  { id: "22222222-2222-4222-8222-222222222222", name: "Squad B", capacity: 10 },
 ];
-const dependencies = [{ from: "22222222-2222-2222-2222-222222222222", to: "11111111-1111-1111-1111-111111111111", type: "Blocks" }];
+const dependencies = [{ from: "22222222-2222-4222-8222-222222222222", to: "11111111-1111-4111-8111-111111111111", type: "Blocks" }];
 
 describe("team_and_art_roadmap_planner", () => {
   it("builds program board, flags bottleneck, and sync cadence", async () => {
@@ -39,8 +39,8 @@ describe("team_and_art_roadmap_planner", () => {
 
     const board = confirmed.data!.result.programBoard;
     expect(board.length).toBe(2);
-    expect(board.find((b) => b.squadId === "11111111-1111-1111-1111-111111111111")?.dependenciesOnOtherSquads).toEqual([]);
-    expect(board.find((b) => b.squadId === "22222222-2222-2222-2222-222222222222")?.dependenciesOnOtherSquads).toContain("11111111-1111-1111-1111-111111111111");
+    expect(board.find((b) => b.squadId === "11111111-1111-4111-8111-111111111111")?.dependenciesOnOtherSquads).toEqual([]);
+    expect(board.find((b) => b.squadId === "22222222-2222-4222-8222-222222222222")?.dependenciesOnOtherSquads).toContain("11111111-1111-4111-8111-111111111111");
 
     const depsList = confirmed.data!.result.crossTeamDependencies;
     expect(depsList.some((d) => d.includes("→") && d.includes("Blocks"))).toBe(true);
@@ -52,12 +52,12 @@ describe("team_and_art_roadmap_planner", () => {
 
   it("circular squad dependency is detected and thrown", async () => {
     const cyclicSquads = [
-      { id: "11111111-1111-1111-1111-111111111111", name: "Squad A", capacity: 20 },
-      { id: "22222222-2222-2222-2222-222222222222", name: "Squad B", capacity: 10 },
+      { id: "11111111-1111-4111-8111-111111111111", name: "Squad A", capacity: 20 },
+      { id: "22222222-2222-4222-8222-222222222222", name: "Squad B", capacity: 10 },
     ];
     const cyclicDeps = [
-      { from: "11111111-1111-1111-1111-111111111111", to: "22222222-2222-2222-2222-222222222222", type: "Blocks" },
-      { from: "22222222-2222-2222-2222-222222222222", to: "11111111-1111-1111-1111-111111111111", type: "Blocks" },
+      { from: "11111111-1111-4111-8111-111111111111", to: "22222222-2222-4222-8222-222222222222", type: "Blocks" },
+      { from: "22222222-2222-4222-8222-222222222222", to: "11111111-1111-4111-8111-111111111111", type: "Blocks" },
     ];
 
     // Cycle detection throws even on dry run.

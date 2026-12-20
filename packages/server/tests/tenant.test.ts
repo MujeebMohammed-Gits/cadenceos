@@ -11,11 +11,11 @@ describe("tenantMiddleware", () => {
 
   it("sets and retrieves current tenant context", () => {
     const ctx = tenantMiddleware(
-      "11111111-1111-1111-1111-111111111111",
-      "22222222-2222-2222-2222-222222222222"
+      "11111111-1111-4111-8111-111111111111",
+      "22222222-2222-4222-8222-222222222222"
     );
-    expect(ctx.workspaceId).toBe("11111111-1111-1111-1111-111111111111");
-    expect(ctx.actorId).toBe("22222222-2222-2222-2222-222222222222");
+    expect(ctx.workspaceId).toBe("11111111-1111-4111-8111-111111111111");
+    expect(ctx.actorId).toBe("22222222-2222-4222-8222-222222222222");
     const current = getCurrentTenant();
     expect(current?.workspaceId).toBe(ctx.workspaceId);
   });

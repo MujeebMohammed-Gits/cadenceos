@@ -15,16 +15,16 @@ const input = {
   periodEnd: new Date("2026-01-11T23:59:59Z").toISOString(),
   squadName: "Squad Alpha",
   milestones: [
-    { id: "11111111-1111-1111-1111-111111111111", name: "M1", targetDate: new Date("2026-01-10T00:00:00Z").toISOString(), completed: true },
-    { id: "22222222-2222-2222-2222-222222222222", name: "M2", targetDate: new Date("2026-01-17T00:00:00Z").toISOString(), completed: false },
+    { id: "11111111-1111-4111-8111-111111111111", name: "M1", targetDate: new Date("2026-01-10T00:00:00Z").toISOString(), completed: true },
+    { id: "22222222-2222-4222-8222-222222222222", name: "M2", targetDate: new Date("2026-01-17T00:00:00Z").toISOString(), completed: false },
   ],
   raids: [
-    { id: "33333333-3333-3333-3333-333333333333", type: "risk", title: "Key person dependency", impact: 5, probability: 4, status: "open" },
-    { id: "44444444-4444-4444-4444-444444444444", type: "issue", title: "Env instability", impact: 3, probability: 3, status: "open" },
+    { id: "33333333-3333-4333-8333-333333333333", type: "risk", title: "Key person dependency", impact: 5, probability: 4, status: "open" },
+    { id: "44444444-4444-4444-8444-444444444444", type: "issue", title: "Env instability", impact: 3, probability: 3, status: "open" },
   ],
   budget: { total: 100000, spent: 40000, bac: 100000, ev: 45000, pv: 50000, ac: 40000 },
   decisionsNeeded: [
-    { id: "55555555-5555-5555-5555-555555555555", title: "Approve scope change", description: "Approve M2 scope adjustment", dueDate: new Date("2026-01-12T00:00:00Z").toISOString() },
+    { id: "55555555-5555-4555-8555-555555555555", title: "Approve scope change", description: "Approve M2 scope adjustment", dueDate: new Date("2026-01-12T00:00:00Z").toISOString() },
   ],
   workspaceId: "00000000-0000-0000-0000-000000000000",
 };

@@ -11,16 +11,16 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   prs: [
-    { id: "11111111-1111-1111-1111-111111111111", number: 1, title: "Fix login", author: "33333333-3333-3333-3333-333333333333", status: "merged", linkedWorkItemId: "44444444-4444-4444-4444-444444444444", ciStatus: "passing" },
-    { id: "22222222-2222-2222-2222-222222222222", number: 2, title: "New feature", author: "44444444-4444-4444-4444-444444444444", status: "open", linkedWorkItemId: undefined, ciStatus: "failing" },
+    { id: "11111111-1111-4111-8111-111111111111", number: 1, title: "Fix login", author: "33333333-3333-4333-8333-333333333333", status: "merged", linkedWorkItemId: "44444444-4444-4444-8444-444444444444", ciStatus: "passing" },
+    { id: "22222222-2222-4222-8222-222222222222", number: 2, title: "New feature", author: "44444444-4444-4444-8444-444444444444", status: "open", linkedWorkItemId: undefined, ciStatus: "failing" },
   ],
   ciRuns: [
-    { id: "66666666-6666-6666-6666-666666666666", pipeline: "ci", status: "failing", durationMinutes: 15 },
+    { id: "66666666-6666-4666-8666-666666666666", pipeline: "ci", status: "failing", durationMinutes: 15 },
   ],
   ticketTransitions: [],
   teamMembers: [
-    { id: "33333333-3333-3333-3333-333333333333", name: "Alice", role: "dev", focusFactorPct: 80 },
-    { id: "44444444-4444-4444-4444-444444444444", name: "Bob", role: "qa", focusFactorPct: 90 },
+    { id: "33333333-3333-4333-8333-333333333333", name: "Alice", role: "dev", focusFactorPct: 80 },
+    { id: "44444444-4444-4444-8444-444444444444", name: "Bob", role: "qa", focusFactorPct: 90 },
   ],
 };
 

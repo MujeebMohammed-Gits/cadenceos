@@ -11,14 +11,14 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   deployments: [
-    { id: "11111111-1111-1111-1111-111111111111", environment: "prod", deployedAt: new Date("2026-01-05T00:00:00Z").toISOString(), success: true, changeFailure: false },
-    { id: "22222222-2222-2222-2222-222222222222", environment: "prod", deployedAt: new Date("2026-01-06T00:00:00Z").toISOString(), success: true, changeFailure: false },
-    { id: "33333333-3333-3333-3333-333333333333", environment: "prod", deployedAt: new Date("2026-01-07T00:00:00Z").toISOString(), success: true, changeFailure: false },
+    { id: "11111111-1111-4111-8111-111111111111", environment: "prod", deployedAt: new Date("2026-01-05T00:00:00Z").toISOString(), success: true, changeFailure: false },
+    { id: "22222222-2222-4222-8222-222222222222", environment: "prod", deployedAt: new Date("2026-01-06T00:00:00Z").toISOString(), success: true, changeFailure: false },
+    { id: "33333333-3333-4333-8333-333333333333", environment: "prod", deployedAt: new Date("2026-01-07T00:00:00Z").toISOString(), success: true, changeFailure: false },
   ],
   leadTimes: [
-    { id: "44444444-4444-4444-4444-444444444444", minutes: 60 },
-    { id: "55555555-5555-5555-5555-555555555555", minutes: 120 },
-    { id: "66666666-6666-6666-6666-666666666666", minutes: 180 },
+    { id: "44444444-4444-4444-8444-444444444444", minutes: 60 },
+    { id: "55555555-5555-4555-8555-555555555555", minutes: 120 },
+    { id: "66666666-6666-4666-8666-666666666666", minutes: 180 },
   ],
   mttrMinutes: 30,
   deploymentFrequencyPerWeek: 7,

@@ -11,12 +11,12 @@ function makeDeps(auditLogger = new AuditLogger()) {
 
 const input = {
   prs: [
-    { id: "11111111-1111-1111-1111-111111111111", number: 1, title: "Feature PR", author: "33333333-3333-3333-3333-333333333333", linkedWorkItemId: "44444444-4444-4444-4444-444444444444", linkedEpicId: "55555555-5555-5555-5555-555555555555", linkedSowId: undefined },
-    { id: "22222222-2222-2222-2222-222222222222", number: 2, title: "Untracked PR", author: "66666666-6666-6666-6666-666666666666", linkedWorkItemId: undefined, linkedEpicId: undefined, linkedSowId: undefined },
+    { id: "11111111-1111-4111-8111-111111111111", number: 1, title: "Feature PR", author: "33333333-3333-3333-3333-333333333333", linkedWorkItemId: "44444444-4444-4444-8444-444444444444", linkedEpicId: "55555555-5555-4555-8555-555555555555", linkedSowId: undefined },
+    { id: "22222222-2222-4222-8222-222222222222", number: 2, title: "Untracked PR", author: "66666666-6666-4666-8666-666666666666", linkedWorkItemId: undefined, linkedEpicId: undefined, linkedSowId: undefined },
   ],
-  workItems: [{ id: "44444444-4444-4444-4444-444444444444", title: "Work item 1", status: "Done" }],
-  epics: [{ id: "55555555-5555-5555-5555-555555555555", name: "Epic 1", approved: true }],
-  sows: [{ id: "77777777-7777-7777-7777-777777777777", title: "SOW 1", approved: true }],
+  workItems: [{ id: "44444444-4444-4444-8444-444444444444", title: "Work item 1", status: "Done" }],
+  epics: [{ id: "55555555-5555-4555-8555-555555555555", name: "Epic 1", approved: true }],
+  sows: [{ id: "77777777-7777-4777-8777-777777777777", title: "SOW 1", approved: true }],
 };
 
 describe("pr_to_workitem_traceability_auditor", () => {

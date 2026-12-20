@@ -10,7 +10,7 @@ function makeDeps(auditLogger = new AuditLogger()) {
 }
 
 const input = {
-  workItem: { id: "11111111-1111-1111-1111-111111111111", title: "Login feature", type: "feature" },
+  workItem: { id: "11111111-1111-4111-8111-111111111111", title: "Login feature", type: "feature" },
   automatedTestsPassed: true,
   testCoveragePct: 85,
   peerReviewApproved: true,
