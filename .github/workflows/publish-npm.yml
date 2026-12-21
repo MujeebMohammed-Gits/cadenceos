@@ -40,4 +40,50 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish to npm with SLSA provenance
-        run: npm publish --workspaces --access public --provenance
+        run: |
+          # Publish workspace packages in dependency (topological) order, then root last.
+          # Skip any package whose $NAME@$VERSION already exists on npm so re-publishing
+          # an already-published tag does not fail the workflow.
+          publish_pkg() {
+            local name="$1" dir="$2"
+            (
+              cd "$dir"
+              local version
+              version=$(node -p "require('./package.json').version")
+              if npm view "${name}@${version}" version >/dev/null 2>&1; then
+                echo "Skipping ${name}@${version} (already published)"
+              else
+                npm publish --access public --provenance
+              fi
+            )
+          }
+
+          publish_pkg @cadence-os/mcp-core packages/core
+          sleep 2
+          publish_pkg @cadence-os/mcp-observability packages/observability
+          sleep 2
+          publish_pkg @cadence-os/mcp-harness packages/harness
+          sleep 2
+          publish_pkg @cadence-os/mcp-adapters packages/adapters
+          sleep 2
+          publish_pkg @cadence-os/mcp-rag packages/rag
+          sleep 2
+          publish_pkg @cadence-os/mcp-exporters packages/exporters
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills-commercial packages/skills-commercial
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills-roadmaps-vsm packages/skills-roadmaps-vsm
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills-agile-delivery packages/skills-agile-delivery
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills-metrics-reporting packages/skills-metrics-reporting
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills-evals packages/skills-evals
+          sleep 2
+          publish_pkg @cadence-os/mcp-skills packages/skills
+          sleep 2
+          publish_pkg @cadence-os/mcp-server packages/server
+          sleep 2
+          publish_pkg @cadence-os/mcp-cli packages/cli
+          sleep 2
+          publish_pkg @cadence-os/mcp .
