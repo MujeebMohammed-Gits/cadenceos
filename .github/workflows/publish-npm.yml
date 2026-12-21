@@ -34,8 +34,8 @@ jobs:
 
       - name: Configure npm auth for @cadence-os publish
         run: |
-          echo "//npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
-          echo "@cadence-os:registry=https://npmjs.org" >> ~/.npmrc
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
+          echo "@cadence-os:registry=https://registry.npmjs.org" >> ~/.npmrc
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
