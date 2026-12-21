@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          registry-url: 'https://npmjs.org'
           cache: 'npm'
 
       - name: Install dependencies
@@ -33,7 +32,12 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Publish to npm with SLSA provenance
-        run: npm publish --workspaces --access public --provenance
+      - name: Configure npm auth for @cadence-os publish
+        run: |
+          echo "//npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
+          echo "@cadence-os:registry=https://npmjs.org" >> ~/.npmrc
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish to npm with SLSA provenance
+        run: npm publish --workspaces --access public --provenance
