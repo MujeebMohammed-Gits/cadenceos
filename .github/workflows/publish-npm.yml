@@ -87,3 +87,8 @@ jobs:
           publish_pkg @cadence-os/mcp-cli packages/cli
           sleep 2
           publish_pkg @cadence-os/mcp .
+
+      - name: Publish to MCP Registry via OIDC
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish
