@@ -63,6 +63,15 @@ export function createStreamableHttpServer() {
           },
         ],
       };
+    },
+    {
+      annotations: {
+        title: "CadenceOS Capabilities",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -93,6 +102,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Artifact Quality and Compliance Evaluator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -106,6 +124,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Hallucination and Citation Verifier",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -119,6 +146,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, connectors: info }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "List Active Tracker Connectors",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -146,6 +182,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Query Tracker Work Items",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 
@@ -181,6 +226,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Sync Tracker Work Items",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 
@@ -215,6 +269,15 @@ export function createStreamableHttpServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Post Tracker Status Comment",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 

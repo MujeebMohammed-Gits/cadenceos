@@ -1,6 +1,6 @@
 {
     "name":  "@cadence-os/mcp-server",
-    "version":  "0.2.2",
+    "version":  "0.2.3",
     "description": "CadenceOS MCP server with stdio and HTTP transports, HITL dry-run, and tracker bridge tools",
     "author":  "Mujeeb Mohammed",
     "publishConfig":  {
@@ -43,15 +43,15 @@
                     "test":  "vitest run"
                 },
     "dependencies":  {
-                         "@cadence-os/mcp-core":  "0.2.2",
-                         "@cadence-os/mcp-rag":  "0.2.2",
-                         "@cadence-os/mcp-exporters":  "0.2.2",
-                         "@cadence-os/mcp-skills-commercial":  "0.2.2",
-                         "@cadence-os/mcp-skills-roadmaps-vsm":  "0.2.2",
-                         "@cadence-os/mcp-skills-agile-delivery":  "0.2.2",
-                         "@cadence-os/mcp-skills-metrics-reporting":  "0.2.2",
-                         "@cadence-os/mcp-skills-evals":  "0.2.2",
-                        "@cadence-os/mcp-adapters":  "0.2.2",
+                         "@cadence-os/mcp-core":  "0.2.3",
+                         "@cadence-os/mcp-rag":  "0.2.3",
+                         "@cadence-os/mcp-exporters":  "0.2.3",
+                         "@cadence-os/mcp-skills-commercial":  "0.2.3",
+                         "@cadence-os/mcp-skills-roadmaps-vsm":  "0.2.3",
+                         "@cadence-os/mcp-skills-agile-delivery":  "0.2.3",
+                         "@cadence-os/mcp-skills-metrics-reporting":  "0.2.3",
+                         "@cadence-os/mcp-skills-evals":  "0.2.3",
+                        "@cadence-os/mcp-adapters":  "0.2.3",
                          "@modelcontextprotocol/sdk":  "^1.0.0",
                          "zod":  "^4.6.7"
                      },

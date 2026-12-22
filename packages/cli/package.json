@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-cli",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "CadenceOS CLI init wizard and project scaffolding entry point",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -31,8 +31,8 @@
     "init": "node src/init-wizard.js"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.2",
-    "@cadence-os/mcp-server": "0.2.2"
+    "@cadence-os/mcp-core": "0.2.3",
+    "@cadence-os/mcp-server": "0.2.3"
   },
   "devDependencies": {},
   "engines": {

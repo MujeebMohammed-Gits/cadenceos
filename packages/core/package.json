@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "CadenceOS core primitives, shared types, and reusable utilities used by all MCP modules",
   "author": "Mujeeb Mohammed",
   "publishConfig": {

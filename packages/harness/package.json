@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-harness",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "CadenceOS test harness and MCP client integration harness",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -33,7 +33,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.2"
+    "@cadence-os/mcp-core": "0.2.3"
   },
   "devDependencies": {},
   "engines": {

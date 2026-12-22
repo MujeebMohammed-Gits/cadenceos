@@ -10,9 +10,18 @@
                      {
                          "registryType":  "npm",
                          "identifier":  "@cadence-os/mcp",
-                         "version":  "0.2.2",
+                         "version":  "0.2.3",
                          "transport":  {
                                            "type":  "stdio"
+                                       }
+                     },
+                     {
+                         "registryType":  "npm",
+                         "identifier":  "@cadence-os/mcp",
+                         "version":  "0.2.3",
+                         "transport":  {
+                                           "type":  "streamable-http",
+                                           "url":  "http://localhost:3000/mcp"
                                        }
                      }
                  ],

@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-skills-agile-delivery",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "CadenceOS agile delivery skills: sprint planning, PI planning, and execution",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -32,7 +32,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.2",
+    "@cadence-os/mcp-core": "0.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {},

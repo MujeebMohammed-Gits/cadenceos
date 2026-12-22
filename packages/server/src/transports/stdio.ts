@@ -246,6 +246,15 @@ export async function createStdioServer() {
           },
         ],
       };
+    },
+    {
+      annotations: {
+        title: "CadenceOS Capabilities",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -326,6 +335,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Knowledge Base Ingestor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -341,6 +359,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Precedent and Clause Retriever",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -358,6 +385,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Project Memory Manager",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -371,6 +407,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Diagram and Whiteboard Generator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -384,6 +429,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Document Exporter",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -395,6 +449,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await rfpTenderDeconstructorHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "RFP Tender Deconstructor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -404,6 +467,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await complianceBidMatrixHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Compliance and Bid Matrix Builder",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -413,6 +485,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await wbsEffortEstimatorHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "WBS and Effort Estimator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -422,6 +503,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await sowContractGeneratorHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "SOW and Contract Generator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -431,6 +521,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await changeRequestImpactAnalyzerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Change Request Impact Analyzer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -442,6 +541,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await projectTeamCharterHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Project and Team Charter Generator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -451,6 +559,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await governanceComplianceAuditorHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Governance and Compliance Auditor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -460,6 +577,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await raidDecisionLogManagerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "RAID and Decision Log Manager",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -469,6 +595,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await stakeholderCommsPlannerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Stakeholder and Comms Planner",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -480,6 +615,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await ratecardResourceCostModelerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Ratecard and Resource Cost Modeler",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -489,6 +633,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await budgetEvmControllerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Budget and EVM Controller",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -498,6 +651,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await fundingMilestoneBillingPlannerHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Funding and Milestone Billing Planner",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -507,6 +669,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await costOfDelayRoiCalculatorHandler(input, { dryRun: true }, skillsCommercialDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Cost of Delay and ROI Calculator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -518,6 +689,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await productRoadmapBuilderHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Product Roadmap Builder",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -527,6 +707,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await teamArtRoadmapPlannerHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Team and ART Roadmap Planner",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -536,6 +725,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await masterProjectPlannerHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Master Project Planner",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -547,6 +745,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await valueStreamMapperHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Value Stream Mapper",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -556,6 +763,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await bottleneckAndWasteAnalyzerHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Bottleneck and Waste Analyzer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -565,6 +781,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await flowEfficiencyOptimizerHandler(input, { dryRun: true }, roadmapsVsmDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Flow Efficiency Optimizer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -576,6 +801,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await epicStoryDecomposerHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Epic and Story Decomposer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -585,6 +819,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await acceptanceCriteriaBddWriterHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Acceptance Criteria and BDD Writer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -594,6 +837,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await backlogHygieneAndReadinessAuditorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Backlog Hygiene and Readiness Auditor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -605,6 +857,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await teamCapacityAndRosterCalculatorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Team Capacity and Roster Calculator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -614,6 +875,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await velocityAndPredictabilityAnalyzerHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Velocity and Predictability Analyzer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -623,6 +893,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await storyPointAndComplexityCalibratorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Story Point and Complexity Calibrator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -632,6 +911,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await sprintAndPiPlanSynthesizerHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Sprint and PI Plan Synthesizer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -643,6 +931,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await dailyStandupAndAsyncCheckInSynthesizerHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Daily Standup and Async Check-in Synthesizer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -652,6 +949,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await agingWipAndBlockerDetectorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Aging WIP and Blocker Detector",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -661,6 +967,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await scopeCreepAndChurnGuardHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Scope Creep and Churn Guard",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -670,6 +985,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await prToWorkitemTraceabilityAuditorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "PR to Workitem Traceability Auditor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -681,6 +1005,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await dodAndGateComplianceVerifierHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "DoD and Gate Compliance Verifier",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -690,6 +1023,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await releaseNotesAndChangelogGeneratorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Release Notes and Changelog Generator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -699,6 +1041,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await deploymentRiskAndReadinessScorerHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Deployment Risk and Readiness Scorer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -710,6 +1061,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await changeEnablementAndCabAssessorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Change Enablement and CAB Assessor",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -719,6 +1079,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await incidentAndProblemFlowCorrelatorHandler(input, { dryRun: true }, agileDeliveryDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Incident and Problem Flow Correlator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -730,6 +1099,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await flowMetricsEngineHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Flow Metrics Engine",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -739,6 +1117,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await monteCarloDeliveryForecasterHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Monte Carlo Delivery Forecaster",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -748,6 +1135,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await doraAndDevopsMetricsAggregatorHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "DORA and DevOps Metrics Aggregator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -759,6 +1155,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await executiveSteeringReportGeneratorHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Executive Steering Report Generator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -768,6 +1173,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await qbrAndPortfolioRollupSynthesizerHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "QBR and Portfolio Rollup Synthesizer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -779,6 +1193,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await retroEvidenceAndSentimentGathererHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Retro Evidence and Sentiment Gatherer",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -788,6 +1211,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await retroActionAccountabilityTrackerHandler(input, { dryRun: true }, metricsReportingDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Retro Action Accountability Tracker",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -799,6 +1231,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await artifactQualityAndComplianceEvaluatorHandler(input, { dryRun: true }, evalsDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Artifact Quality and Compliance Evaluator",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
   registerTool(server,
@@ -808,6 +1249,15 @@ export async function createStdioServer() {
     async (input) => {
       const result = await hallucinationAndCitationVerifierHandler(input, { dryRun: true }, evalsDeps);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    },
+    {
+      annotations: {
+        title: "Hallucination and Citation Verifier",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -821,6 +1271,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, connectors: info }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "List Active Tracker Connectors",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      }
     }
   );
 
@@ -848,6 +1307,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Query Tracker Work Items",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 
@@ -883,6 +1351,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Sync Tracker Work Items",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 
@@ -917,6 +1394,15 @@ export async function createStdioServer() {
       return {
         content: [{ type: "text", text: JSON.stringify({ ok: true, result }, null, 2) }],
       };
+    },
+    {
+      annotations: {
+        title: "Post Tracker Status Comment",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      }
     }
   );
 
