@@ -5,7 +5,7 @@
                        "url":  "https://github.com/MujeebMohammed-Gits/cadenceos",
                        "source":  "github"
                    },
-    "version":  "0.2.2",
+    "version":  "0.2.3",
     "packages":  [
                      {
                          "registryType":  "npm",
