@@ -4,6 +4,7 @@
 // doc_id/section/page citations plus a clauses placeholder (clause store is
 // a cloud-mode concern; local mode returns empty clauses).
 import { z } from "zod";
+import { sanitizeUntrusted } from "@cadence-os/mcp-core";
 import {
   PrecedentAndClauseRetrieverInputSchema,
   type PrecedentAndClauseRetrieverInput,
@@ -52,7 +53,7 @@ export async function precedentAndClauseRetrieverHandler(
         docId: r.docId,
         section: r.section,
         page: r.page,
-        snippet: r.snippet,
+        snippet: sanitizeUntrusted(r.snippet).sanitized,
         confidence: r.confidence,
         citation: r.citation,
       }),
