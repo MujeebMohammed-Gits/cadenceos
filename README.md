@@ -88,7 +88,8 @@ TRANSPORT=streamable-http node packages/server/dist/transports/streamable-http.j
 **Or with Docker Compose**:
 
 ```bash
-docker compose up -d
+cp .env.example .env   # set a real POSTGRES_PASSWORD in .env before starting
+docker compose -f docker/docker-compose.yml up -d
 ```
 
 ### 3. Verify
@@ -614,6 +615,10 @@ Copy `.env.example` to `.env` and fill in real values. CadenceOS instantiates an
 # Docker
 docker build -t cadenceos/mcp-server -f docker/Dockerfile .
 docker run -p 3000:3000 cadenceos/mcp-server
+
+# Docker Compose (Postgres/Redis stack)
+cp .env.example .env   # set a real POSTGRES_PASSWORD in .env before starting
+docker compose -f docker/docker-compose.yml up -d
 
 # Kubernetes
 kubectl apply -f k8s/cadenceos/

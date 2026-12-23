@@ -95,3 +95,11 @@ WCAG 2.2 AA). Outputs carry a `terminology` map so the same tool speaks
   (core → skills packages → server → cli).
 - `npm test` — Vitest unit tests across all `packages/*/tests/`.
 - `npm run eval` — 4-tier evals suite under `evals/`.
+
+## Docker Compose environment
+
+Before running `docker compose -f docker/docker-compose.yml up`, copy
+`.env.example` to `.env` and set a real `POSTGRES_PASSWORD`. The compose file
+loads credentials via `env_file: [ { path: ../.env, required: false } ]`, so a
+missing `.env` is non-fatal but Postgres will use its defaults unless the file
+is present.
