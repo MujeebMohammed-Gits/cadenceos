@@ -63,13 +63,19 @@ export function sanitizeUntrusted(input: string): SanitizeResult {
     isSafe = false;
   }
 
-  // 3. Neutralize injection boundary markers by escaping angle brackets.
+  // 3. Neutralize injection boundary markers.
+  //    Markers containing angle brackets get those escaped; markers without
+  //    angle brackets (e.g. "=user", "SYSTEM OVERRIDE:") are replaced
+  //    outright with a neutralized placeholder so they cannot be matched.
   for (const marker of INJECTION_MARKERS) {
     if (sanitized.includes(marker)) {
-      const escaped = marker
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-      sanitized = sanitized.split(marker).join(escaped);
+      let replacement: string;
+      if (marker.includes("<") || marker.includes(">")) {
+        replacement = marker.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      } else {
+        replacement = "[neutralized]";
+      }
+      sanitized = sanitized.split(marker).join(replacement);
       isSafe = false;
     }
   }
