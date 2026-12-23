@@ -96,6 +96,35 @@ WCAG 2.2 AA). Outputs carry a `terminology` map so the same tool speaks
 - `npm test` — Vitest unit tests across all `packages/*/tests/`.
 - `npm run eval` — 4-tier evals suite under `evals/`.
 
+## Security — Prompt Injection Defense
+
+CadenceOS defends against prompt injection and untrusted-data exfiltration
+through a centralized sanitizer in `@cadence-os/mcp-core`:
+
+- `packages/core/src/security/prompt-guard.ts` exports `sanitizeUntrusted(input:
+  string): { sanitized: string; isSafe: boolean }`. It strips ASCII control
+  characters (except `\t`, `\n`, `\r`), zero-width spoofing characters
+  (U+200B–U+200F, U+2028–U+202F, U+FEFF), and neutralizes known
+  prompt-injection boundary markers (`assistant</thinking>`, `<|system|>`,
+  `=user`, `SYSTEM OVERRIDE:`).
+- Sanitized output is wrapped in `<<UNTRUSTED_DATA ...>> ... <<END_UNTRUSTED_DATA>>`
+  structured delimiters so host LLMs treat external content strictly as
+  untrusted data rather than executable instructions.
+- The sanitizer is exported from `packages/core/src/index.ts` and wired into
+  two consumption boundaries:
+  1. Tracker adapter `queryWorkItems` responses (`packages/adapters/src/factory.ts`)
+     — every string field from Jira, Azure DevOps, GitHub, Asana, and custom
+     connector results is sanitized before returning to the host LLM.
+  2. RAG retrieval snippets (`packages/rag/src/tools/precedent-and-clause-retriever.ts`)
+     — retrieved chunk text is sanitized at the response boundary.
+- Delimiter wrapping is applied only at the tool/retrieval response boundary,
+  never inside raw ingested RAG chunks, so existing chunk-matching/search
+  behavior and unit tests are unchanged.
+- Unit tests: `packages/core/tests/prompt-guard.test.ts`.
+
+See `SECURITY.md` for the full prompt-injection defense policy and the SBOM /
+lockfile integrity supply-chain policy.
+
 ## Docker Compose environment
 
 Before running `docker compose -f docker/docker-compose.yml up`, copy

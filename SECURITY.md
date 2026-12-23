@@ -25,10 +25,22 @@ The MCP server's HTTP transport requires bearer-token authentication. Transport 
 
 ### Dependency hygiene
 - `npm audit --omit=dev --audit-level=high` (production dependencies) and `npm audit --audit-level=high` (full tree) must both be clean on every push/PR (`.github/workflows/security-audit.yml`).
+- `npm ci --ignore-scripts` is used in CI to install dependencies without executing lifecycle scripts, blocking supply-chain execute-on-install attacks.
+- `package-lock.json` integrity is verified on every CI run (`npm ci --ignore-scripts --dry-run`) to detect lockfile tampering before audits.
+- Dependabot (`.github/dependabot.yml`) runs weekly automated security updates for `npm` and `github-actions` package ecosystems.
 - Zero known Critical/High/Moderate vulnerabilities in the production supply chain at release time.
 - Unused dependencies are removed to shrink the transitive tree.
 - Targeted `overrides` in root `package.json` pin patched transitive versions (`unzipper`, `uuid`, `glob`) without forcing breaking major-version upgrades that would break the `.xlsx` exporter.
 - `child_process`, `eval`, `new Function`, and dynamic `require()` are not used in package source; outbound `fetch` calls (adapters only) are Zod-validated before any network access.
+
+### Prompt Injection Defense & Untrusted Data Isolation
+- `packages/core/src/security/prompt-guard.ts` exports `sanitizeUntrusted(input: string): { sanitized: string; isSafe: boolean }`, which strips ASCII control characters (except `\t`, `\n`, `\r`), zero-width spoofing characters (U+200B–U+200F, U+2028–U+202F, U+FEFF), and neutralizes known prompt-injection boundary markers (`assistant</thinking>`, `<|system|>`, `=user`, `SYSTEM OVERRIDE:`).
+- Sanitized output is wrapped in `<<UNTRUSTED_DATA ...>> ... <<END_UNTRUSTED_DATA>>` structured delimiters so host LLMs treat external content strictly as untrusted data rather than executable instructions.
+- The sanitizer is exported from `@cadence-os/mcp-core` (`packages/core/src/index.ts`) and wired into:
+  - Tracker adapter `queryWorkItems` responses (`packages/adapters/src/factory.ts`) — every string field from Jira, Azure DevOps, GitHub, Asana, and custom connector results is sanitized before returning to the host.
+  - RAG retrieval snippets (`packages/rag/src/tools/precedent-and-clause-retriever.ts`) — retrieved chunk text is sanitized at the response boundary.
+- Delimiter wrapping is applied only at the tool/retrieval response boundary, never inside raw ingested RAG chunks, so existing chunk-matching/search behavior is unchanged.
+- Unit tests: `packages/core/tests/prompt-guard.test.ts`.
 
 ## Vulnerability Disclosure
 
