@@ -5,6 +5,7 @@
 // custom connectors (CADENCEOS_CUSTOM_CONNECTORS). Falls back to MockSandbox
 // when no credentials are set, so local dry-runs always work.
 import { readFileSync } from "fs";
+import { sanitizeUntrusted } from "@cadence-os/mcp-core";
 import {
   type WorkTrackerPort,
   type TrackerQueryInput,
@@ -17,6 +18,29 @@ import {
   type MutatingResult,
   type AuditLoggerPort,
 } from "./adapter-base.js";
+
+/**
+ * Recursively sanitizes every string value in an unknown-typed object so that
+ * untrusted external tracker content (titles, descriptions, comments, fields)
+ * is stripped of control/zero-width characters and injection markers, and
+ * wrapped in UNTRUSTED_DATA delimiters before reaching the host LLM.
+ */
+function sanitizeUnknown(value: unknown): unknown {
+  if (typeof value === "string") {
+    return sanitizeUntrusted(value).sanitized;
+  }
+  if (Array.isArray(value)) {
+    return value.map(sanitizeUnknown);
+  }
+  if (value !== null && typeof value === "object") {
+    const result: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = sanitizeUnknown(val);
+    }
+    return result;
+  }
+  return value;
+}
 import { JiraAdapter, type JiraCreateIssueInput } from "./jira.js";
 import { AzureDevOpsAdapter, type AzureDevOpsCreateWorkItemInput } from "./azure-devops.js";
 import { GitHubAdapter, type GitHubCreateIssueInput, type GitHubCreatePullInput } from "./github.js";
@@ -48,7 +72,7 @@ class JiraTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const result = await this.adapter.searchIssues({ jql: input.query, maxResults: input.maxResults });
-    return { tracker: "jira", items: result.issues, total: result.total };
+    return { tracker: "jira", items: result.issues.map(sanitizeUnknown), total: result.total };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -95,7 +119,7 @@ class AzureDevOpsTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const items = await this.adapter.queryWorkItems(input.query!);
-    return { tracker: "azure-devops", items, total: items.length };
+    return { tracker: "azure-devops", items: items.map(sanitizeUnknown), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -147,7 +171,7 @@ class GitHubTracker implements WorkTrackerPort {
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const repo = input.payload?.repo as string ?? "repo";
     const items = await this.adapter.listIssues(repo);
-    return { tracker: "github", items, total: items.length };
+    return { tracker: "github", items: items.map(sanitizeUnknown), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -196,7 +220,7 @@ class AsanaTracker implements WorkTrackerPort {
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const project = (input.payload?.project as string) ?? this.workspaceId;
     const items = await this.adapter.listAllTasks({ project, limit: input.maxResults });
-    return { tracker: "asana", items, total: items.length };
+    return { tracker: "asana", items: items.map(sanitizeUnknown), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -246,7 +270,7 @@ class MockTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const items = this.sandbox.list(input.tracker ?? "task");
-    return { tracker: input.tracker ?? "mock", items: items.map((r) => r.data), total: items.length };
+    return { tracker: input.tracker ?? "mock", items: items.map((r) => sanitizeUnknown(r.data)), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard = { dryRun: true }): Promise<MutatingResult<TrackerSyncResult>> {
