@@ -20,6 +20,8 @@ services:
     container_name: cadenceos
     ports:
       - "3000:3000"
+    env_file:
+      - ../.env
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -42,9 +44,10 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     container_name: cadenceos-postgres
+    env_file:
+      - ../.env
     environment:
       - POSTGRES_USER=cadenceos
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=cadenceos
     ports:
       - "5432:5432"
