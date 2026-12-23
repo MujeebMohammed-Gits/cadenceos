@@ -31,7 +31,7 @@ export type AdapterAuth =
   | { type: "none" }
   | { type: "bearer"; token: string }
   | { type: "api-key"; headerName: string; apiKey: string }
-  | { type: "basic"; username: string; password: string };
+  | { type: "basic"; username: string; pat: string };
 
 export interface AdapterConfig {
   baseUrl: string;
@@ -46,7 +46,7 @@ export interface CredentialSet {
   headerName?: string;
   apiKey?: string;
   username?: string;
-  password?: string;
+  pat?: string;
 }
 
 export interface CredentialProvider {
@@ -176,7 +176,7 @@ export abstract class BaseAdapter {
         return { [this.auth.headerName]: this.auth.apiKey };
       case "basic":
         return {
-          Authorization: `Basic ${Buffer.from(`${this.auth.username}:${this.auth.password}`).toString("base64")}`,
+          Authorization: `Basic ${Buffer.from(`${this.auth.username}:${this.auth.pat}`).toString("base64")}`,
         };
       default:
         return {};

@@ -24,7 +24,7 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - TRANSPORT=streamable-http
-      - DATABASE_URL=postgres://cadenceos:cadenceos@postgres:5432/cadenceos
+      - DATABASE_URL=postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/cadenceos
       - REDIS_URL=redis://redis:6379
     depends_on:
       postgres:
@@ -44,7 +44,7 @@ services:
     container_name: cadenceos-postgres
     environment:
       - POSTGRES_USER=cadenceos
-      - POSTGRES_PASSWORD=cadenceos
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=cadenceos
     ports:
       - "5432:5432"

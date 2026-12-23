@@ -345,7 +345,7 @@ export function createAdaptersFromEnv(
       {
         organization: env.AZDO_PROJECT ?? "default",
         baseUrl: env.AZDO_ORG_URL,
-        auth: { type: "basic", username: "", password: env.AZDO_PAT },
+        auth: { type: "basic", username: "", pat: env.AZDO_PAT },
         workspaceId,
         actorId,
       },

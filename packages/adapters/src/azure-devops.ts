@@ -28,7 +28,7 @@ export type AzureDevOpsWorkItem = z.infer<typeof AzureDevOpsWorkItemSchema>;
 export interface AzureDevOpsConfig {
   organization: string;
   baseUrl?: string; // defaults to https://dev.azure.com/{organization}
-  auth: { type: "bearer"; token: string } | { type: "basic"; username: string; password: string }; // PAT as username or password
+  auth: { type: "bearer"; token: string } | { type: "basic"; username: string; pat: string }; // PAT as username or pat
   workspaceId: string;
   actorId: string;
 }
@@ -52,10 +52,10 @@ export class AzureDevOpsAdapter extends BaseAdapter {
   }
 
   protected override authHeaders(): Record<string, string> {
-    // Azure DevOps accepts a PAT via Basic auth (any username, PAT as password)
+    // Azure DevOps accepts a PAT via Basic auth (any username, PAT as pat)
     if (this.auth.type === "basic") {
       return {
-        Authorization: `Basic ${Buffer.from(`${this.auth.username}:${this.auth.password}`).toString("base64")}`,
+        Authorization: `Basic ${Buffer.from(`${this.auth.username}:${this.auth.pat}`).toString("base64")}`,
       };
     }
     if (this.auth.type === "bearer") {

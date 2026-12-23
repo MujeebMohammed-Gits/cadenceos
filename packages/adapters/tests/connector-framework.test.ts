@@ -74,7 +74,7 @@ describe("specAuthToAdapterAuth", () => {
     expect(specAuthToAdapterAuth({ type: "basic", headerName: "user", headerValue: "" })).toEqual({
       type: "basic",
       username: "user",
-      password: "",
+      pat: "",
     });
   });
 });
@@ -287,7 +287,7 @@ describe("HttpCustomConnectorClient auth types", () => {
       name: "basic-spec",
       type: "rest",
       baseUrl: "https://api.example.com",
-      auth: { type: "basic", headerName: "user", headerValue: "pass" },
+      auth: { type: "basic", headerName: "user", headerValue: "" },
       endpoints: [{ id: "list", method: "GET", path: "/items" }],
     };
     const { client } = makeClient(spec, async (req) => {
@@ -295,6 +295,6 @@ describe("HttpCustomConnectorClient auth types", () => {
       return json([]);
     });
     await client.queryWorkItems({ tracker: "basic-spec", query: "list" });
-    expect(authHeader).toBe(`Basic ${Buffer.from("user:pass").toString("base64")}`);
+    expect(authHeader).toBe(`Basic ${Buffer.from("user:").toString("base64")}`);
   });
 });

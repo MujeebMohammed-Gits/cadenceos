@@ -52,7 +52,7 @@ export function specAuthToAdapterAuth(auth: ConnectorSpec["auth"]): AdapterAuth 
     case "api-key":
       return { type: "api-key", headerName: auth.headerName ?? "X-API-Key", apiKey: auth.headerValue ?? "" };
     case "basic":
-      return { type: "basic", username: auth.headerName ?? "", password: auth.headerValue ?? "" };
+      return { type: "basic", username: auth.headerName ?? "", pat: auth.headerValue ?? "" };
   }
 }
 

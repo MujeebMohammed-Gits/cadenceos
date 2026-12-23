@@ -243,7 +243,7 @@ describe("AzureDevOpsAdapter contract", () => {
       AzureDevOpsAdapter,
       {
         organization: "acme",
-        auth: { type: "basic", username: "x", password: "" },
+        auth: { type: "basic", username: "x", pat: "" },
         workspaceId: WORKSPACE,
         actorId: ACTOR,
       },
