@@ -1,4 +1,4 @@
 // @cadence-os/mcp-core — public API
 export * from "./schemas.js";
 export * from "./delivery-profile.js";
-export * from "./security/prompt-guard.js";
+export { sanitizeUntrusted, type SanitizeResult } from "./security/prompt-guard.js";
