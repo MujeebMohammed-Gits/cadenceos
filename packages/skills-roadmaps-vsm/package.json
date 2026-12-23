@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-skills-roadmaps-vsm",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "CadenceOS roadmap and value-stream mapping skills",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -17,8 +17,18 @@
   "bugs": {
     "url": "https://github.com"
   },
-  "keywords": ["mcp", "model-context-protocol", "cadenceos", "skills-roadmaps-vsm"],
-  "files": ["dist", "src", "SKILL.md", "README.md"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cadenceos",
+    "skills-roadmaps-vsm"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "SKILL.md",
+    "README.md"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -32,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.3",
+    "@cadence-os/mcp-core": "0.2.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {},

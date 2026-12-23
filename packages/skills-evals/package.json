@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-skills-evals",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "CadenceOS Module 16 agent evaluation, guardrails, and self-audit skills",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -17,10 +17,19 @@
   "bugs": {
     "url": "https://github.com"
   },
-  "keywords": ["mcp", "model-context-protocol", "cadenceos", "skills-evals"],
-  "files": ["dist", "src", "SKILL.md", "README.md"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cadenceos",
+    "skills-evals"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "SKILL.md",
+    "README.md"
+  ],
   "type": "module",
-  "description": "CadenceOS Module 16 agent evaluation, guardrails, and self-audit skills",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -34,7 +43,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.3",
+    "@cadence-os/mcp-core": "0.2.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {},

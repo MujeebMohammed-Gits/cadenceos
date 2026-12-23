@@ -5,12 +5,12 @@
                        "url":  "https://github.com/MujeebMohammed-Gits/cadenceos",
                        "source":  "github"
                    },
-    "version":  "0.2.3",
+    "version":  "0.2.4",
     "packages":  [
                      {
                          "registryType":  "npm",
                          "identifier":  "@cadence-os/mcp",
-                         "version":  "0.2.3",
+                         "version":  "0.2.4",
                          "transport":  {
                                            "type":  "stdio"
                                        }
@@ -18,7 +18,7 @@
                      {
                          "registryType":  "npm",
                          "identifier":  "@cadence-os/mcp",
-                         "version":  "0.2.3",
+                         "version":  "0.2.4",
                          "transport":  {
                                            "type":  "streamable-http",
                                            "url":  "http://localhost:3000/mcp"

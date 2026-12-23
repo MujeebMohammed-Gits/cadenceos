@@ -71,10 +71,10 @@ describe("specAuthToAdapterAuth", () => {
     });
   });
   it("converts basic auth", () => {
-    expect(specAuthToAdapterAuth({ type: "basic", headerName: "user", headerValue: "pass" })).toEqual({
+    expect(specAuthToAdapterAuth({ type: "basic", headerName: "user", headerValue: "" })).toEqual({
       type: "basic",
       username: "user",
-      password: "pass",
+      password: "",
     });
   });
 });
