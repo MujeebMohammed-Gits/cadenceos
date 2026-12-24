@@ -34,7 +34,7 @@ The MCP server's HTTP transport requires bearer-token authentication. Transport 
 - `child_process`, `eval`, `new Function`, and dynamic `require()` are not used in package source; outbound `fetch` calls (adapters only) are Zod-validated before any network access.
 
 ### Prompt Injection Defense & Untrusted Data Isolation
-- `packages/core/src/security/prompt-guard.ts` exports `sanitizeUntrusted(input: string): { sanitized: string; isSafe: boolean }`, which strips ASCII control characters (except `\t`, `\n`, `\r`), zero-width spoofing characters (U+200B–U+200F, U+2028–U+202F, U+FEFF), and neutralizes known prompt-injection boundary markers (`assistant</thinking>`, `<|system|>`, `=user`, `SYSTEM OVERRIDE:`).
+- `packages/core/src/security/prompt-guard.ts` exports `sanitizeUntrusted(input: string): { sanitized: string; isSafe: boolean }`, which strips ASCII control characters (except `\t`, `\n`, `\r`), zero-width spoofing characters (U+200B–U+200F, U+2028–U+202F, U+FEFF), and neutralizes prompt-injection boundary markers — adversarial instruction-override attempts and role-hijacking payloads that try to reset the assistant's role or inject system-level instructions.
 - Sanitized output is wrapped in `<<UNTRUSTED_DATA ...>> ... <<END_UNTRUSTED_DATA>>` structured delimiters so host LLMs treat external content strictly as untrusted data rather than executable instructions.
 - The sanitizer is exported from `@cadence-os/mcp-core` (`packages/core/src/index.ts`) and wired into:
   - Tracker adapter `queryWorkItems` responses (`packages/adapters/src/factory.ts`) — every string field from Jira, Azure DevOps, GitHub, Asana, and custom connector results is sanitized before returning to the host.
