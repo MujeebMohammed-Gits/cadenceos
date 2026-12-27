@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-adapters",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "CadenceOS connector adapters for Jira, Azure DevOps, GitHub, Asana, and Custom REST/GraphQL",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -42,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.4",
+    "@cadence-os/mcp-core": "0.2.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {},

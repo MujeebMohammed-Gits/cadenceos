@@ -1,6 +1,6 @@
 {
   "name": "@cadence-os/mcp-observability",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "CadenceOS observability metrics, tracing, and real-time scorecard reporting",
   "author": "Mujeeb Mohammed",
   "publishConfig": {
@@ -42,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cadence-os/mcp-core": "0.2.4"
+    "@cadence-os/mcp-core": "0.2.5"
   },
   "devDependencies": {},
   "type": "module",
