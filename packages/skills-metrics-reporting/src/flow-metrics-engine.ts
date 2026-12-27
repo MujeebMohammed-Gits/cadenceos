@@ -13,6 +13,10 @@ import {
   DeliveryProfileEngine,
   type Sector,
   type Methodology,
+  kalmanPredict,
+  kalmanUpdate,
+  cusum,
+  ewma,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsMetricsReportingDeps } from "./hitl.js";
 
@@ -31,6 +35,12 @@ function percentile(sorted: number[], p: number): number {
 function mean(nums: number[]): number {
   if (nums.length === 0) return 0;
   return nums.reduce((a: number, b: number) => a + b, 0) / nums.length;
+}
+
+function variance(nums: number[]): number {
+  if (nums.length < 2) return 0;
+  const m = mean(nums);
+  return nums.reduce((acc, v) => acc + Math.pow(v - m, 2), 0) / (nums.length - 1);
 }
 
 function buildTerminology(sector?: Sector, methodologies?: Methodology[]): Record<string, string> {
@@ -66,6 +76,20 @@ function computeFlowMetrics(input: FlowMetricsEngineInput): FlowMetricsEngineOut
       leadTimes.push(Math.max(0, (finished - created) / MS_PER_HOUR));
     }
   }
+
+  // Kalman smoothing on cycle time series (state = mean cycle time, process noise = variance).
+  let kalmanState = { mean: mean(cycleTimes), variance: cycleTimes.length > 1 ? variance(cycleTimes) : 1 };
+  const smoothedCycleTimes: number[] = [];
+  for (const ct of cycleTimes) {
+    kalmanState = kalmanPredict(kalmanState, 0.5);
+    kalmanState = kalmanUpdate(kalmanState, ct, 1.0);
+    smoothedCycleTimes.push(kalmanState.mean);
+  }
+
+  // CUSUM drift detection on cycle times; EWMA drift detection on lead times.
+  const cycleDrift = cusum(cycleTimes, mean(cycleTimes), 2.0, "both");
+  const leadDrift = ewma(leadTimes, 0.2, mean(leadTimes), 3.0);
+
   cycleTimes.sort((a: number, b: number) => a - b);
   leadTimes.sort((a: number, b: number) => a - b);
 

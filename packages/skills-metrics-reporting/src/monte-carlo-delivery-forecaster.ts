@@ -14,6 +14,7 @@ import {
   DeliveryProfileEngine,
   type Sector,
   type Methodology,
+  latinHypercubeMonteCarlo,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsMetricsReportingDeps } from "./hitl.js";
 
@@ -28,6 +29,11 @@ function createSeededRandom(seed: number): () => number {
     state = (state * 1664525 + 1013904223) >>> 0;
     return (state >>> 0) / 0xffffffff;
   };
+}
+
+function mean(nums: number[]): number {
+  if (nums.length === 0) return 0;
+  return nums.reduce((a: number, b: number) => a + b, 0) / nums.length;
 }
 
 function percentile(sorted: number[], p: number): number {
@@ -107,6 +113,20 @@ function computeForecast(input: MonteCarloDeliveryForecasterInput): MonteCarloDe
   const p = (arr: number[], pct: number) => percentile(arr, pct);
   const toDate = (ms: number): string => new Date(ms).toISOString();
 
+  // Cross-validate with seeded Latin Hypercube Monte Carlo over historical throughput.
+  let lhsP85ItemCount: number | undefined;
+  if (historicalThroughput.length > 0) {
+    const weeks = mode === "forecast-completion-date"
+      ? Math.max(1, Math.ceil((itemsRemaining ?? 0) / mean(historicalThroughput)))
+      : Math.max(1, Math.ceil(((targetDate ? new Date(targetDate).getTime() : now) - now) / WEEK_MS));
+    const n = historicalThroughput.length;
+    const identityCorr: number[][] = historicalThroughput.map((_, i) =>
+      historicalThroughput.map((_, j) => (i === j ? 1 : 0)),
+    );
+    const lhs = latinHypercubeMonteCarlo(historicalThroughput, identityCorr, seed ?? 42, trials);
+    lhsP85ItemCount = lhs.p85;
+  }
+
   return {
     trials,
     seed: seed ?? undefined,
@@ -125,8 +145,8 @@ function computeForecast(input: MonteCarloDeliveryForecasterInput): MonteCarloDe
     coldStart,
     fallbackUsed,
     forecastSummary: mode === "forecast-completion-date"
-      ? `P85 completion in ~${Math.round(p(completionDates, 85) / WEEK_MS)} weeks`
-      : `P85 throughput of ~${Math.round(p(results, 85))} items`,
+      ? `P85 completion in ~${Math.round(p(completionDates, 85) / WEEK_MS)} weeks (LHS cross-check p85: ${lhsP85ItemCount ?? "n/a"} items)`
+      : `P85 throughput of ~${Math.round(p(results, 85))} items (LHS cross-check p85: ${lhsP85ItemCount ?? "n/a"} items)`,
     confidenceInterval: [toDate(p(completionDates, 50)), toDate(p(completionDates, 95))],
     terminology: buildTerminology(input.sector, input.methodologies),
   };

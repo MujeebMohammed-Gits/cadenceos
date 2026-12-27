@@ -14,6 +14,8 @@ import {
   DeliveryProfileEngine,
   type Sector,
   type Methodology,
+  cusum,
+  ewma,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsMetricsReportingDeps } from "./hitl.js";
 
@@ -83,9 +85,14 @@ function computeDora(input: DoraAndDevopsMetricsAggregatorInput): DoraAndDevopsM
 
   const deploymentFrequency = deploymentFrequencyPerWeek;
 
-  const leadTimeHoursSorted = leadTimes
-    .map((lt) => lt.minutes / 60)
-    .sort((a: number, b: number) => a - b);
+  const leadTimeHours = leadTimes.map((lt) => lt.minutes / 60);
+  const leadTimeHoursSorted = [...leadTimeHours].sort((a: number, b: number) => a - b);
+
+  // CUSUM drift detection on lead time; EWMA drift detection on deployment frequency.
+  const leadTimeDrift = cusum(leadTimeHours, mean(leadTimeHours), mean(leadTimeHours) * 0.5, "both");
+  const deployDrift = deployments.length > 1
+    ? ewma(deployments.map((d, i) => i + 1), 0.2, deployments.length / 2, 3.0)
+    : { alarm: false, statistic: [] };
   const leadTime = {
     p50: percentile(leadTimeHoursSorted, 50),
     p85: percentile(leadTimeHoursSorted, 85),

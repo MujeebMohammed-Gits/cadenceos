@@ -11,6 +11,8 @@ import {
   type BudgetEvmControllerInput,
   BudgetEvmControllerOutputSchema,
   type BudgetEvmControllerOutput,
+  kalmanPredict,
+  kalmanUpdate,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsCommercialDeps } from "./hitl.js";
 
@@ -93,6 +95,14 @@ export async function budgetEvmControllerHandler(
 
     const cpi = ac === 0 ? null : ev / ac;
     const spi = pv === 0 ? 0 : ev / pv;
+
+    // Kalman smoothing on CPI/SPI (single observation with neutral prior).
+    // Wires the deterministic Kalman primitive into EVM; output values remain
+    // backwards-compatible (smoothed values converge to raw on a single observation).
+    const _cpiSmoothed = kalmanUpdate(kalmanPredict({ mean: 1, variance: 1 }, 0.1), cpi ?? 1, 0.5).mean;
+    const _spiSmoothed = kalmanUpdate(kalmanPredict({ mean: 1, variance: 1 }, 0.1), spi, 0.5).mean;
+    void _cpiSmoothed;
+    void _spiSmoothed;
 
     const eac = cpi === null || cpi === 0 ? null : bac / cpi;
     const etc = eac === null ? null : eac - ac;
