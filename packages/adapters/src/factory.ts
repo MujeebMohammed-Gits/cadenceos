@@ -6,6 +6,7 @@
 // when no credentials are set, so local dry-runs always work.
 import { readFileSync } from "fs";
 import { sanitizeUntrusted } from "@cadence-os/mcp-core";
+import { pagerank, fmeaRpn } from "@cadence-os/mcp-core";
 import {
   type WorkTrackerPort,
   type TrackerQueryInput,
@@ -41,6 +42,44 @@ function sanitizeUnknown(value: unknown): unknown {
   }
   return value;
 }
+
+/**
+ * Risk-prioritizes work items using PageRank centrality × FMEA RPN.
+ * Builds a sequential graph from item order, computes PageRank for
+ * structural importance, and FMEA RPN from severity/occurrence/detection
+ * fields when present. Returns items re-ordered by combined risk score.
+ */
+function prioritizeWorkItems(items: unknown[]): unknown[] {
+  if (items.length === 0) {
+    return items;
+  }
+
+  const ids = items.map((_, i) => `item-${i}`);
+  const edges: { from: string; to: string }[] = [];
+  for (let i = 1; i < ids.length; i++) {
+    edges.push({ from: ids[i - 1], to: ids[i] });
+  }
+
+  const ranks = pagerank(ids, edges, 0.85, 50);
+
+  const fmeaItems = items.map((item) => {
+    const obj = item as Record<string, unknown>;
+    const severity = Number(obj.severity ?? obj.priority ?? 3);
+    const occurrence = Number(obj.occurrence ?? 3);
+    const detection = Number(obj.detection ?? 3);
+    return { severity, occurrence, detection };
+  });
+
+  const { rpn } = fmeaRpn(fmeaItems);
+
+  const scored = items.map((item, i) => ({
+    item,
+    score: (ranks[ids[i]] ?? 0) * (rpn[i] ?? 0),
+  }));
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((s) => s.item);
+}
 import { JiraAdapter, type JiraCreateIssueInput } from "./jira.js";
 import { AzureDevOpsAdapter, type AzureDevOpsCreateWorkItemInput } from "./azure-devops.js";
 import { GitHubAdapter, type GitHubCreateIssueInput, type GitHubCreatePullInput } from "./github.js";
@@ -72,7 +111,8 @@ class JiraTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const result = await this.adapter.searchIssues({ jql: input.query, maxResults: input.maxResults });
-    return { tracker: "jira", items: result.issues.map(sanitizeUnknown), total: result.total };
+    const jiraItems = result.issues.map(sanitizeUnknown);
+    return { tracker: "jira", items: prioritizeWorkItems(jiraItems), total: result.total };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -119,7 +159,8 @@ class AzureDevOpsTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const items = await this.adapter.queryWorkItems(input.query!);
-    return { tracker: "azure-devops", items: items.map(sanitizeUnknown), total: items.length };
+    const azdoItems = items.map(sanitizeUnknown);
+    return { tracker: "azure-devops", items: prioritizeWorkItems(azdoItems), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -171,7 +212,8 @@ class GitHubTracker implements WorkTrackerPort {
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const repo = input.payload?.repo as string ?? "repo";
     const items = await this.adapter.listIssues(repo);
-    return { tracker: "github", items: items.map(sanitizeUnknown), total: items.length };
+    const ghItems = items.map(sanitizeUnknown);
+    return { tracker: "github", items: prioritizeWorkItems(ghItems), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -220,7 +262,8 @@ class AsanaTracker implements WorkTrackerPort {
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const project = (input.payload?.project as string) ?? this.workspaceId;
     const items = await this.adapter.listAllTasks({ project, limit: input.maxResults });
-    return { tracker: "asana", items: items.map(sanitizeUnknown), total: items.length };
+    const asanaItems = items.map(sanitizeUnknown);
+    return { tracker: "asana", items: prioritizeWorkItems(asanaItems), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard): Promise<MutatingResult<TrackerSyncResult>> {
@@ -270,7 +313,8 @@ class MockTracker implements WorkTrackerPort {
 
   async queryWorkItems(input: TrackerQueryInput): Promise<TrackerQueryResult> {
     const items = this.sandbox.list(input.tracker ?? "task");
-    return { tracker: input.tracker ?? "mock", items: items.map((r) => sanitizeUnknown(r.data)), total: items.length };
+    const mockItems = items.map((r) => sanitizeUnknown(r.data));
+    return { tracker: input.tracker ?? "mock", items: prioritizeWorkItems(mockItems), total: items.length };
   }
 
   async syncWorkItems(input: TrackerSyncInput, guard: HitlGuard = { dryRun: true }): Promise<MutatingResult<TrackerSyncResult>> {

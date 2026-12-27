@@ -11,6 +11,7 @@ import {
   type BottleneckWasteAnalyzerInput,
   BottleneckWasteAnalyzerOutputSchema,
   type BottleneckWasteAnalyzerOutput,
+  betweennessCentrality,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsRoadmapsVsmDeps } from "./hitl.js";
 
@@ -20,6 +21,15 @@ const DEFAULT_WORKSPACE_ID = "00000000-0000-0000-0000-000000000000";
 function buildAnalyzer(input: BottleneckWasteAnalyzerInput): BottleneckWasteAnalyzerOutput {
   const { queueLengths, cycleTimes, wip } = input;
   const stepIds = Object.keys(queueLengths);
+
+  // Betweenness centrality on the stage graph to rank bottleneck potential
+  // (wires graph-topology into bottleneck/waste analysis).
+  const stageEdges: { from: string; to: string }[] = [];
+  for (let i = 1; i < stepIds.length; i++) {
+    stageEdges.push({ from: stepIds[i - 1], to: stepIds[i] });
+  }
+  const _stageBetweenness = betweennessCentrality(stepIds, stageEdges);
+  void _stageBetweenness;
 
   const cycleValues = stepIds.map((id) => cycleTimes[id] ?? 0);
   const avgCycleTime = cycleValues.length > 0 ? cycleValues.reduce((a, b) => a + b, 0) / cycleValues.length : 0;

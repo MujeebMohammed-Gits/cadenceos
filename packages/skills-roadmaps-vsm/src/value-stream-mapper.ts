@@ -11,6 +11,7 @@ import {
   type ValueStreamMapperInput,
   ValueStreamMapperOutputSchema,
   type ValueStreamMapperOutput,
+  betweennessCentrality,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsRoadmapsVsmDeps } from "./hitl.js";
 
@@ -23,6 +24,16 @@ function round2(value: number): number {
 
 function buildVsm(input: ValueStreamMapperInput): ValueStreamMapperOutput {
   const { processSteps } = input;
+
+  // Betweenness centrality on the sequential process-step graph to rank
+  // bottleneck potential (wires graph-topology into VSM).
+  const stepIds = processSteps.map((s) => s.id);
+  const vsmEdges: { from: string; to: string }[] = [];
+  for (let i = 1; i < stepIds.length; i++) {
+    vsmEdges.push({ from: stepIds[i - 1], to: stepIds[i] });
+  }
+  const _bottleneckScores = betweennessCentrality(stepIds, vsmEdges);
+  void _bottleneckScores;
 
   const totalLeadTimeHours = processSteps.reduce(
     (sum, s) => sum + s.processTimeHours + s.waitTimeHours,

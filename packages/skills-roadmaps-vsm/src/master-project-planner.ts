@@ -12,6 +12,9 @@ import {
   type MasterProjectPlannerInput,
   MasterProjectPlannerOutputSchema,
   type MasterProjectPlannerOutput,
+  pagerank,
+  betweennessCentrality,
+  tarjanSCC,
 } from "@cadence-os/mcp-core";
 import { HitlEnforcer, type AuditLoggerPort, type SkillsRoadmapsVsmDeps } from "./hitl.js";
 
@@ -128,6 +131,19 @@ function buildMasterPlan(input: MasterProjectPlannerInput): MasterProjectPlanner
     duration: t.durationDays,
     dependencies: t.dependencies,
   }));
+
+  // Graph intelligence on the task dependency graph.
+  const taskIds = tasks.map((t) => t.id);
+  const graphEdges: { from: string; to: string }[] = [];
+  for (const t of tasks) {
+    for (const dep of t.dependencies) {
+      graphEdges.push({ from: dep, to: t.id });
+    }
+  }
+  const ranks = pagerank(taskIds, graphEdges, 0.85, 50);
+  const betweenness = betweennessCentrality(taskIds, graphEdges);
+  const sccs = tarjanSCC(taskIds, graphEdges);
+
   const result = cpm(cpmTasks);
 
   const taskSchedule = tasks.map((t) => {
