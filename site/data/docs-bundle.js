@@ -1,5 +1,5 @@
 window.__docsBundle = {
-  "generatedAt": "2026-12-27T16:17:19.300Z",
+  "generatedAt": "2026-12-27T17:41:17.222Z",
   "docs": [
     {
       "id": "readme",
@@ -158,7 +158,7 @@ window.__docsBundle = {
           "id": "heading-30"
         }
       ],
-      "lastUpdated": "2026-12-27T16:17:19.294Z"
+      "lastUpdated": "2026-12-27T17:41:17.216Z"
     },
     {
       "id": "architecture",
@@ -237,7 +237,7 @@ window.__docsBundle = {
           "id": "heading-14"
         }
       ],
-      "lastUpdated": "2026-12-27T16:17:19.296Z"
+      "lastUpdated": "2026-12-27T17:41:17.218Z"
     },
     {
       "id": "connectors",
@@ -301,7 +301,7 @@ window.__docsBundle = {
           "id": "heading-11"
         }
       ],
-      "lastUpdated": "2026-12-27T16:17:19.296Z"
+      "lastUpdated": "2026-12-27T17:41:17.219Z"
     },
     {
       "id": "capability-matrix",
@@ -755,7 +755,7 @@ window.__docsBundle = {
           "id": "heading-89"
         }
       ],
-      "lastUpdated": "2026-12-27T16:17:19.299Z"
+      "lastUpdated": "2026-12-27T17:41:17.221Z"
     },
     {
       "id": "end-to-end-workflows",
@@ -919,7 +919,7 @@ window.__docsBundle = {
           "id": "heading-31"
         }
       ],
-      "lastUpdated": "2026-12-27T16:17:19.300Z"
+      "lastUpdated": "2026-12-27T17:41:17.222Z"
     }
   ]
 };
