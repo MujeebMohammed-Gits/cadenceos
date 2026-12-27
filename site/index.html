@@ -121,12 +121,12 @@
         <h2>What is CadenceOS MCP?</h2>
         <p>
           CadenceOS is the <strong>open, agent-native Delivery Operating System</strong> for the Model Context
-          Protocol. It exposes <strong>54 deterministic tools across 16 delivery modules</strong> &mdash; from commercial
-          bidding and governance to financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI
-          planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive
-          steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/
-          guardrails &mdash; plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom
-          REST/GraphQL connectors.
+          Protocol. It exposes deterministic tools across delivery modules &mdash; from commercial bidding and
+          governance to financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile
+          execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR,
+          retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails &mdash;
+          plus live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors.
+          Counts are derived dynamically from the live registry (<code>scripts/build-docs-data.js</code>).
         </p>
         <p>
           Every tool shares a single contract: <strong>HITL by default</strong> (dry-run preview +
@@ -138,19 +138,19 @@
 
       <div class="intro-stats">
         <div class="stat-card">
-          <div class="stat-number">54</div>
+          <div class="stat-number" id="stat-tools">54</div>
           <div class="stat-label">Deterministic tools</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">16</div>
+          <div class="stat-number" id="stat-modules">16</div>
           <div class="stat-label">Delivery modules</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">6</div>
+          <div class="stat-number" id="stat-workflows">6</div>
           <div class="stat-label">End-to-end workflows</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">4</div>
+          <div class="stat-number" id="stat-bridges">4</div>
           <div class="stat-label">Tracker bridges</div>
         </div>
       </div>

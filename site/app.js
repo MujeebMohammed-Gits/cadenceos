@@ -236,6 +236,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     const res = await fetch(DATA_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     capabilities = await res.json();
+    // Populate stat cards from the live registry (dynamic counts, never hardcoded).
+    try {
+      const reg = capabilities.registry || {};
+      const deliveryTools = reg.deliveryTools ?? capabilities.modules?.reduce((s, m) => s + (m.tools?.length || 0), 0) ?? 0;
+      const elTools = document.getElementById('stat-tools');
+      const elModules = document.getElementById('stat-modules');
+      const elWorkflows = document.getElementById('stat-workflows');
+      const elBridges = document.getElementById('stat-bridges');
+      if (elTools) elTools.textContent = reg.totalTools ?? (1 + deliveryTools + (reg.trackerBridgeTools ?? 4));
+      if (elModules) elModules.textContent = reg.modules ?? capabilities.modules?.length ?? 0;
+      if (elWorkflows) elWorkflows.textContent = capabilities.workflows?.length ?? 0;
+      if (elBridges) elBridges.textContent = reg.trackerBridgeTools ?? 4;
+    } catch (_) { /* best-effort stat population */ }
   } catch (err) {
     console.error('Failed to load capabilities.json, using fallback', err);
     capabilities = window.__capabilitiesBundle || {
@@ -523,7 +536,7 @@ function renderModuleDropdown() {
   const select = document.getElementById('module-filter');
   if (!select) return;
   const options = [
-    { value: 'all', label: 'All Modules (16)' },
+    { value: 'all', label: `All Modules (${capabilities.modules.length})` },
     ...capabilities.modules.map((m) => ({ value: String(m.number), label: m.name })),
     { value: 'core', label: 'Core Diagnostic' },
     { value: 'bridges', label: 'Tracker Bridges' },

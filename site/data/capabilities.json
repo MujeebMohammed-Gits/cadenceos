@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T19:33:26.743Z",
+  "generatedAt": "2026-12-27T16:17:19.285Z",
   "source": {
     "readme": "C:\\AI Projects\\cadenceos/README.md",
     "capabilityMatrix": "C:\\AI Projects\\cadenceos/docs/COMPLETE_CAPABILITY_MATRIX.md",
@@ -3754,7 +3754,12 @@
         "raid_and_decision_log_manager returns raidLog, openRisks[] with score, decisions[]",
         "artifact_quality_and_compliance_evaluator returns overallScore 0-100, grade, complianceResults[] per framework",
         "document_exporter confirmed run returns filePath, size, format: \"docx\"",
-        "AuditLogger.verifyChain() returns true after all mutating calls (change assessment, RAID, export)"
+        "AuditLogger.verifyChain() returns true after all mutating calls (change assessment, RAID, export)",
+        "All tool responses include intelligence.modelsApplied (non-empty array)",
+        "intelligence.confidenceScore is within [0, 1]",
+        "Monte Carlo output is deterministic: same seed ⇒ same P50/P85/P95",
+        "CUSUM/EWMA drift detectors do not alarm on stable series",
+        "No hardcoded tool/module counts — regenerate via"
       ]
     }
   ]

@@ -248,3 +248,38 @@ Pass sector ("public_gds"|"private_enterprise"|"global_consulting"|"custom")
 and methodologies (["scrum"]|["safe"]|["prince2"]|...) in tool input
 → Output includes terminology map: { timebox, planning, review, retrospective, daily, artifact, cadence }
 ```
+---
+
+## 7. ML-Enhanced Delivery Forecasting Workflow
+
+This workflow chains quantitative ML primitives across multiple tools to
+produce a board-ready delivery forecast with audit-grade explainability.
+
+Tools: `monte_carlo_delivery_forecaster` → `flow_metrics_engine` →
+`dora_and_devops_metrics_aggregator` → `executive_steering_report_generator`
+
+> "Run a seeded Monte Carlo delivery forecast with `monte_carlo_delivery_forecaster`
+> for our current backlog, compute flow metrics with `flow_metrics_engine`,
+> assess DORA drift with `dora_and_devops_metrics_aggregator`, and compile a
+> board-ready steering report with `executive_steering_report_generator` — each
+> response carrying an `intelligence` explainability envelope."
+
+Flow:
+1. **Monte Carlo forecast** — seeded Cholesky-correlated Latin Hypercube
+   simulation over historical throughput; returns P50/P70/P85/P95 completion
+   dates with `intelligence.confidenceScore` and `intelligence.confidenceInterval`.
+2. **Flow metrics** — Kalman-smoothed cycle time percentiles with CUSUM/EWMA
+   drift detection; flags anomalies via `intelligence.anomalyAlerts`.
+3. **DORA aggregation** — CUSUM/EWMA drift on deployment frequency and lead
+   time; classifies DORA tier with `intelligence.mentalModels` (Cynefin domain).
+4. **Executive steering report** — RAG status, milestone burnup, EVM health,
+   top RAIDs; every tool response in the chain carries the `intelligence`
+   envelope for end-to-end auditability.
+
+Verification checklist:
+- [ ] All tool responses include `intelligence.modelsApplied` (non-empty array)
+- [ ] `intelligence.confidenceScore` is within [0, 1]
+- [ ] Monte Carlo output is deterministic: same seed ⇒ same P50/P85/P95
+- [ ] CUSUM/EWMA drift detectors do not alarm on stable series
+- [ ] No hardcoded tool/module counts — regenerate via
+  `node scripts/build-docs-data.js`

@@ -121,6 +121,56 @@ through a centralized sanitizer in `@cadence-os/mcp-core`:
   behavior and unit tests are unchanged.
 - Unit tests: `packages/core/tests/prompt-guard.test.ts`.
 
+## Intelligence Layer — Quantitative ML & Mental Models
+
+CadenceOS layers a zero-dependency, deterministic, seeded-PRNG Quantitative ML &
+Decision-Theoretic Mental Models engine over every tool response. It has two layers:
+
+### Layer 1 — Core primitives (`@cadence-os/mcp-core`)
+
+Six pure modules under `packages/core/src/intelligence/`, exported from the core
+barrel:
+
+- **`bayesian-kalman.ts`** — Bayesian Normal-Normal conjugate updater, 1D Kalman
+  Filter (predict/update) for smoothing CPI/SPI/velocity/throughput, and a seeded
+  Latin Hypercube Monte Carlo engine with Cholesky-correlated task durations.
+- **`graph-topology.ts`** — PageRank/eigenvector centrality for blast-radius
+  scoring, Tarjan's SCC for circular-dependency detection, Betweenness Centrality
+  for bottleneck identification, and Critical Chain buffer sizing.
+- **`anomaly-drift.ts`** — Seeded Isolation Forest + Modified MAD Z-score outlier
+  detection, plus CUSUM and EWMA drift detectors for DORA/SLA/backlog metrics.
+- **`attention-retrieval.ts`** — Scaled dot-product attention weighting, Ebbinghaus
+  temporal decay, and Maximal Marginal Relevance (MMR) diversification for RAG
+  precedents.
+- **`mental-models.ts`** — TOPSIS multi-criteria decision analysis, FMEA Risk
+  Priority Number (Severity × Occurrence × Detection), Cynefin domain classifier
+  (Clear/Complicated/Complex/Chaotic), and Second-Order Consequence scoring.
+- **`explainability.ts`** — `IntelligenceEnvelope` type and `buildIntelligenceEnvelope`
+  factory producing the backwards-compatible `intelligence` field on
+  `ToolResponse`.
+
+`ToolResponseSchema` gains an optional `intelligence` field — all existing
+responses remain 100% backwards compatible.
+
+### Layer 2 — Universal wrapper + deep wiring (`@cadence-os/mcp-server`)
+
+Every tool registered via `registerTool` (`packages/server/src/lib/register-tool.ts`)
+is wrapped so its JSON response is enriched with an `intelligence` envelope built
+from `cynefinClassifier` + `fmeaRpn` — giving 100% tool coverage with no
+per-handler boilerplate. On unparseable responses the wrapper degrades
+gracefully (returns the response unchanged).
+
+Deep ML wiring into handlers where domain math already lives:
+- `monte_carlo_delivery_forecaster` — Cholesky-correlated Latin Hypercube Monte Carlo
+- `flow_metrics_engine` — Kalman smoothing + CUSUM/EWMA drift
+- `dora_and_devops_metrics_aggregator` — CUSUM/EWMA drift
+- `budget_and_evm_controller` — Kalman smoothing on CPI/SPI
+- `wbs_and_effort_estimator` — Monte Carlo cross-check on PERT intervals
+- `master_project_planner` — PageRank/betweenness + Tarjan SCC cycle detection
+- `value_stream_mapper` / `bottleneck_and_waste_analyzer` — betweenness centrality
+- `precedent_and_clause_retriever` — attention + MMR + Ebbinghaus decay
+- adapter `queryWorkItems` — PageRank × FMEA risk prioritization
+
 See `SECURITY.md` for the full prompt-injection defense policy and the SBOM /
 lockfile integrity supply-chain policy.
 

@@ -21,7 +21,7 @@
 
 ## 📖 Documentation Portal
 
-**[CadenceOS MCP Documentation Portal](https://mujeebmohammed-gits.github.io/cadenceos/)** — Interactive reference for all 16 modules, 54 deterministic tools, 6 end-to-end workflows, tracker & exporter setup, and enterprise guardrails (HITL, DeliveryProfile, SHA-256 AuditLogger). Built from the live tool registry and Zod schemas.
+**[CadenceOS MCP Documentation Portal](https://mujeebmohammed-gits.github.io/cadenceos/)** — Interactive reference for all modules, deterministic tools, end-to-end workflows, tracker & exporter setup, and enterprise guardrails (HITL, DeliveryProfile, SHA-256 AuditLogger, Quantitative ML & Mental Models intelligence layer). Built from the live tool registry and Zod schemas. Tool/module counts are derived dynamically from the live `stdio.ts`/`register-*.ts` registry via `scripts/build-docs-data.js`.
 
 ---
 
@@ -37,13 +37,14 @@ CadenceOS is distributed across the world's major MCP and AI agent directories. 
 | **Glama Directory** | `cadenceos` | [glama.ai](https://glama.ai) |
 | **GitHub Releases (`v1.0.0`)** | `cadenceos` | [releases/tag/v1.0.0](https://github.com/MujeebMohammed-Gits/cadenceos/releases/tag/v1.0.0) |
 
-CadenceOS is a Model Context Protocol (MCP) server that exposes **54 deterministic tools across 16 delivery modules** — commercial/bidding, governance/compliance, financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails — plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors.
+CadenceOS is a Model Context Protocol (MCP) server that exposes deterministic tools across delivery modules — commercial/bidding, governance/compliance, financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails — plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. Counts are derived dynamically from the live registry (`scripts/build-docs-data.js`).
 
 Every tool shares a single contract:
 
 - **HITL by default** — call with `dryRun: true` to get a single-use `confirmationToken` + `idempotencyKey` and a preview; confirm with `dryRun: false` plus both values. Replaying a consumed token/key throws.
 - **AuditLogger** on every mutating call — append-only, sha256 hash chain, `verifyChain()` to prove integrity.
 - **DeliveryProfile adaptation** — output terminology (timebox, planning, review, retrospective, daily, artifact, cadence) resolves to the active sector (`public_gds`, `private_enterprise`, `global_consulting`, `custom`) and methodology (`scrum`, `kanban`, `xp`, `crystal`, `safe`, `less`, `prince2`, `msp`, `agilepm`, `itil4`).
+- **Quantitative ML & Mental Models intelligence layer** — every tool response carries an optional, backwards-compatible `intelligence` explainability envelope (`modelsApplied`, `mentalModels`, `confidenceScore`, `featureAttributions`, `anomalyAlerts`, `calibratedRecommendation`) built from zero-dependency, deterministic, seeded-PRNG primitives in `@cadence-os/mcp-core`: Bayesian/Kalman forecasting, graph topology (PageRank, Tarjan SCC, betweenness), anomaly drift (Isolation Forest, CUSUM, EWMA), attention-weighted retrieval (MMR + Ebbinghaus decay), and mental models (TOPSIS, FMEA RPN, Cynefin, Second-Order). See `docs/ARCHITECTURE.md` for details.
 
 ---
 

@@ -1603,3 +1603,34 @@ Compliance rule packs built-in: `gds_14_point` (14 rules), `iso_27001` (6), `iso
 | Compliance frameworks | 5 (gds_14_point, iso_27001, iso_9001, soc2_type_ii, wcag_2_2_aa) |
 | Sectors | 4 (public_gds, private_enterprise, global_consulting, custom) |
 | Methodologies | 10 (scrum, kanban, xp, crystal, safe, less, prince2, msp, agilepm, itil4) |
+---
+
+## 8. Quantitative ML & Mental Models Intelligence Layer
+
+Every tool response carries an optional, backwards-compatible `intelligence`
+explainability envelope built from zero-dependency, deterministic,
+seeded-PRNG primitives in `@cadence-os/mcp-core`:
+
+| Primitive | Capabilities |
+|---|---|
+| `bayesian-kalman.ts` | Bayesian Normal-Normal conjugate update, 1D Kalman Filter, seeded Cholesky-correlated Latin Hypercube Monte Carlo |
+| `graph-topology.ts` | PageRank/eigenvector centrality, Tarjan SCC cycle detection, Betweenness Centrality, Critical Chain buffer sizing |
+| `anomaly-drift.ts` | Seeded Isolation Forest, Modified MAD Z-score, CUSUM drift, EWMA drift |
+| `attention-retrieval.ts` | Scaled dot-product attention, Ebbinghaus temporal decay, Maximal Marginal Relevance (MMR) |
+| `mental-models.ts` | TOPSIS MCDA, FMEA RPN (S×O×D), Cynefin domain classifier, Second-Order Consequence scoring |
+| `explainability.ts` | `IntelligenceEnvelope` type + `buildIntelligenceEnvelope` factory |
+
+The `ToolResponseSchema` gains an optional `intelligence` field
+(`modelsApplied`, `mentalModels`, `confidenceScore`, `confidenceInterval`,
+`featureAttributions`, `anomalyAlerts`, `calibratedRecommendation`) — all
+existing responses remain 100% backwards compatible.
+
+A Universal Intelligence Wrapper in `packages/server/src/lib/register-tool.ts`
+enriches every registered tool response (100% coverage). Deep ML wiring into
+quantitative/flow/RAG/adapter handlers: Monte Carlo, Flow Metrics, DORA, EVM,
+WBS, Master Project Planner, VSM, Bottleneck, RAG retriever, and tracker
+`queryWorkItems` (PageRank × FMEA risk prioritization).
+
+Counts (tools, modules, capabilities) are derived dynamically from the live
+`stdio.ts`/`register-*.ts` registry via `scripts/build-docs-data.js` — never
+hardcoded.
