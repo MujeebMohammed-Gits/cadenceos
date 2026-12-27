@@ -24,6 +24,33 @@ export const TraceMetaSchema = z.object({
 
 export type TraceMeta = z.infer<typeof TraceMetaSchema>;
 
+export const IntelligenceEnvelopeSchema = z.object({
+  modelsApplied: z.array(z.string()).default([]),
+  mentalModels: z.array(z.string()).default([]),
+  confidenceScore: z.number().min(0).max(1).default(0),
+  confidenceInterval: z
+    .object({
+      p10: z.number(),
+      p50: z.number(),
+      p85: z.number(),
+      p95: z.number(),
+    })
+    .optional(),
+  featureAttributions: z
+    .array(
+      z.object({
+        factor: z.string(),
+        weight: z.number(),
+        impact: z.string(),
+      })
+    )
+    .default([]),
+  anomalyAlerts: z.array(z.string()).default([]),
+  calibratedRecommendation: z.string().default(""),
+});
+
+export type IntelligenceEnvelope = z.infer<typeof IntelligenceEnvelopeSchema>;
+
 export const ToolResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
   z.object({
     ok: z.boolean(),
@@ -35,6 +62,7 @@ export const ToolResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
       })
       .optional(),
     meta: TraceMetaSchema,
+    intelligence: IntelligenceEnvelopeSchema.optional(),
   });
 
 export type ToolResponse<T> = z.infer<ReturnType<typeof ToolResponseSchema>>;
