@@ -1,21 +1,25 @@
 
 <div align="center">
 
-<img src="./assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" width="240" />
+<img src="./site/assets/logo-transparent.png" alt="CadenceOS — Agent-Native Operating System • MCP" width="240" />
 
 # CadenceOS
 
-**The Open, Agent-Native Delivery Operating System for MCP**
+**The Open, Agent-Native Delivery Operating System for MCP** · v0.2.5
 
 [![npm version](https://img.shields.io/npm/v/@cadence-os/mcp?color=blue)](https://www.npmjs.com/package/@cadence-os/mcp)
 [![GitHub Actions CI](https://img.shields.io/github/actions/workflow/status/MujeebMohammed-Gits/cadenceos/.github/workflows/ci.yml?label=CI)](https://github.com/MujeebMohammed-Gits/cadenceos/actions)
+[![GitHub Security Audit](https://img.shields.io/github/actions/workflow/status/MujeebMohammed-Gits/cadenceos/.github/workflows/security-audit.yml?label=security)](https://github.com/MujeebMohammed-Gits/cadenceos/actions)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-green)](https://nodejs.org)
 [![MCP Protocol](https://img.shields.io/badge/MCP-1.0-blue)](https://modelcontextprotocol.io)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.MujeebMohammed--Gits%2Fcadenceos-blue)](https://modelcontextprotocol.io)
 [![CadenceOS MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/score.svg)](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos)
 [![M8ven Score](https://m8ven.ai/badge/mcp/mujeebmohammed-gits-cadenceos-4cfxnm?v=6b2ca2ed9bc39bfd36e45c6287c50b81)](https://m8ven.ai/mcp/mujeebmohammed-gits-cadenceos-4cfxnm?s=readme)
 [![Cadenceos MCP server](https://mcprush.com/badge/cadenceos-mcp/card.svg)](https://mcprush.com/to/cadenceos-mcp?ref=badge)
 [![CadenceOS MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos/badges/card.svg)](https://glama.ai/mcp/servers/MujeebMohammed-Gits/cadenceos)
+
+**🔗 [Live Interactive Portal](https://mujeebmohammed-gits.github.io/cadenceos/) · [▶️ YouTube Walkthrough](https://youtu.be/PrWnQM-cLzc)**
 
 </div>
 
@@ -35,7 +39,7 @@ CadenceOS is distributed across the world's major MCP and AI agent directories. 
 | **Official MCP Registry** | `io.github.MujeebMohammed-Gits/cadenceos` | [modelcontextprotocol.io](https://modelcontextprotocol.io) |
 | **Claude Plugin Marketplace** | `MujeebMohammed-Gits/cadenceos` | Claude → Customize → Add marketplace → paste the entry id |
 | **Glama Directory** | `cadenceos` | [glama.ai](https://glama.ai) |
-| **GitHub Releases (`v1.0.0`)** | `cadenceos` | [releases/tag/v1.0.0](https://github.com/MujeebMohammed-Gits/cadenceos/releases/tag/v1.0.0) |
+| **GitHub Releases (`v0.2.5`)** | `cadenceos` | [releases/tag/v0.2.5](https://github.com/MujeebMohammed-Gits/cadenceos/releases/tag/v0.2.5) |
 
 CadenceOS is a Model Context Protocol (MCP) server that exposes deterministic tools across delivery modules — commercial/bidding, governance/compliance, financials/EVM, roadmaps/CPM, VSM/lean flow, backlog/discovery, sprint/PI planning, agile execution, quality/release, ITIL 4/ServiceOps, metrics/DORA/Monte Carlo, executive steering/QBR, retrospectives, document exporters/diagrams, knowledge base/RAG, and agent evaluation/guardrails — plus 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors. Counts are derived dynamically from the live registry (`scripts/build-docs-data.js`).
 
@@ -97,8 +101,8 @@ docker compose -f docker/docker-compose.yml up -d
 
 ```bash
 npm run build    # TypeScript build (tsc -b)
-npm test         # Vitest unit tests (266+ tests)
-npm run eval     # 4-tier evals suite (22 tests across tier1–tier4)
+npm test         # Vitest unit tests (365 tests across 83 files)
+npm run eval     # 4-tier evals suite (31 deterministic evals across 5 files)
 ```
 
 ---
@@ -237,7 +241,7 @@ The full catalog below lists every MCP tool exactly as registered in `packages/s
 <summary>Core Diagnostic — <code>cadenceos_capabilities</code> (1 tool)</summary>
 
 **`cadenceos_capabilities`** — Returns CadenceOS server capabilities, transport mode, and supported modules.
-> Example: `cadenceos_capabilities` — discover server metadata (transport: stdio, version 0.1.0) and the full list of supported modules before calling other tools.
+> Example: `cadenceos_capabilities` — discover server metadata (transport: stdio, version 0.2.5) and the full list of supported modules before calling other tools.
 
 </details>
 
@@ -468,7 +472,7 @@ The full catalog below lists every MCP tool exactly as registered in `packages/s
 
 </details>
 
-Total: **54 deterministic tools** exposed via `stdio` and `Streamable HTTP` (50 delivery tools across 16 modules + 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors).
+Total: **54 deterministic tools** exposed via `stdio` and `Streamable HTTP` (49 delivery tools across 16 modules + 1 core diagnostic + 4 live tracker bridge tools for Jira, Azure DevOps, GitHub, Asana, and custom REST/GraphQL connectors).
 
 ---
 
@@ -476,73 +480,154 @@ Total: **54 deterministic tools** exposed via `stdio` and `Streamable HTTP` (50 
 
 ```mermaid
 flowchart TD
-    subgraph Hosts["Host Agents"]
+    subgraph Tier1["Tier 1 — AI Hosts & Transports"]
         CC[Claude Code]
-        CX[OpenAI Codex]
+        CX[Claude.ai / Desktop]
+        CD[Cursor]
+        OX[OpenAI Codex]
+        VS[VS Code / Windsurf]
         AG[Antigravity]
-    end
-
-    subgraph Transports["MCP Transports"]
         STDIO[stdio]
-        HTTP[Streamable HTTP]
+        HTTP[Streamable HTTP :3000]
     end
 
-    subgraph Core["CadenceOS Core"]
-        H[Agent Harness]
-        DP[DeliveryProfile]
-        HITL[HITL dry_run guard]
-        AL[SHA-256 AuditLogger]
+    subgraph Tier2["Tier 2 — Modular MCP Server (@cadence-os/mcp-server)"]
+        RC[register-commercial.ts]
+        RG[register-governance.ts]
+        RA[register-agile.ts]
+        RM[register-metrics.ts]
+        RT[register-adapters.ts]
+        RE[register-exporters.ts]
+        CAP[cadenceos_capabilities]
     end
 
-    subgraph Skills["16 Skill Modules"]
-        M1[Commercial & Bidding]
-        M2[Governance & Compliance]
-        M3[Financials & EVM]
-        M4[Roadmaps & CPM]
-        M5[VSM & Lean Flow]
-        M6[Backlog & Discovery]
-        M7[Sprint & PI Planning]
-        M8[Agile Execution]
-        M9[Quality & Release]
-        M10[ITIL 4 & ServiceOps]
-        M11[Metrics & Monte Carlo]
-        M12[Executive Reporting]
-        M13[Retrospectives]
-        M14[Exporters & Diagrams]
-        M15[RAG & Knowledge Base]
-        M16[Evals & Guardrails]
+    subgraph Tier3["Tier 3 — Quantitative ML & Mental-Model Intelligence Layer (@cadence-os/mcp-core/intelligence)"]
+        BK[Bayesian / Kalman Forecasting]
+        GT[Graph Topology: PageRank, Tarjan SCC, Betweenness]
+        AD[Anomaly & Drift: Isolation Forest, CUSUM, EWMA]
+        AR[Attention-Weighted RAG: Scaled Dot-Product, Ebbinghaus, MMR]
+        MM[Mental Models: TOPSIS, FMEA RPN, Cynefin, Second-Order]
+        IE[Universal IntelligenceEnvelope Explainability]
     end
 
-    subgraph Integrations["Integrations"]
+    subgraph Tier4["Tier 4 — Enterprise Security & Governance Guardrails"]
+        SG[sanitizeUntrusted Prompt-Injection Defense]
+        HE[HitlEnforcer: dryRun + single-use confirmationToken + idempotencyKey]
+        AL[AuditLogger: append-only SHA-256 hash chain, verifyChain()]
+        RBAC[RBAC role gates]
+        DP[DeliveryProfile: 4 sectors × 10 methodologies]
+    end
+
+    subgraph Tier5["Tier 5 — External Bridges & Exporters"]
         JIRA[Jira]
         ADO[Azure DevOps]
         GH[GitHub]
         ASA[Asana]
-        YAML[Custom YAML]
+        CUSTOM[Custom REST/GraphQL]
+        DOCX[.docx · .xlsx · .pdf · .md · .json · .csv]
+        DIAG[Mermaid · Draw.io · Miro · Mural · Lucidchart · PlantUML]
     end
 
     CC --> STDIO
     CX --> STDIO
+    CD --> STDIO
+    OX --> STDIO
+    VS --> STDIO
     AG --> STDIO
     CC --> HTTP
     CX --> HTTP
+    CD --> HTTP
+    OX --> HTTP
+    VS --> HTTP
     AG --> HTTP
 
-    STDIO --> H
-    HTTP --> H
+    STDIO --> RC
+    STDIO --> RG
+    STDIO --> RA
+    STDIO --> RM
+    STDIO --> RT
+    STDIO --> RE
+    HTTP --> RC
+    HTTP --> RG
+    HTTP --> RA
+    HTTP --> RM
+    HTTP --> RT
+    HTTP --> RE
 
-    H --> DP
-    H --> HITL
-    H --> AL
+    RC --> BK
+    RC --> GT
+    RC --> AD
+    RC --> AR
+    RC --> MM
+    RC --> IE
 
-    DP --> Skills
-    HITL --> Skills
-    AL --> Skills
+    RG --> BK
+    RG --> GT
+    RG --> AD
+    RG --> AR
+    RG --> MM
+    RG --> IE
 
-    Skills --> Integrations
+    RA --> BK
+    RA --> GT
+    RA --> AD
+    RA --> AR
+    RA --> MM
+    RA --> IE
+
+    RM --> BK
+    RM --> GT
+    RM --> AD
+    RM --> AR
+    RM --> MM
+    RM --> IE
+
+    RT --> BK
+    RT --> GT
+    RT --> AD
+    RT --> AR
+    RT --> MM
+    RT --> IE
+
+    RE --> BK
+    RE --> GT
+    RE --> AD
+    RE --> AR
+    RE --> MM
+    RE --> IE
+
+    HE --> SG
+    HE --> AL
+    HE --> RBAC
+    SG --> AL
+    DP --> HE
+    DP --> RBAC
+
+    RC --> JIRA
+    RC --> ADO
+    RC --> GH
+    RC --> ASA
+    RC --> CUSTOM
+    RE --> DOCX
+    RE --> DIAG
 ```
 
 
+
+## Quantitative ML & Decision-Theoretic Mental Models Reference
+
+Every tool response carries an optional, backwards-compatible `intelligence` explainability envelope built from zero-dependency, deterministic, seeded-PRNG primitives in `@cadence-os/mcp-core`:
+
+| Primitive | Algorithms | Delivery Modules Using It |
+|-----------|-----------|---------------------------|
+| `bayesian-kalman.ts` | Bayesian Normal-Normal conjugate update, 1D Kalman Filter (predict/update), seeded Cholesky-correlated Latin Hypercube Monte Carlo | `budget_and_evm_controller` (Kalman on CPI/SPI), `monte_carlo_delivery_forecaster` (Monte Carlo), `wbs_and_effort_estimator` (Monte Carlo cross-check on PERT) |
+| `graph-topology.ts` | PageRank / eigenvector centrality, Tarjan SCC cycle detection, Betweenness Centrality, Critical Chain buffer sizing | `master_project_planner` (PageRank/betweenness + Tarjan SCC), `value_stream_mapper` / `bottleneck_and_waste_analyzer` (betweenness), `tracker_query_work_items` (PageRank × FMEA risk prioritization) |
+| `anomaly-drift.ts` | Seeded Isolation Forest, Modified MAD Z-score, CUSUM drift, EWMA drift | `flow_metrics_engine` (Kalman smoothing + CUSUM/EWMA), `dora_and_devops_metrics_aggregator` (CUSUM/EWMA) |
+| `attention-retrieval.ts` | Scaled dot-product attention weighting, Ebbinghaus temporal decay, Maximal Marginal Relevance (MMR) diversification | `precedent_and_clause_retriever` (attention + MMR + Ebbinghaus decay) |
+| `mental-models.ts` | TOPSIS multi-criteria decision analysis, FMEA RPN (Severity × Occurrence × Detection), Cynefin domain classifier (Clear/Complicated/Complex/Chaotic), Second-Order Consequence scoring | Universal wrapper (cynefinClassifier + fmeaRpn on every response), `adapter queryWorkItems` (PageRank × FMEA) |
+| `explainability.ts` | `IntelligenceEnvelope` type + `buildIntelligenceEnvelope` factory | All 54 tools via universal wrapper in `register-tool.ts` |
+
+The `ToolResponseSchema` gains an optional `intelligence` field (`modelsApplied`, `mentalModels`, `confidenceScore`, `featureAttributions`, `anomalyAlerts`, `calibratedRecommendation`) — all existing responses remain 100% backwards compatible.
 
 ## Sector & methodology guide
 

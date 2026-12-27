@@ -24,14 +24,23 @@ When no connector credentials are configured, the `MockSandbox` fallback is used
 The MCP server's HTTP transport requires bearer-token authentication. Transport credentials must be supplied via configured environment variables and are never logged.
 
 ### Dependency hygiene
-- `npm audit --omit=dev --audit-level=high` (production dependencies) and `npm audit --audit-level=high` (full tree) must both be clean on every push/PR (`.github/workflows/security-audit.yml`).
+- `npm audit --omit=dev --audit-level=high` (production dependencies) and `npm audit --audit-level=high` (full tree) must both be clean on every push/PR (`.github/workflows/security-audit.yml`). Zero known Critical/High vulnerabilities in the production supply chain at release time (`@cadence-os/mcp@0.2.5`).
 - `npm ci --ignore-scripts` is used in CI to install dependencies without executing lifecycle scripts, blocking supply-chain execute-on-install attacks.
 - `package-lock.json` integrity is verified on every CI run (`npm ci --ignore-scripts --dry-run`) to detect lockfile tampering before audits.
 - Dependabot (`.github/dependabot.yml`) runs weekly automated security updates for `npm` and `github-actions` package ecosystems.
-- Zero known Critical/High/Moderate vulnerabilities in the production supply chain at release time.
 - Unused dependencies are removed to shrink the transitive tree.
 - Targeted `overrides` in root `package.json` pin patched transitive versions (`unzipper`, `uuid`, `glob`) without forcing breaking major-version upgrades that would break the `.xlsx` exporter.
 - `child_process`, `eval`, `new Function`, and dynamic `require()` are not used in package source; outbound `fetch` calls (adapters only) are Zod-validated before any network access.
+
+### Transport & Zero-Network Defaults
+- `MockSandbox` offline fallback when tracker credentials are omitted — zero outbound network calls, keeping local development and CI fully offline by default.
+- `MCP_HTTP_AUTH_TOKEN` bearer authentication required on the Streamable HTTP (`:3000`) transport; credentials are supplied via environment variables and are never logged.
+- `MCP_ALLOWED_ORIGINS` CORS enforcement on HTTP transport — only listed origins may connect.
+- RBAC role gates on all mutating operations.
+- Docker Compose loads credentials via `env_file: [{ path: ../.env, required: false }]` — secret isolation, no secrets in image or Compose file.
+
+### SLSA Build Provenance
+Releases tagged `v*` are published to npm with cryptographic SLSA Build Provenance attestations via `.github/workflows/publish-npm.yml` (`id-token: write`, `npm publish --workspaces --access public --provenance`). Attestations appear on npm and Socket.dev for each published `@cadence-os/*` package, including `@cadence-os/mcp@0.2.5`.
 
 ### Prompt Injection Defense & Untrusted Data Isolation
 - `packages/core/src/security/prompt-guard.ts` exports `sanitizeUntrusted(input: string): { sanitized: string; isSafe: boolean }`, which strips ASCII control characters (except `\t`, `\n`, `\r`), zero-width spoofing characters (U+200B–U+200F, U+2028–U+202F, U+FEFF), and neutralizes prompt-injection boundary markers — adversarial instruction-override attempts and role-hijacking payloads that try to reset the assistant's role or inject system-level instructions.
@@ -44,7 +53,7 @@ The MCP server's HTTP transport requires bearer-token authentication. Transport 
 
 ## Vulnerability Disclosure
 
-Report security vulnerabilities to **Mujeeb Mohammed** via the repository issue tracker at https://github.com or the `bugs.url` listed in each package's `package.json`.
+Report security vulnerabilities privately via **GitHub Security Advisories** at https://github.com/MujeebMohammed-Gits/cadenceos/security/advisories. Do not file public issues for security concerns.
 
 Please include:
 - Affected package(s) and version(s)
@@ -54,6 +63,3 @@ Please include:
 
 We will acknowledge receipt within 5 business days and keep you informed of the remediation timeline. Public disclosure is coordinated after a fix is released.
 
-## SLSA Provenance
-
-Releases tagged `v*` are published to npm with cryptographic SLSA Build Provenance attestations via `.github/workflows/publish-npm.yml` (`id-token: write`, `npm publish --workspaces --access public --provenance`). Attestations appear on npm and Socket.dev for each published `@cadence-os/*` package.

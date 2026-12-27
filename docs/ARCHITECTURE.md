@@ -1,25 +1,26 @@
-# CadenceOS Architecture
+# CadenceOS Architecture — v0.2.5
 
 ## Overview
 
 CadenceOS is a TypeScript monorepo (npm workspaces) exposing an MCP server over
-`stdio` (CLI mode) and `Streamable HTTP` (enterprise mode). It implements 100
-tools across 16 delivery modules, each following a shared HITL + AuditLogger +
-DeliveryProfile contract.
+`stdio` (CLI mode) and `Streamable HTTP` (enterprise mode, `:3000`). It
+implements **54 deterministic tools** (49 delivery tools across 16 modules +
+1 core diagnostic + 4 tracker bridge tools) across 5 architectural tiers,
+each following a shared HITL + AuditLogger + DeliveryProfile contract.
 
 ## Monorepo layout
 
 ```
 packages/
-  core                      # @cadence-os/mcp-core — Zod schemas, DeliveryProfile engine
-  server                    # @cadence-os/mcp-server — stdio + streamable-http transports
+  core                      # @cadence-os/mcp-core — Zod schemas, DeliveryProfile engine, intelligence layer (bayesian-kalman, graph-topology, anomaly-drift, attention-retrieval, mental-models, explainability)
+  server                    # @cadence-os/mcp-server — stdio + streamable-http transports, register-tool.ts universal intelligence wrapper
   rag                       # @cadence-os/mcp-rag — JsonVectorStore, HashEmbedder, HybridRetriever
   exporters                 # @cadence-os/mcp-exporters — diagram + document exporters
-  skills-commercial         # Modules 1–3
-  skills-roadmaps-vsm       # Modules 4–5
-  skills-agile-delivery     # Modules 6–10
-  skills-metrics-reporting  # Modules 11–13
-  skills-evals              # Module 16 (Phase 9)
+  skills-commercial         # Modules 1–3 (Commercial, Governance, Financials)
+  skills-roadmaps-vsm       # Modules 4–5 (Roadmaps, VSM)
+  skills-agile-delivery     # Modules 6–10 (Backlog, Sprint/PI, Execution, Quality, ITIL)
+  skills-metrics-reporting  # Modules 11–13 (Metrics/DORA, Executive, Retrospectives)
+  skills-evals              # Module 16 (Agent Evaluation, Guardrails)
   skills                    # Portable Skill SOPs (SKILL.md per module)
   cli                       # @cadence-os/mcp-cli — `npx @cadence-os/mcp init`
   observability / adapters / harness
@@ -32,13 +33,86 @@ docker/                     # Dockerfile, docker-compose.yml
 k8s/cadenceos/              # Namespace, ConfigMap, Secret, Deployment, Service, HPA
 ```
 
+## Five-Tier Architecture
+
+```mermaid
+flowchart TD
+    subgraph Tier1["Tier 1 — AI Hosts & Transports"]
+        CC[Claude Code]
+        CX[Claude.ai / Desktop]
+        CD[Cursor]
+        OX[OpenAI Codex]
+        VS[VS Code / Windsurf]
+        AG[Antigravity]
+        STDIO[stdio]
+        HTTP[Streamable HTTP :3000]
+    end
+
+    subgraph Tier2["Tier 2 — Modular MCP Server (@cadence-os/mcp-server)"]
+        RC[register-commercial.ts]
+        RG[register-governance.ts]
+        RA[register-agile.ts]
+        RM[register-metrics.ts]
+        RT[register-adapters.ts]
+        RE[register-exporters.ts]
+        CAP[cadenceos_capabilities]
+    end
+
+    subgraph Tier3["Tier 3 — Quantitative ML & Mental-Model Intelligence Layer (@cadence-os/mcp-core/intelligence)"]
+        BK[Bayesian / Kalman Forecasting]
+        GT[Graph Topology: PageRank, Tarjan SCC, Betweenness]
+        AD[Anomaly & Drift: Isolation Forest, CUSUM, EWMA]
+        AR[Attention-Weighted RAG: Scaled Dot-Product, Ebbinghaus, MMR]
+        MM[Mental Models: TOPSIS, FMEA RPN, Cynefin, Second-Order]
+        IE[Universal IntelligenceEnvelope Explainability]
+    end
+
+    subgraph Tier4["Tier 4 — Enterprise Security & Governance Guardrails"]
+        SG[sanitizeUntrusted Prompt-Injection Defense]
+        HE[HitlEnforcer: dryRun + confirmationToken + idempotencyKey]
+        AL[AuditLogger: SHA-256 hash chain, verifyChain()]
+        RBAC[RBAC role gates]
+        DP[DeliveryProfile: 4 sectors × 10 methodologies]
+    end
+
+    subgraph Tier5["Tier 5 — External Bridges & Exporters"]
+        JIRA[Jira]
+        ADO[Azure DevOps]
+        GH[GitHub]
+        ASA[Asana]
+        CUSTOM[Custom REST/GraphQL]
+        DOCX[.docx · .xlsx · .pdf · .md · .json · .csv]
+        DIAG[Mermaid · Draw.io · Miro · Mural · Lucidchart · PlantUML]
+    end
+
+    CC --> STDIO & HTTP
+    CX --> STDIO & HTTP
+    CD --> STDIO & HTTP
+    OX --> STDIO & HTTP
+    VS --> STDIO & HTTP
+    AG --> STDIO & HTTP
+
+    STDIO & HTTP --> RC & RG & RA & RM & RT & RE
+
+    RC & RG & RA & RM & RT & RE --> BK & GT & AD & AR & MM & IE
+
+    HE --> SG & AL & RBAC
+    SG --> AL
+    DP --> HE & RBAC
+
+    RC --> JIRA & ADO & GH & ASA & CUSTOM
+    RE --> DOCX & DIAG
+```
+
 ## Transport modes
 
 - **stdio** (`packages/server/src/transports/stdio.ts`) — CLI/local mode.
-  Registers all 100 tools + `cadenceos_capabilities`.
+  Registers all 54 tools (`cadenceos_capabilities` + 49 delivery tools +
+  4 tracker bridge tools).
 - **Streamable HTTP** (`packages/server/src/transports/streamable-http.ts`)
-  — enterprise mode. Registers Module 16 tools + `cadenceos_capabilities`
-  (extended to cover all tools at runtime).
+  — enterprise mode on `:3000`. Registers all tools (extended to cover all
+  modules at runtime). Requires `MCP_HTTP_AUTH_TOKEN` bearer authentication
+  and enforces `MCP_ALLOWED_ORIGINS` CORS.
 
 Both transports share the `AuditLogger` and `CLI_ACTOR = "cli-local"`.
 
@@ -93,8 +167,9 @@ WCAG 2.2 AA). Outputs carry a `terminology` map so the same tool speaks
 
 - `npm run build` — `tsc -b` composite project builds in dependency order
   (core → skills packages → server → cli).
-- `npm test` — Vitest unit tests across all `packages/*/tests/`.
-- `npm run eval` — 4-tier evals suite under `evals/`.
+- `npm test` — Vitest unit tests: 365 tests across 83 files (100% pass).
+- `npm run eval` — 4-tier evals suite under `evals/`: 31 deterministic evals
+  across 5 files (100% pass).
 
 ## Security — Prompt Injection Defense
 

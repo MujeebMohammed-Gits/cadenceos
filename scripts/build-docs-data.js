@@ -579,7 +579,7 @@ const capabilities = {
   },
   registry: {
     package: '@cadence-os/mcp',
-    version: '0.2.1',
+    version: '0.2.5',
     mcpName: 'io.github.MujeebMohammed-Gits/cadenceos',
     entryPoint: 'npx @cadence-os/mcp',
     totalTools: 1 + toolCount + 4,
@@ -615,6 +615,7 @@ writeFileSync(OUT_PATH, JSON.stringify(capabilities, null, 2));
 const DOCS = [
   { id: 'readme', title: 'CadenceOS README', path: README_PATH },
   { id: 'architecture', title: 'Architecture', path: `${ROOT}/docs/ARCHITECTURE.md` },
+  { id: 'security', title: 'Security Policy', path: `${ROOT}/SECURITY.md` },
   { id: 'connectors', title: 'Custom Connector YAML Guide', path: `${ROOT}/docs/CONNECTORS.md` },
   { id: 'capability-matrix', title: 'Complete Capability Matrix', path: MATRIX_PATH },
   { id: 'end-to-end-workflows', title: 'End-to-End Workflows', path: WORKFLOWS_PATH },
