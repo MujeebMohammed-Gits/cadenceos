@@ -638,7 +638,11 @@ function extractHeadings(markdown) {
 }
 
 const docs = DOCS.map(({ id, title, path }) => {
-  const content = readOrNull(path) || '';
+  let content = readOrNull(path) || '';
+  // Portal renders in dark theme; README's logo.jpg must resolve to the transparent PNG
+  if (id === 'readme') {
+    content = content.replace(/\.\/assets\/logo\.jpg/g, './assets/logo-transparent.png');
+  }
   return {
     id,
     title,

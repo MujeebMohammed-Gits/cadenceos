@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="./site/assets/logo-transparent.png" alt="CadenceOS — Agent-Native Operating System • MCP" width="240" />
+<img src="./assets/logo.jpg" alt="CadenceOS — Agent-Native Operating System • MCP" width="240" />
 
 # CadenceOS
 
@@ -481,135 +481,70 @@ Total: **54 deterministic tools** exposed via `stdio` and `Streamable HTTP` (49 
 ```mermaid
 flowchart TD
     subgraph Tier1["Tier 1 — AI Hosts & Transports"]
-        CC[Claude Code]
-        CX[Claude.ai / Desktop]
+        CC["Claude Code"]
+        CX["Claude.ai / Desktop"]
         CD[Cursor]
-        OX[OpenAI Codex]
-        VS[VS Code / Windsurf]
+        OX["OpenAI Codex"]
+        VS["VS Code / Windsurf"]
         AG[Antigravity]
         STDIO[stdio]
-        HTTP[Streamable HTTP :3000]
+        HTTP["Streamable HTTP :3000"]
     end
 
     subgraph Tier2["Tier 2 — Modular MCP Server (@cadence-os/mcp-server)"]
-        RC[register-commercial.ts]
-        RG[register-governance.ts]
-        RA[register-agile.ts]
-        RM[register-metrics.ts]
-        RT[register-adapters.ts]
-        RE[register-exporters.ts]
+        RC["register-commercial.ts"]
+        RG["register-governance.ts"]
+        RA["register-agile.ts"]
+        RM["register-metrics.ts"]
+        RT["register-adapters.ts"]
+        RE["register-exporters.ts"]
         CAP[cadenceos_capabilities]
     end
 
     subgraph Tier3["Tier 3 — Quantitative ML & Mental-Model Intelligence Layer (@cadence-os/mcp-core/intelligence)"]
-        BK[Bayesian / Kalman Forecasting]
-        GT[Graph Topology: PageRank, Tarjan SCC, Betweenness]
-        AD[Anomaly & Drift: Isolation Forest, CUSUM, EWMA]
-        AR[Attention-Weighted RAG: Scaled Dot-Product, Ebbinghaus, MMR]
-        MM[Mental Models: TOPSIS, FMEA RPN, Cynefin, Second-Order]
-        IE[Universal IntelligenceEnvelope Explainability]
+        BK["Bayesian / Kalman Forecasting"]
+        GT["Graph Topology: PageRank, Tarjan SCC, Betweenness"]
+        AD["Anomaly & Drift: Isolation Forest, CUSUM, EWMA"]
+        AR["Attention-Weighted RAG: Scaled Dot-Product, Ebbinghaus, MMR"]
+        MM["Mental Models: TOPSIS, FMEA RPN, Cynefin, Second-Order"]
+        IE["Universal IntelligenceEnvelope Explainability"]
     end
 
     subgraph Tier4["Tier 4 — Enterprise Security & Governance Guardrails"]
-        SG[sanitizeUntrusted Prompt-Injection Defense]
-        HE[HitlEnforcer: dryRun + single-use confirmationToken + idempotencyKey]
-        AL[AuditLogger: append-only SHA-256 hash chain, verifyChain()]
-        RBAC[RBAC role gates]
-        DP[DeliveryProfile: 4 sectors × 10 methodologies]
+        SG["sanitizeUntrusted Prompt-Injection Defense"]
+        HE["HitlEnforcer: dryRun + single-use confirmationToken + idempotencyKey"]
+        AL["AuditLogger: append-only SHA-256 hash chain, verifyChain()"]
+        RBAC["RBAC role gates"]
+        DP["DeliveryProfile: 4 sectors × 10 methodologies"]
     end
 
     subgraph Tier5["Tier 5 — External Bridges & Exporters"]
         JIRA[Jira]
-        ADO[Azure DevOps]
+        ADO["Azure DevOps"]
         GH[GitHub]
         ASA[Asana]
-        CUSTOM[Custom REST/GraphQL]
-        DOCX[.docx · .xlsx · .pdf · .md · .json · .csv]
-        DIAG[Mermaid · Draw.io · Miro · Mural · Lucidchart · PlantUML]
+        CUSTOM["Custom REST/GraphQL"]
+        DOCX[".docx · .xlsx · .pdf · .md · .json · .csv"]
+        DIAG["Mermaid · Draw.io · Miro · Mural · Lucidchart · PlantUML"]
     end
 
-    CC --> STDIO
-    CX --> STDIO
-    CD --> STDIO
-    OX --> STDIO
-    VS --> STDIO
-    AG --> STDIO
-    CC --> HTTP
-    CX --> HTTP
-    CD --> HTTP
-    OX --> HTTP
-    VS --> HTTP
-    AG --> HTTP
+    CC --> STDIO & HTTP
+    CX --> STDIO & HTTP
+    CD --> STDIO & HTTP
+    OX --> STDIO & HTTP
+    VS --> STDIO & HTTP
+    AG --> STDIO & HTTP
 
-    STDIO --> RC
-    STDIO --> RG
-    STDIO --> RA
-    STDIO --> RM
-    STDIO --> RT
-    STDIO --> RE
-    HTTP --> RC
-    HTTP --> RG
-    HTTP --> RA
-    HTTP --> RM
-    HTTP --> RT
-    HTTP --> RE
+    STDIO & HTTP --> RC & RG & RA & RM & RT & RE
 
-    RC --> BK
-    RC --> GT
-    RC --> AD
-    RC --> AR
-    RC --> MM
-    RC --> IE
+    RC & RG & RA & RM & RT & RE --> BK & GT & AD & AR & MM & IE
 
-    RG --> BK
-    RG --> GT
-    RG --> AD
-    RG --> AR
-    RG --> MM
-    RG --> IE
-
-    RA --> BK
-    RA --> GT
-    RA --> AD
-    RA --> AR
-    RA --> MM
-    RA --> IE
-
-    RM --> BK
-    RM --> GT
-    RM --> AD
-    RM --> AR
-    RM --> MM
-    RM --> IE
-
-    RT --> BK
-    RT --> GT
-    RT --> AD
-    RT --> AR
-    RT --> MM
-    RT --> IE
-
-    RE --> BK
-    RE --> GT
-    RE --> AD
-    RE --> AR
-    RE --> MM
-    RE --> IE
-
-    HE --> SG
-    HE --> AL
-    HE --> RBAC
+    HE --> SG & AL & RBAC
     SG --> AL
-    DP --> HE
-    DP --> RBAC
+    DP --> HE & RBAC
 
-    RC --> JIRA
-    RC --> ADO
-    RC --> GH
-    RC --> ASA
-    RC --> CUSTOM
-    RE --> DOCX
-    RE --> DIAG
+    RC --> JIRA & ADO & GH & ASA & CUSTOM
+    RE --> DOCX & DIAG
 ```
 
 
