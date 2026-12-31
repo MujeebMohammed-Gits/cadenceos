@@ -1,6 +1,6 @@
 {
   "name": "cadenceos",
-  "version": "0.1.0",
+  "version": "0.2.5",
   "description": "Agent-native Delivery Operating System for MCP: 50 tools across 16 modules (RFP/SOW, UK GDS & PRINCE2/ISO/SOC2 governance, EVM financials, CPM roadmaps, VSM, Monte Carlo forecasting, DORA, and .docx/.xlsx/.pdf/Draw.io exports).",
   "author": {
     "name": "Mujeeb Mohammed",
